@@ -12,7 +12,7 @@
 	<atom:link href="https://pytorch.org/blog/feed/" rel="self" type="application/rss+xml" />
 	<link>https://pytorch.org/blog/</link>
 	<description></description>
-	<lastBuildDate>Thu, 26 Nov 2026 02:44:16 +0000</lastBuildDate>
+	<lastBuildDate>Tue, 01 Dec 2026 09:38:41 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -28,6 +28,256 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>TLX.ops: Bridging Kernel Research and Real-World Performance</title>
+		<link>https://pytorch.org/blog/tlx-ops-bridging-kernel-research-and-real-world-performance/</link>
+		
+		<dc:creator><![CDATA[Meta Contributors: Daohang Shi, Hongtao Yu, Lei Wang, Peng Chen, Nicholas Riasanovsky, Oleksandr Stashuk, Puyan Lotfi, Corbin Robeck, Wenyuan Chi, Alexey Loginov; AMD Contributors: Ivan Butygin, Bangtian Liu, Zhewen Yu, Aditya Kankariya, Nithin Meganathan, Stanley Winata, Shucai Xiao, Lei Zhang]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 13:45:53 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=215695</guid>
+
+					<description><![CDATA[<p>High-performance GPU kernels are rarely one-size-fits-all. Their optimization strategies are impacted by GPU architectures, tensor shapes and evolving real-world workload demand. Even SOTA kernels optimized for specific cases can be...</p>
+<p>The post <a href="https://pytorch.org/blog/tlx-ops-bridging-kernel-research-and-real-world-performance/">TLX.ops: Bridging Kernel Research and Real-World Performance</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<p>High-performance GPU kernels are rarely one-size-fits-all. Their optimization strategies are impacted by GPU architectures, tensor shapes and evolving real-world workload demand. Even SOTA kernels optimized for specific cases can be difficult to generalize and keep performant as hardware and workload requirements change.</p>
+<p>TLX.ops bridges this gap by turning SOTA, architecture-specific <a href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/">TLX kernels</a> into reusable implementations. Its catalog spans GEMM (including low-precision and grouped variants), attention, MoE, normalization and fused operators. TLX.ops maintains rigorous correctness, performance and compile-time validation against shape lists derived from real-world workloads. In this blog, we provide detailed, first-principles walkthroughs of representative TLX.ops kernels, explaining how architecture capabilities and workload demands shape those kernels. The demonstrated GEMM kernels achieve up to 1.4x speedup over vendor libraries (cuBLAS/hipBLASLt).</p>
+<p>TLX.ops serves the following targeted users:</p>
+<ol>
+<li>For kernel engineers, the <a href="https://github.com/facebookexperimental/triton/tree/main/third_party/tlx/ops/kernels">organized code base</a> makes it easy to fork an existing kernel, build a variant, or contribute new implementations.</li>
+<li>For ML engineers, usage is as simple as <code>from triton.tlx.ops import mm as tlx_mm; out = tlx_mm(a, b)</code></li>
+<li>For kernel-authoring agents, we will keep the source code symbolic and structurally consistent, making it easier for agents to understand, modify, and generate kernels. We also provide TLX-agents (to be covered in a future post) to enable co-evolution between the kernel library and kernel-authoring agents.</li>
+</ol>
+<h2>Workload-Driven Performance Contract</h2>
+<p>Rather than treating benchmark shapes as a static showcase of performance, TLX.ops maintains them as evolving optimization targets. This established an ongoing commitment to correctness, performance, and compile-time quality, guiding kernel optimization, validation, and regression detection.</p>
+<h2>Kernel Deep Dives: Architecture-Specific Optimizations</h2>
+<p>In this section, we walk through five kernels, four GEMMs and one LayerNorm, targeted at NVIDIA (Hopper/Blackwell) and AMD (MI300x/MI350x) GPUs. More examples are available in the <a href="https://github.com/facebookexperimental/triton/tree/main/third_party/tlx/ops/kernels">fbtriton repo</a>. Each subsection focuses on first-principles explanations of what/why and a short selection of shape-specific optimizations.</p>
+<h3>Example 1. NVIDIA Blackwell GEMM</h3>
+<p>On NVIDIA Blackwell, <code>tcgen05</code> MMAs execute asynchronously, with accumulators residing in TMEM (256 KB per SM) rather than registers. Separate warps handle operand loading, MMA issuance and accumulator epilogues, creating opportunities for overlap but also synchronization challenges.</p>
+<h4>Architectural Overview</h4>
+<p>In a simple case (1-CTA, SPLIT_K=1, power-of-two BN), each CTA computes one <code>BMxBN</code> output tile. TMA copies A/B tiles from GMEM to an SMEM buffer ring. Tile A is split into <code>MMA_GROUPS</code> row slices and each slice runs an async <code>tcgen05</code> MMA against the shared B tile into its own FP32 TMEM accumulator. The epilogue moves the accumulator to registers, stages it in SMEM buffers and writes them back with TMA stores.</p>
+<p><!-- IMAGE PLACEHOLDER: image1 - Figure-1 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig01_blackwell_gemm_overview.svg"><img decoding="async" class="alignnone size-full wp-image-215696" src="https://pytorch.org/wp-content/uploads/2026/11/fig01_blackwell_gemm_overview.svg" alt="" /></a></em></p>
+<p><em>Figure-1: Architectural overview before the optimizations (1-CTA, split-K-free configuration)</em></p>
+<h4>Asynchronous TMEM Hand-off and CLC scheduling</h4>
+<p>The key challenge is to avoid Tensor Core idle time at tile boundaries. Waiting for the final <code>tcgen05</code> MMAs to complete before notifying the epilogue would drain the MMA pipeline, even though the next tile can accumulate into a different TMEM buffer. Instead, <code>tlx.tcgen05_commit</code> asynchronously signals <code>tmem_full</code> upon MMA completion. With two or more TMEM buffers, the MMA warp then starts the next tile in another buffer. With one buffer, it waits on <code>tmem_empty</code> until the epilogue releases that buffer. Meanwhile, epilogue warps release each TMEM buffer once its last accumulator slice has been read into registers without waiting for the subsequent TMA stores. <a href="https://pytorch.org/blog/enabling-cluster-launch-control-with-tlx/">Cluster launch control (CLC)</a> further reduces tile-boundary gaps by dynamically assigning pending tiles to available clusters. On 2-CTA FP16 1024×12800×1152, asynchronous commit reduced NCU-measured duration by 2.2% (<a href="https://github.com/facebookexperimental/triton/pull/2008">#2008</a>), with CLC scheduling contributing another 2.1% relative to its immediate baseline (<a href="https://github.com/facebookexperimental/triton/pull/2251">#2251</a>).</p>
+<p><!-- IMAGE PLACEHOLDER: image2 - Figure-2 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig02_blackwell_tmem_clc.svg"><img decoding="async" class="alignnone size-full wp-image-215697" src="https://pytorch.org/wp-content/uploads/2026/11/fig02_blackwell_tmem_clc.svg" alt="" /></a>Figure-2: Asynchronous TMEM hand-off and CLC scheduling</em></p>
+<h4>Multi-CTA cooperation</h4>
+<p>With <code>NUM_CTAS=2</code>, each CTA holds its own A rows, <strong>half</strong> of B, and its own accumulator, reducing B&#8217;s per-CTA SMEM footprint and TMA traffic. <code>tlx.async_descriptor_load(..., two_ctas=True)</code> routes both CTAs’ TMA completion to leader-side barriers. Only CTA 0 issues the cooperative <code>cta_group::2</code> MMA through <code>tlx.async_dot(..., two_ctas=True)</code>. Finally, <code>tlx.tcgen05_commit(..., two_ctas=True)</code> multicasts MMA completion notification to both CTAs, while both epilogues signal the leader&#8217;s <code>tmem_empty</code> barrier. The leader-only protocol eliminated per-K-step CTA synchronization, reducing dynamic instructions by 4.2% with approximately unchanged performance (<a href="https://github.com/facebookexperimental/triton/pull/2291">#2291</a>).</p>
+<p><!-- IMAGE PLACEHOLDER: image3 - Figure-3 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig03_blackwell_multi_cta.svg"><img decoding="async" class="alignnone size-full wp-image-215698" src="https://pytorch.org/wp-content/uploads/2026/11/fig03_blackwell_multi_cta.svg" alt="" /></a>Figure-3: Multi-CTA cooperation</em></p>
+<h4>Deterministic Split-K for Under-Filled, Long-K Outputs</h4>
+<p>In our workload, 38% of shapes have fewer 128×128 output tiles than SMs, most with K ≥ 100,000, leaving much of the GPU underutilized. Split-K partitions the K dimension into S ranges, creating S × num_mn_tiles independent work items that CLC schedules like ordinary output tiles. Each split writes its FP32 partial result to a separate workspace slab. A second kernel <code>_reduce_k_kernel</code> accumulates these partials in a fixed order and casts to the output dtype, ensuring run-to-run determinism without atomic reductions.</p>
+<pre><code class="language-python"># Simplified from _process_tile_epilogue_inner and _reduce_k_kernel
+
+split_id = tile_id // num_mn_tiles
+row_base = split_id * num_pid_m * BLOCK_SIZE_M
+# Store FP32 partial to the split's workspace slab
+
+# Reduction kernel: fixed accumulation order
+for s in range(SPLIT_K):
+    acc += tl.load(workspace_ptr + base_offs + s * ROWS_PER_SPLIT * N, ...)
+tl.store(c_ptr + base_offs, acc.to(OUTPUT_DTYPE), ...)
+</code></pre>
+<p>Configurations are heuristic picks from <code>get_heuristic_config</code>, computed on the CPU without launching kernels; the default <code>space="full"</code> autotunes each shape, so its measured winners may differ. Split-K increases parallelism for small outputs with long reduction dimensions, while 2-CTA configurations are favored for larger outputs. The 148-SM line marks a reference underutilization threshold for 128×128 tiles.</p>
+<p><!-- IMAGE PLACEHOLDER: image4 - Figure-4 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig04_blackwell_config_selection.svg"><img decoding="async" class="alignnone size-full wp-image-215699" src="https://pytorch.org/wp-content/uploads/2026/11/fig04_blackwell_config_selection.svg" alt="" /></a></em></p>
+<p><em>Figure-4: Workload-driven configuration selection across 422 BF16 GEMM shapes</em></p>
+<h4>Examples of Other Shape-Specific Optimizations</h4>
+<ul>
+<li>Very tall outputs (M&gt;&gt;N): For example 32768×1024×1152. For 2-CTA clusters, pruning retains GROUP_SIZE_M=NUM_CTAS=2, so consecutive CTA pairs traverse the few N blocks while retaining the same two M blocks. This favors A reuse across nearby tiles while the small B remains L2-resident. (<a href="https://github.com/facebookexperimental/triton/pull/958">#958</a>, <a href="https://github.com/facebookexperimental/triton/pull/2294">#2294</a>).</li>
+<li>Col-major operands: A is col-major in 200 out of 422 shapes, the TMA descriptor uses the transposed view and <code>tlx.local_trans</code> feeds the MMA without a copy (<a href="https://github.com/facebookexperimental/triton/pull/1116">#1116</a>).</li>
+<li>Tiny split-K outputs: (256×256×2433024) The reduction kernel uses a smaller 32&#215;32 (instead of 128&#215;128) block, so a 256&#215;256 output launches 64 reduction CTAs instead of 4. (<a href="https://github.com/facebookexperimental/triton/pull/1118">#1118</a>)</li>
+<li>Tall, memory-bound outputs: For example 589824×2048×512. For GPU-saturated shapes with M/N &gt; 4 and K ≤ 1.5·min(M,N), the heuristic favors narrower 256×128 tiles. Their smaller accumulators permit two TMEM buffers instead of one, overlapping the next tile&#8217;s MMAs with the current epilogue within the 256 KiB TMEM budget per SM (<a href="https://github.com/facebookexperimental/triton/pull/960">#960</a>)</li>
+<li>One MMA group: With NUM_MMA_GROUPS=1, each MMA step consumes exactly one A tile and one B tile, so A and B share a single transaction-byte-counted full barrier per SMEM slot by having the producer set the combined byte count. (<a href="https://github.com/facebookexperimental/triton/pull/2275">#2275</a>)</li>
+<li>Non-power-of-two N: Split a NPOT tile into POT pieces (for example, 208=128+64+16), each with its own B ring, accumulator and MMA. Adjacent piece MMAs also share operand A in the TensorCore collector buffer. (<a href="https://github.com/facebookexperimental/triton/pull/4161">#4161</a>)</li>
+</ul>
+<h3>Example 2. AMD MI350x GEMM MXFP8</h3>
+<ul>
+<li>Unlike Blackwell&#8217;s TMA-based warp specialization, MI350x schedules global-to-LDS copies, LDS reads, and MFMAs within each wave&#8217;s instruction stream. Efficient GEMM must therefore keep future K-step copies in flight while overlapping LDS reads with computation.</li>
+<li>MXFP8 adds one E8M0 scale byte per 32 E4M3 values along K. MI350x&#8217;s 16×16×128 scaled MFMA consumes scales from 32-bit registers, selecting one of four packed bytes through opSel. Bytewise LDS scale loads and subsequent permutations therefore add instruction overhead despite the small scale-data footprint.</li>
+<li>Register pressure is another constraint: a 256×256 output tile across eight waves requires 128 FP32 accumulator registers per lane, leaving limited capacity for operands, scales, and addresses.</li>
+</ul>
+<p><!-- IMAGE PLACEHOLDER: image5 - Figure-5 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig05_mi350_gemm_overview.svg"><img decoding="async" class="alignnone size-full wp-image-215700" src="https://pytorch.org/wp-content/uploads/2026/11/fig05_mi350_gemm_overview.svg" alt="" /></a></em></p>
+<p><em>Figure-5: Architectural overview of MI350x GEMMs: (a) FP16/BF16 and (b) MXFP8 quadrant kernel</em></p>
+<h4>Inter-wave pipelining</h4>
+<p>The kernel uses eight waves, divided into two groups of four. Rather than assigning dedicated producer and consumer roles, both groups execute alternating <code>mfma</code> and <code>mem</code> stages. <code>tlx.warp_pipeline_stage</code> introduces conditional barriers that keep the groups one stage apart, allowing one group&#8217;s memory operations to overlap the other&#8217;s MFMAs. The mem stage receives higher hardware scheduling priority through <code>s_setprio</code>, helping keep operand delivery ahead of computation.</p>
+<h4>Quadrant pipeline with direct-to-LDS copies</h4>
+<p>The 256×256 output tile executes four 128×128 <code>tl.dot_scaled</code> quadrants in top-left → bottom-left → top-right → bottom-right order. Each operand half-tile has its own two-slot LDS ring, filled directly from global memory using <code>tlx.buffer_load_to_local</code> without register staging. Its 512-byte E8M0 scale atom shares an asynchronous commit group with 16 KiB of FP8 data, allowing one wait to cover both.</p>
+<p>The quadrant ordering maximizes operand reuse: each B half-tile feeds two consecutive quadrants, while each A half-tile remains in registers across an intervening quadrant. In the steady state, each sub-step combines one quadrant&#8217;s computation with an LDS read and a future global-to-LDS refill. Refills are issued six sub-steps ahead of consumption, with <code>tlx.async_load_wait_group(5)</code> controlling outstanding copy groups. <code>tlx.amd_sched_barrier(0)</code> additionally constrains compiler scheduling to keep LDS reads ahead of subsequent global refills.</p>
+<pre><code class="language-python"># From _quad_tile, hot-loop sub-step 0
+tlx.async_load_wait_group(5)
+
+with tlx.warp_pipeline_stage("mfma", priority=0):
+    acc_tl = tl.dot_scaled(
+        a_top, sa_t, "e4m3", b_left, sb_l, "e4m3", acc_tl
+    )
+
+with tlx.warp_pipeline_stage("mem", priority=1):
+    a_bot = tlx.local_load(smem_a_bot[0], relaxed=True)
+    sa_b = _load_scale(smem_sa_bot[0], _SA_MFMA_LAYOUT, K_MAJOR)
+    tlx.amd_sched_barrier(0)
+    tlx.buffer_load_to_local(smem_b_left[0], b_left_base, b_left_off + ka)
+    tlx.buffer_load_to_local(smem_sb_left[0], sb_left_base, sb_left_off + ks)
+    tlx.async_load_commit_group()
+</code></pre>
+<p><!-- IMAGE PLACEHOLDER: image6 - Figure-6 --></p>
+<p>&nbsp;</p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig06_mi350_quadrant_pipeline.svg"><img decoding="async" class="alignnone size-full wp-image-215701" src="https://pytorch.org/wp-content/uploads/2026/11/fig06_mi350_quadrant_pipeline.svg" alt="" /></a>Figure-6: Quadrant pipeline and LDS buffer scheduling</em></p>
+<h4>Scale Bytes in MFMA Consumption Order</h4>
+<p>Each lane&#8217;s 32-bit scale register holds four E8M0 bytes for rows 32 apart, one per 16-row MFMA repeat. For example, (1) lane 37 reads scales for rows 5, 37, 69, and 101 at the same K-group and <code>op_sel</code> selects the appropriate byte for each repeat. (2) With <code>sf_layout="cublas_blocked"</code> (scales already in NVIDIA&#8217;s 128×4 swizzle, accepted for cross-vendor compatibility), the kernel avoids repacking, but these four bytes are 128 bytes apart in LDS, requiring four <code>ds_read_u8</code> instructions and a <code>v_perm</code> (<a href="https://github.com/facebookexperimental/triton/pull/3880">#3880</a>). Natural scales already require repacking by the MI350x launcher. <code>prepare_scales</code> exploits this opportunity to store each 512-byte atom in K-major order, mapping byte (r, c) within the atom to: (<em>r</em> mod 32)⋅16 + <em>c</em>⋅4 + ⌊<em>r</em>/32⌋. The four required bytes become contiguous, allowing a single <code>ds_read_b32</code> to replace four byte reads and a permutation. <code>tlx.local_reinterpret</code> exposes this arrangement. Both paths then load directly into the MFMA scale-register layout with <code>tlx.local_load</code>, avoiding a <code>convert_layout</code> through shared scratch memory that could race between the phase-shifted wave groups.</p>
+<pre><code class="language-python"># Simplified from _kmajor_scale_view / _load_scale
+view = _kmajor_scale_view(sa_buf)  # 128×4 K-major atom
+sa = tlx.local_load(
+    view, layout=_SA_MFMA_LAYOUT, relaxed=True
+)
+</code></pre>
+<p><!-- IMAGE PLACEHOLDER: image7 - Figure-7 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig07_mi350_scale_packing.svg"><img decoding="async" class="alignnone size-full wp-image-215704" src="https://pytorch.org/wp-content/uploads/2026/11/fig07_mi350_scale_packing.svg" alt="" /></a>Figure-7: Scale packing for efficient LDS reads</em></p>
+<h4>Examples of Other Shape-Specific Optimizations</h4>
+<ul>
+<li>Ragged M and N: For example, 129×257×256. On MI350x the public op accepts M and N that are not multiples of 128 (Blackwell requires 128-aligned rows); the generic tile wraps out-of-range rows and columns to valid ones and masks the store (<a href="https://github.com/facebookexperimental/triton/pull/4348">#4348</a>)</li>
+<li>Short or odd K: For example, 4096×4096×384. In the quadrant kernel, the pipelined loop covers an even number of 128-wide K-steps (here 2 of 3); the odd leftover step, or all of K when K = 128, runs as a cold tail with plain loads and no LDS ring (<a href="https://github.com/facebookexperimental/triton/pull/3880">#3880</a>).</li>
+<li>Large aligned problems: For example, 8192×8192×8192. The quadrant kernel is used only when whole 256×256 tiles (M, N multiples of 256), at least one tile per CU (M·N ≥ 4096²), 32-bit buffer offsets (128·K &lt; 2³¹), and 16-byte-aligned pointers; any other shape uses a generic 128×128 tile (<a href="https://github.com/facebookexperimental/triton/pull/4348">#4348</a>).</li>
+</ul>
+<h3>Example 3. NVIDIA Hopper GEMM</h3>
+<p>Hopper supports TMA, warp specialization and async WGMMA, but has no TMEM. Compared with Blackwell, this introduces three important differences.</p>
+<ul>
+<li>First, register capacity constrains tile ownership. Due to the absence of TMEM, a single 4-warp group accumulating a 128&#215;256 FP32 tile would require 256 registers per thread, exceeding Hopper&#8217;s 255-register limit. Therefore, we split the tile between two 4-warp consumer groups. Each group must drain its accumulator registers during epilogue before computing its next tile.</li>
+<li>Second, WGMMA completion is managed through <code>tlx.async_dot_wait</code>, which waits until at most N WGMMA groups remain outstanding, rather than Blackwell&#8217;s <code>tcgen05_commit</code> and completion mbarriers.</li>
+<li>Third, the kernel uses a static persistent grid without CLC or two-CTA cooperation.</li>
+</ul>
+<h4>Cooperative consumers within a register budget</h4>
+<p>To address the register-pressure constraint described above (#1), each CTA runs one TMA producer warp group and two consumer warp groups (replicate=2), each of which owns half the output tile&#8217;s rows. Unlike Blackwell GEMM, Hopper GEMM has no dedicated epilogue warp group. Each consumer has private A stages, while both share B stages: an A slot is released after one consumer arrives, but a B slot requires both (arrive_count=2). <code>tlx.async_dot_wait(1)</code> allows one WGMMA group to remain in flight while the previous stage&#8217;s buffers are released.</p>
+<pre><code class="language-python">with tlx.async_task(num_warps=4, replicate=2, registers=232):  # consumers
+    acc = tlx.async_dot(a_stage, b_stage, acc)
+    acc = tlx.async_dot_wait(1, acc)  # k-1 complete; k may remain outstanding
+    tlx.barrier_arrive(empty_a_prev)  # private A slot: one arrival
+    tlx.barrier_arrive(empty_b_prev)  # shared B slot: frees on the second arrival
+</code></pre>
+<h4>Examples of Other Shape-Specific Optimizations</h4>
+<ul>
+<li>Skinny M: swap-AB. For M ≤ 64, two consumer groups would otherwise compute mostly padded rows. For example, M = 7 requires a 128-row tile, leaving the second consumer entirely on padding. Instead, the kernel computes Cᵀ = Bᵀ Aᵀ, mapping skinny M onto WGMMA&#8217;s N dimension. On 7×16384×4096, latency dropped from 84.8 to 78.6 µs, versus 81.7 µs for cuBLAS (<a href="https://github.com/facebookexperimental/triton/pull/4265">#4265</a>).</li>
+<li>Deterministic split-K and smaller tiles: For shapes such as 706×256×20992, the kernel uses smaller output tiles and divides K across CTAs to fill more SMs. FP32 partials are reduced in a fixed order, as in Blackwell GEMM. Split-K is limited to one wave of CTAs (tiles × splits ≤ SMs). Together, these changes reduced latency from 188 to 34.9 µs (<a href="https://github.com/facebookexperimental/triton/pull/4249">#4249</a>)</li>
+<li>Narrow N: L2 reuse and tile ordering. When N ≤ 1024, A loads use <code>evict_last</code> to preserve panels reused by neighboring N tiles. When N ≤ 512, the autotuner retains only row-major tile ordering to avoid unstable grouped-order performance. On 2000000×512×512, these refinements contributed to improved throughput (<a href="https://github.com/facebookexperimental/triton/pull/3937">#3937</a>).</li>
+<li>Partial waves: NPOT N tiles. Hopper WGMMA requires power-of-two N widths, but the kernel can compose widths such as 192 = 128 + 64 using separate WGMMA operations. On 706×8192×2560, a 128×192 tile reduces occupancy from 2.91 to 1.95 tile waves, improving per-configuration latency from 46.3 to 44.5 µs (<a href="https://github.com/facebookexperimental/triton/pull/4355">#4355</a>).</li>
+</ul>
+<h3>Example 4. AMD MI300x GEMM</h3>
+<p>Unlike MI350x kernels, the MI300x GEMM uses direct register loads and compiler-managed scheduling rather than explicit inter-wave pipelining. Two key distinctions shape its design:</p>
+<ul>
+<li>Narrower direct-to-LDS copies and much smaller LDS. MI300x supports up to 32-bit-per-lane direct-to-LDS loads (vs. 128 on MI350x) and provides 64 KiB of LDS per CU (vs. 160 KiB). Our tuned GEMM kernel therefore loads operands directly into registers without LDS staging. (<a href="https://github.com/facebookexperimental/triton/pull/3503">#3503</a>)</li>
+<li>Compiler-managed memory/computation overlap. The direct-load kernel uses Triton&#8217;s two-stage software pipeline and MI300x &#8216;s BlockPingpong pass to overlap memory instructions with MFMAs across waves. Although <code>tlx.warp_pipeline_stage</code> has a MI300x lowering path, it has not been evaluated for this kernel. Explicit three- and four-buffer LDS variants measured slower, with the 64 KiB LDS budget further limiting deeper buffering.</li>
+</ul>
+<h4>Occupancy-aware Planning</h4>
+<p>For underfilled GEMMs, <code>_fill_plan</code> chooses among direct, split-K, and Stream-K execution. It uses measured per-tile throughput and a wave-quantized cost model to compare direct and split-K configurations across 304 CUs:</p>
+<pre><code class="language-python">def wave_time(tile, tiles, k, rates):
+    bm, bn, bk, _ = tile
+    slots = 2 if bm * bn &lt;= 8192 else 1
+    rounds = cdiv(tiles, 304 * slots)
+    work = bm * bn * cdiv(k, bk) * bk
+    return rounds * work / (rates[tile] * 1.23e12)
+
+# Direct GEMM: one workgroup per output tile
+direct_time = wave_time(tile, tiles, K, FILL_TILE_RATES)
+
+# Split-K: more workgroups, plus FP32 partials and reduction
+slice_k = cdiv(cdiv(K, bk), split) * bk
+split_time = (
+    wave_time(tile, tiles * split, slice_k, rates)
+    + (split + 1) * M * N * 4 / 3e12
+    + 6e-6
+)
+</code></pre>
+<p>Smaller tiles can schedule two workgroups per CU, reducing wave quantization at the cost of lower per-tile throughput. The planner compares eligible configurations using this model. For severely underfilled, long-K workloads, Stream-K instead distributes (tile, K-step) iterations evenly across 304 programs, with deterministic partial accumulation. Across the 81-shape evaluation, the planner covered 55 shapes, selecting direct tiles for 40, split-K for 14, and Stream-K for one (<a href="https://github.com/facebookexperimental/triton/pull/4546">#4546</a>).</p>
+<h4>Examples of Other Shape-Specific Optimizations</h4>
+<ul>
+<li>M = 7: intra-workgroup K splitting (LocalSplitU). For 7×8192×2048, only one output tile exists along M, limiting available workgroups. LocalSplitU uses smaller output tiles (BM=16, BN=32) and splits K across 16 waves within each workgroup. Each wave processes two of the 32 K tiles, writes its FP32 partial accumulator to LDS, then participates in a workgroup synchronization and local reduction. In full-space measurements, this raised performance from 0.38× to 0.93× of hipBLASLt; 7×2048×4096 improved from 0.36× to 0.97× (<a href="https://github.com/facebookexperimental/triton/pull/3740">#3740</a>).</li>
+<li>Ragged-K addmm: accumulator bias seeding. When K is not divisible by BLOCK_K and the bias is broadcast across rows, the kernel initializes the FP32 accumulator with the bias instead of adding it in the epilogue. This avoids an expensive epilogue layout conversion through LDS (<a href="https://github.com/facebookexperimental/triton/pull/4546">#4546</a>).</li>
+<li>XCD-Aware Tile Scheduling: MI300x distributes workgroups across eight XCDs, each with its own L2 cache slices. To improve operand locality, the kernel remaps complete groups of 64 workgroups so that each XCD receives eight consecutive logical tile IDs. The remapping preserves a bijection, while incomplete groups retain their original ordering (<a href="https://github.com/facebookexperimental/triton/pull/3503">#3503</a>).</li>
+<li>Stream-K: For example, 2032×2560×18688 produces only 160 output tiles with 256×128 tiling, leaving 144 of 304 CUs idle. Stream-K instead distributes 46,720 (tile, K-step) iterations across 304 programs, balancing the reduction work while preserving deterministic partial accumulation (<a href="https://github.com/facebookexperimental/triton/pull/4546">#4546</a>).</li>
+<li>Non-power-of-two M tiles: shared-B row panels. For FP16 MLP shapes such as 4662×2560×2560, a 160-row output tile is composed of 128-row and 32-row panels. Both panels reuse the same B operands while maintaining separate FP32 accumulators, reducing padding compared with 256-row tiles. The TorchTLX template also supports larger 320-row panels for this workload family (<a href="https://github.com/facebookexperimental/triton/pull/4486">#4486</a>).</li>
+</ul>
+<h3>Example 5. NVIDIA Blackwell Layer Norm</h3>
+<p>LayerNorm performs only a few arithmetic operations per element while moving at least four bytes per element for BF16 input and output. Each output also depends on its row’s mean and variance, so the kernel must retain the row on chip or read it again. Features in related models are often narrow: an <code>N = 384</code> BF16 row occupies only 768 bytes. Coalescing, padded columns and load latency therefore shape the kernel, while Blackwell’s TMA and packed conversion instructions offer opportunities to overlap data movement and fuse the quantization needed by downstream GEMMs.</p>
+<h4>Architectural Overview</h4>
+<p>On the general path, each CTA owns <code>BM</code> rows and a <code>BN = next_power_of_2(N)</code> feature tile. Coalesced loads bring the input into registers, where FP32 reductions compute the mean, centered variance and reciprocal standard deviation. The same row values then feed normalization and the optional affine weight and bias before the output is stored. Mean and reciprocal standard deviation can be saved for backward. LayerNorm and RMSNorm share this implementation, with the compile-time <code>IS_RMS</code> flag removing mean subtraction for RMSNorm.</p>
+<p><!-- IMAGE PLACEHOLDER: image8 - Figure-8 --></p>
+<p><em><img fetchpriority="high" decoding="async" class="alignnone wp-image-215705 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview.png" alt="" width="1800" height="650" srcset="https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview.png 1800w, https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview-300x108.png 300w, https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview-1024x370.png 1024w" sizes="(max-width: 1800px) 100vw, 1800px" /></em></p>
+<p><em>Figure-8: Architectural overview of the general register path and the N = 384 TMA path</em></p>
+<h4>Row Ownership and Deterministic Backward Reduction</h4>
+<p>The <code>_geometry</code> heuristic chooses how many threads share a row (<code>TPR</code>), how many warps run in a CTA (<code>NW</code>) and how many contiguous elements each thread loads (<code>V</code>, at most four). The <code>pin</code> helper anchors each load to a <code>tlx.layout</code> through a <code>require_layout</code> / <code>release_layout</code> pair. For <code>TPR ≤ 32</code>, row ownership remains within one warp, allowing row reductions through warp shuffles. Larger thread groups provide more parallelism for wider rows or small row counts.</p>
+<pre><code class="language-python"># Simplified from _common._stage_load, direct path
+layout: tl.constexpr = tlx.layout(
+    shape=((TPR, NW * 32 // TPR),
+           (V, BN // (TPR * V), BM // (NW * 32 // TPR))),
+    stride=((V, BN), (1, TPR * V, NW * 32 // TPR * BN)))
+x = pin(tl.load(X + offsets, mask=mask, other=0), layout)
+</code></pre>
+<p>Backward reuses this row layout to compute <code>dX</code> while accumulating FP32 partial <code>dW</code> and <code>dB</code> vectors across the rows assigned to each persistent CTA. A separate <code>_param_reduce</code> kernel reduces those vectors in a fixed order, giving run-to-run deterministic parameter gradients without atomic accumulation. The source implementation’s Blackwell BF16 benchmark records 5.228 µs for LayerNorm backward at 128×384, versus 18.412 µs for Quack (3.52x).</p>
+<h4>Three Exact Chunks and a Persistent TMA Ring</h4>
+<p>For contiguous, 16-byte-aligned BF16 input with <code>N = 384</code> and <code>M ≥ 4096</code>, <code>_norm_fwd_384</code> represents each row as three 128-column chunks, avoiding the 128 padded columns of a 512-wide tile. This route requires contiguous output and no residual, post-normalization addend or residual output. At most <code>8 × SM-count</code> programs stride over 32-row blocks; smaller inputs use direct loads, while <code>M ≥ 65536</code> enables TMA.</p>
+<p>The TMA route holds two stages, each containing three 32×128 BF16 boxes (24 KiB per stage). Their combined transaction byte count is tracked by one completion mbarrier. A CTA issues the next block’s three copies before waiting for the current block. After reading all current chunks into registers, <code>tl.debug_barrier</code> makes the stage safe to reuse. The next TMA transfer can then overlap the current block’s statistics, affine computation and stores.</p>
+<pre><code class="language-python"># Simplified from _norm_fwd_384, USE_TMA path
+if next_row &lt; end_row:
+    next_id = buffer_id ^ 1
+    tlx.barrier_expect_bytes(producer_bars[next_id], expected_bytes)
+    for j in tl.static_range(CHUNKS):
+        tlx.async_descriptor_load(
+            x_desc, x_buffer[next_id * CHUNKS + j],
+            [next_row, j * CHUNK_N], producer_bars[next_id])
+tlx.barrier_wait(producer_bars[buffer_id], producer_phase)
+</code></pre>
+<p><!-- IMAGE PLACEHOLDER: image9 - Figure-9 --></p>
+<p>&nbsp;</p>
+<p><em><img decoding="async" class="alignnone wp-image-215706 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/fig09_blackwell_layernorm_tma_ring.png" alt="" width="1800" height="690" srcset="https://pytorch.org/wp-content/uploads/2026/11/fig09_blackwell_layernorm_tma_ring.png 1800w, https://pytorch.org/wp-content/uploads/2026/11/fig09_blackwell_layernorm_tma_ring-300x115.png 300w, https://pytorch.org/wp-content/uploads/2026/11/fig09_blackwell_layernorm_tma_ring-1024x393.png 1024w" sizes="(max-width: 1800px) 100vw, 1800px" /></em></p>
+<p><em>Figure-9: Two-stage TMA ring for N = 384 LayerNorm</em></p>
+<h4>Fused Normalization and Block-Scaled Quantization</h4>
+<p>The Blackwell MXFP8 APIs fuse normalization and quantization for compatible BF16 <code>N = 384</code> inputs with default options, and on the general fused route for <code>N ≤ 256</code> or <code>N ≤ 512</code> with <code>M ≥ 4096</code>. Other shapes normalize first and quantize in a second kernel. Keeping the normalized values on-chip avoids the intermediate BF16 output write and read when that output is not requested.</p>
+<p>For dual scale output, one E8M0 scale is computed from each 32×32 block’s maximum absolute value. The square block supports both feature-reduction and row-reduction GEMMs: the same scale is repeated over rows in the MMA scale tensor and over columns in the cuBLAS blocked scale tensor. Both scale buffers are emitted in the packed layouts consumed by block-scaled GEMM, alongside one E4M3 payload. Packed <code>cvt</code> instructions convert the scales to E8M0 (<code>ue8m0x2</code>, new in Blackwell) and the data to E4M3 (<code>e4m3x2</code>). The source Blackwell benchmark records 6.461 µs for MXFP8 LayerNorm at 8192×384, versus 8.653 µs for Quack (1.34x).</p>
+<p><!-- IMAGE PLACEHOLDER: image10 - Figure-10 --></p>
+<p><em><img decoding="async" class="alignnone wp-image-215707 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/fig10_blackwell_layernorm_mxfp8_scales.png" alt="" width="1800" height="650" srcset="https://pytorch.org/wp-content/uploads/2026/11/fig10_blackwell_layernorm_mxfp8_scales.png 1800w, https://pytorch.org/wp-content/uploads/2026/11/fig10_blackwell_layernorm_mxfp8_scales-300x108.png 300w, https://pytorch.org/wp-content/uploads/2026/11/fig10_blackwell_layernorm_mxfp8_scales-1024x370.png 1024w" sizes="(max-width: 1800px) 100vw, 1800px" /></em></p>
+<p><em>Figure-10: One 32×32 amax block supplies both scale orientations for the same FP8 payload</em></p>
+<h2>Benchmarking Results</h2>
+<p>We benchmark TLX.ops across NVIDIA (Hopper/Blackwell) and AMD (MI300x/MI350x) GPUs, using continuously evolving shape sets selected from real workloads. In the demonstrated GEMM kernels, TLX.ops achieve up to 1.15x on Blackwell, 1.22x on Hopper, 1.4x on MI350x, and 1.24x on MI300x over cuBLAS/hipBLASLt. Explore the latest results on our <a href="https://facebookexperimental.github.io/triton/bench">benchmark dashboard</a>.</p>
+<h2>Stock Triton Compatibility with uTLX</h2>
+<p>TLX is developed in <a href="https://pytorch.org/blog/fbtriton-infra-upstream-ingestion-hierarchical-validation-ideals-vs-realities/">fbtriton</a> while <a href="https://github.com/triton-lang/triton-ext/tree/main/extensions/utlx">µTLX</a> bridges TLX functionality to stock Triton using Triton’s Plugin Extension infrastructure. µTLX is published on PyPI (<code>triton-utlx</code> or <code>triton-utlx-rocm</code>). Stock Triton (3.7 and later) can load out-of-tree plugins at runtime and uTLX uses this to register the TLX dialect, its lowerings, and extra compiler passes from a native library (<code>libutlx.so</code>) without changing the stock Triton compiler. µTLX provides Python frontend changes that bring the same tlx augmentations to <code>@triton.jit</code> code and compiler changes that exist only in fbtriton are ported as plugin passes. To install µTLX and run against tests in fbtriton simply follow these steps:</p>
+<pre><code class="language-bash">pip install torch               # torch 2.15 pulls triton ~=3.9.0
+pip install triton-utlx         # or triton-utlx-rocm
+git clone https://github.com/facebookexperimental/triton fbtriton
+export UTLX_TLX_OPS_ROOT=$PWD/fbtriton/third_party/tlx
+</code></pre>
+<pre><code class="language-python">import torch
+import utlx_plugin                       # registers TLX with stock Triton
+from triton.tlx.ops import mm as tlx_mm  # served from the fbtriton checkout
+a = torch.randn(4096, 4096, device="cuda", dtype=torch.bfloat16)
+b = torch.randn(4096, 4096, device="cuda", dtype=torch.bfloat16)
+out = tlx_mm(a, b)
+</code></pre>
+<h2>Appendix 1: GPU Architecture Primer</h2>
+<ul>
+<li>NVIDIA Hopper features fourth-generation Tensor Cores with asynchronous warp-group matrix multiply-accumulate (WGMMA), alongside the Tensor Memory Accelerator (TMA) for efficient global-to-shared memory transfers. These capabilities enable pipelined GEMM implementations that overlap data movement and computation through warp specialization and asynchronous synchronization.</li>
+<li>NVIDIA Blackwell features fifth-generation Tensor Cores (tcgen05.mma) and Tensor Memory (TMEM), a dedicated on-chip storage space for matrix accumulators. Together with TMA and asynchronous execution mechanisms, these features enable deeper compute-memory pipelining, reduced register pressure, and cooperative matrix operations across CTAs.</li>
+<li>AMD MI300x features wavefront-based execution with Matrix Fused Multiply-Add (MFMA) instructions for high-throughput matrix computation and Local Data Share (LDS) for on-chip data exchange. Efficient kernels rely on carefully orchestrating global memory loads, LDS staging, MFMA execution, and software pipelining.</li>
+<li>AMD MI350x extends MI300x with enhanced Matrix Cores supporting microscaling formats such as MXFP8, MXFP6, and MXFP4, along with increased LDS capacity and bandwidth. These improvements create new opportunities for low-precision GEMM and attention kernels through optimized data movement, operand layouts, and compute scheduling.</li>
+</ul>
+<h2>Appendix 2: Performance Disclosure</h2>
+<p>Performance results were collected at various stages of TLX.ops development. Representative benchmarking configurations as of November 30, 2026, are as follows:</p>
+<ul>
+<li><strong>NVIDIA B200:</strong> CUDA 13.0, PyTorch 2.14.0, cuBLAS/cuBLASLt 13.1.1.3, 750 W power limit, maximum GPU core clock.</li>
+<li><strong>NVIDIA H100:</strong> CUDA 13.0, PyTorch 2.14.0, cuBLAS/cuBLASLt 13.1.1.3, 700 W power limit, maximum GPU core clock.</li>
+<li><strong>AMD Instinct MI350X:</strong> ROCm 7.2, PyTorch 2.14.0, hipBLASLt 1.2.2, 1000 W power limit, 2100 MHz GPU core clock.</li>
+<li><strong>AMD Instinct MI300X:</strong> ROCm 7.2, PyTorch 2.14.0, hipBLASLt 1.2.2, 750 W power limit, 2100 MHz GPU core clock.</li>
+</ul>
+<p>The benchmark harness targets the above clock and power settings where supported and permitted. Benchmark scripts, workload shapes, reference implementations, and measurement methodology are available in the <a href="https://github.com/facebookexperimental/triton/tree/main">TLX repository</a>. For the latest performance results, refer to the <a href="https://facebookexperimental.github.io/triton/bench">daily performance dashboard</a>.</p>
+<p>Unless otherwise specified, aggregate speedups represent the geometric mean of per-shape speedups, and &#8220;up to&#8221; speedups represent the maximum observed single-shape speedup. Performance may vary with hardware configurations, software versions, and workload characteristics.</p>
+<p>The post <a href="https://pytorch.org/blog/tlx-ops-bridging-kernel-research-and-real-world-performance/">TLX.ops: Bridging Kernel Research and Real-World Performance</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>Explore the PyTorch Day China 2026 Schedule</title>
 		<link>https://pytorch.org/blog/explore-the-pytorch-day-china-2026-schedule/</link>
 		
@@ -40,7 +290,7 @@
 					<description><![CDATA[<p>The next wave of AI innovation is happening now. Join the developers, researchers, engineers, and industry leaders driving that progress at PyTorch Day China 2026, taking place December 12 in...</p>
 <p>The post <a href="https://pytorch.org/blog/explore-the-pytorch-day-china-2026-schedule/">Explore the PyTorch Day China 2026 Schedule</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
 ]]></description>
-										<content:encoded><![CDATA[<p><span style="font-weight: 400;"><img fetchpriority="high" decoding="async" class="alignnone size-large wp-image-214091" src="https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-1024x536.jpeg" alt="PyTorch Day China Schedule" width="1024" height="536" srcset="https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-1024x536.jpeg 1024w, https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-300x157.jpeg 300w, https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule.jpeg 1200w" sizes="(max-width: 1024px) 100vw, 1024px" />The next wave of AI innovation is happening now. Join the developers, researchers, engineers, and industry leaders driving that progress at </span><a href="https://www.lfopensource.cn/pytorch-day-china/"><b>PyTorch Day China 2026</b></a><span style="font-weight: 400;">, taking place </span>December 12 <span style="font-weight: 400;">in </span>Beijing. <span style="font-weight: 400;">Co-hosted by Alibaba Cloud, AMD, and the PyTorch Foundation, this community-driven event brings together the people and technologies shaping the future of open source AI. </span></p>
+										<content:encoded><![CDATA[<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-214091" src="https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-1024x536.jpeg" alt="PyTorch Day China Schedule" width="1024" height="536" srcset="https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-1024x536.jpeg 1024w, https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-300x157.jpeg 300w, https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule.jpeg 1200w" sizes="(max-width: 1024px) 100vw, 1024px" />The next wave of AI innovation is happening now. Join the developers, researchers, engineers, and industry leaders driving that progress at </span><a href="https://www.lfopensource.cn/pytorch-day-china/"><b>PyTorch Day China 2026</b></a><span style="font-weight: 400;">, taking place </span>December 12 <span style="font-weight: 400;">in </span>Beijing. <span style="font-weight: 400;">Co-hosted by Alibaba Cloud, AMD, and the PyTorch Foundation, this community-driven event brings together the people and technologies shaping the future of open source AI. </span></p>
 <p><span style="font-weight: 400;">Whether you&#8217;re building AI applications, optimizing models, advancing hardware acceleration, or contributing to open source projects, PyTorch Day China offers valuable opportunities to gain new insights, exchange ideas, and connect with the community. </span><a href="https://www.lfopensource.cn/pytorch-day-china/register/"><span style="font-weight: 400;">Register now</span></a><span style="font-weight: 400;"> to explore cutting-edge advancements in training, inference, responsible AI, and more.</span></p>
 <h2><b>Featured Sessions</b></h2>
 <p><span style="font-weight: 400;">Get inspired by technical presentations from leading experts and innovators. A few featured sessions include:</span></p>
@@ -588,10 +838,10 @@ void run_policy(Module&amp; policy, cudaStream_t stream) {
 		<category><![CDATA[Blog]]></category>
 		<guid isPermaLink="false">https://pytorch.org/?p=211755</guid>
 
-					<description><![CDATA[<p>PyTorch Foundation Ambassadors bring people together to learn, share technical knowledge and contribute to PyTorch Foundation projects and the wider open-source AI ecosystem. In this November roundup, we highlight some...</p>
+					<description><![CDATA[<p>PyTorch Foundation Ambassadors bring people together to learn, share technical knowledge and contribute to PyTorch Foundation projects and the wider open source AI ecosystem. In this November roundup, we highlight...</p>
 <p>The post <a href="https://pytorch.org/blog/pytorch-ambassador-community-highlights-november-2026/">PyTorch Foundation Ambassador Community Highlights November 2026</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
 ]]></description>
-										<content:encoded><![CDATA[<p data-pm-slice="1 1 []"><a href="https://pytorch.org/programs/ambassadors/">PyTorch Foundation Ambassadors</a> bring people together to learn, share technical knowledge and contribute to PyTorch Foundation projects and the wider open-source AI ecosystem.</p>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []"><a href="https://pytorch.org/programs/ambassadors/">PyTorch Foundation Ambassadors</a> bring people together to learn, share technical knowledge and contribute to PyTorch Foundation projects and the wider open source AI ecosystem.</p>
 <p>In this November roundup, we highlight some of our ambassadors’ activities, including local meetups, university sessions, technical articles and practical learning resources.</p>
 <h2 style="font-size: 23px; font-weight: 600; line-height: 1.35; margin: 24px 0 10px; padding: 0;">PyTorch Community Meetup in Kampala</h2>
 <p style="margin: 0 0 14px; padding: 0; line-height: 1.65;"><span style="font-weight: 400;">On September 19, </span><b>Pacifique Mugisho</b><span style="font-weight: 400;"> organized an in-person PyTorch East Africa community meetup at Makerere University in Kampala, Uganda, in collaboration with the IndabaX Makerere Student Chapter and the IEEE Computer Society Makerere Student Branch.</span></p>
@@ -1067,250 +1317,7 @@ for model in models:
 		
 		
 			</item>
-		<item>
-		<title>Optimizing Muse Spark Open on TPU v7 with SGLang-TorchTPU</title>
-		<link>https://pytorch.org/blog/optimizing-muse-spark-open-on-tpu-v7-with-sglang-torchtpu/</link>
-		
-		<dc:creator><![CDATA[Haolin Fu, Xiaoyu Zhang, Junyan Xu, Wangyuan Zhang, Haoguang Cai, RadixArk Team]]></dc:creator>
-		<pubDate>Tue, 10 Nov 2026 16:45:24 +0000</pubDate>
-				<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=210192</guid>
-
-					<description><![CDATA[<p>TL;DR We serve Meta&#8217;s Muse Spark Open, an 816B-parameter mixture-of-experts model, on a single TPU v7 host of four chips, with SGLang running on the TorchTPU PyTorch backend. At the...</p>
-<p>The post <a href="https://pytorch.org/blog/optimizing-muse-spark-open-on-tpu-v7-with-sglang-torchtpu/">Optimizing Muse Spark Open on TPU v7 with SGLang-TorchTPU</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<h2>TL;DR</h2>
-<p>We serve Meta&#8217;s Muse Spark Open, an 816B-parameter mixture-of-experts model, on a single TPU v7 host of four chips, with SGLang running on the TorchTPU PyTorch backend. At the center is a megakernel: all 62 layers of a decode or verify step run as one Pallas program, and every weight load, KV read and cross-device transfer is pipelined behind compute. The rest of the work falls into three groups: faster decode steps (collective folding, a max-free attention loop that pipelines its KV chunks, an expert loop that keeps register spills off its common path, and DFlash2 speculative decoding), more KV cache per chip (sequence-on-lane KV layout in the megakernel, and L2 HiCache on TPU with session-aware eviction), and faster prefill (a fused MoE kernel and sequence parallelism).</p>
-<ul>
-<li><strong>Decode speed.</strong> The megakernel halves the time per output token for one or two concurrent requests, where it helps the most; the gain narrows as concurrency grows. Its verify step runs within 1.5–1.7× of the time it takes just to stream its weights from HBM.</li>
-<li><strong>AgentX.</strong> On the 1M-context version of SemiAnalysis&#8217;s agentic-coding benchmark, our curve runs from 433 output tokens/s per request at 6,101 tokens/s per chip to 25,906 tokens/s per chip at 95 tokens/s per request (Figure 1).</li>
-</ul>
-<h2>Results</h2>
-<p><!-- IMAGE PLACEHOLDER: Figure 1 (image1) - InferenceX AgentX chart, tokens per dollar vs p90 interactivity. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210193 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-1.png" alt="" width="1400" height="1009" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-1.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-1-300x216.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-1-1024x738.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 1.</strong> InferenceX AgentX, 1M-context trace set: tokens per dollar against p90 interactivity. TPU v7: one host, four chips, FP8 compute with NVFP4 expert weights. GB200 (FP4) is shown as a baseline from InferenceX&#8217;s published results as of 2026-11-02. Costs are InferenceX&#8217;s external owning costs: $1.21 per TPU v7 chip-hour and $1.86 per GB200 GPU-hour.</em></p>
-<p><a href="https://inferencex.semianalysis.com/blog/agentic-benchmark-agent-benchmark-guide">AgentX</a> is built from 393 opt-in Claude Code sessions. It replays their request lengths, prefix sharing between turns, tool pauses and subagent structure, with synthetic tokens in place of the original content. We run its 1M-context trace set, as the GB200 baseline does, where prompts reach about 990K tokens; models with shorter context windows run a version capped at 256K. Throughput counts input and output tokens. Every TPU point in Figure 1 finishes requests within 47 s at p90.</p>
-<h2>Background</h2>
-<h3>The model</h3>
-<p>Muse Spark Open is Meta&#8217;s open-weights mixture-of-experts (MoE) [1] model, with 816B parameters in total and about 42B active per token.</p>
-<ul>
-<li><strong>62 decoder layers, all of them MoE.</strong> Each layer routes every token to 8 of 256 experts.</li>
-<li><strong>Hybrid attention.</strong> 46 layers use sliding-window attention [2] over the last 2,048 tokens; the other 16 attend over the full context, up to 1M tokens. Attention has 128 query heads and 16 KV heads, each 64 wide.</li>
-<li><strong>NVFP4 experts.</strong> Expert weights are 4-bit, with one scale per 16 values, a microscaling format [3].</li>
-</ul>
-<h3>The hardware</h3>
-<p>One <a href="https://docs.cloud.google.com/tpu/docs/tpu7x">TPU v7 (Ironwood)</a> host has four chips. Each chip packs two chiplets, each with one TensorCore and its own HBM, and frameworks expose each chiplet as a device, so a host has 8 devices. We shard the model 8 ways with tensor parallelism [4], one shard per device.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 2 (image2) - TPU v7 chip diagram. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210194 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-2.png" alt="" width="1400" height="1046" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-2.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-2-300x224.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-2-1024x765.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 2.</strong> One TPU v7 chip, simplified from the architecture diagram in <a href="https://docs.cloud.google.com/tpu/docs/tpu7x">Google Cloud&#8217;s TPU7x documentation</a>. The numbers are Google&#8217;s published figures.</em></p>
-<p>Each device is a single-threaded processor: one program runs at a time, so speed comes from keeping the matrix units fed and overlapping memory transfers with compute inside that program. These are the units that matter in this post, as described in <a href="https://docs.cloud.google.com/tpu/docs/tpu7x">Google Cloud&#8217;s TPU7x documentation</a> and JAX&#8217;s <a href="https://docs.jax.dev/en/latest/pallas/tpu/details.html">Pallas TPU guide</a>:</p>
-<ul>
-<li><strong>Scalar unit.</strong> One per device, with its own small scalar memory (SMEM). It runs the control flow: loops, branches and address math.</li>
-<li><strong>MXU, the matrix unit.</strong> Two per device. They do the matmuls; the chip&#8217;s peak is 2,307 TFLOPs in bf16 and 4,614 in fp8. At small batch they mostly wait for weights to arrive from HBM.</li>
-<li><strong>Vector unit (VPU).</strong> Elementwise work such as norms, softmax exponentials and format conversions. On recent TPUs it computes on 2D vector registers of 8 × 128 32-bit values, 8 sublanes by 128 lanes, so a data layout that leaves lanes empty wastes both vector work and memory (section 7). A cross-lane unit (XLU) next to it does transposes and permutes.</li>
-<li><strong>VMEM.</strong> On-chip SRAM next to the MXUs and the vector unit, with much higher bandwidth than HBM. Kernels stage their tiles here, so its size bounds how much a kernel can keep in flight.</li>
-<li><strong>DMA engines.</strong> They move data between HBM, VMEM and other devices in the background: a kernel starts a copy and waits for it later, while it computes. The megakernel&#8217;s pipelining (section 2) is built on them.</li>
-<li><strong>HBM.</strong> 192 GiB per chip at 7.37 TB/s, 96 GiB of it on each device.</li>
-<li><strong>Die-to-die link.</strong> It joins the two devices of a chip; Google documents it as six times faster than a 1D ICI link. Section 8&#8217;s pair exchange leans on it.</li>
-<li><strong>ICI.</strong> Six links per chip at 200 GB/s each, counting both directions, for 1,200 GB/s per chip. The four chips of a host talk to each other over it; slices of 64 chips or more form 3D tori.</li>
-<li><strong>Host.</strong> Each chip connects to the host&#8217;s CPUs over PCIe Gen5 ×16. A 4-chip host has 960 GB of DRAM, which L2 HiCache uses as a second cache tier (section 7).</li>
-<li><strong>SparseCores.</strong> Four per chip. This work does not use them.</li>
-</ul>
-<p>The <a href="https://pytorch.org/blog/introducing-torchtpu/">TorchTPU post</a> has a longer primer.</p>
-<h3>The software</h3>
-<p>The server is <a href="https://github.com/sgl-project/sglang-torchtpu">SGLang-TorchTPU</a>: SGLang&#8217;s [5] scheduler, KV cache and model code in PyTorch, with <a href="https://docs.jax.dev/en/latest/pallas/index.html">Pallas</a> kernels on the hot paths. We decode with speculative decoding [6, 7]: a small draft model guesses the next few tokens, and the full model checks them all in one forward pass, the <strong>verify step</strong>. Each (request, position) pair in a verify step is a <strong>row</strong>, so two requests verifying 8 tokens each make a 16-row step.</p>
-<h2>1. A megakernel</h2>
-<p>At small batch, generating a token does little math per weight, so the step is as fast as HBM can stream the weights, as long as nothing interrupts the stream. A decode or verify step should therefore be one uninterrupted stream of weights from HBM into the MXU. Our previous path (&#8220;native&#8221; below) ran each layer as several kernels plus collectives, and every boundary stopped the stream. The megakernel runs all 62 layers of a step as one Pallas program per device, so the next weights are always in flight. Whole-step megakernels have been built for GPUs [8, 9] and, on TPU v7, for Kimi K3 and Qwen 3.8 [10]. Ours runs inside SGLang&#8217;s serving path, on its paged KV cache, for the decode and DFlash2 verify steps of many requests at once.</p>
-<p>The native path was already built from fused Pallas blocks, yet its verify step took 2.9× the time needed to stream its weights. Profiling our first one-kernel prototype showed why: at batch 1 the matmuls and attention cost almost nothing, while collectives cost about 45 µs per layer. Nothing overlaps across a program boundary, so the step was bound by overhead, not by bandwidth.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 3 (image3) - one step through the megakernel. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210195 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-3.png" alt="" width="1400" height="772" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-3.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-3-300x165.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-3-1024x565.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 3.</strong> One step. Inside the megakernel every layer runs the same flow (white); the shaded boxes are data movement the kernel issues itself.</em></p>
-<p>For each step, every device runs one <code>pallas_call</code> that covers all 62 layers and the final norm. SGLang still runs the embedding, the draft model, a small KV-write kernel, the LM head and sampling around it.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 4 (image4) - time per verify step, native vs megakernel. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210196 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-4.png" alt="" width="1400" height="694" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-4.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-4-300x149.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-4-1024x508.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 4.</strong> Time per verify step, both paths with DFlash2 speculative decoding (GSM8K, measured on an earlier Muse Spark checkpoint). The floor is the time to stream that step&#8217;s distinct experts and dense weights from HBM.</em></p>
-<p>Per output token, the megakernel is 1.94× faster than the native path for a single request (1.95 ms against 3.78 ms) and 1.85× for two concurrent requests. The next sections show what made one program this fast.</p>
-<h2>2. Pipelining everything inside the megakernel</h2>
-<p>A step is mostly data movement: weights, KV cache and partial sums between devices. Once the whole step is one program, the kernel can schedule every transfer so that it lands just before the compute that needs it [11], including across layer boundaries [10]. Figure 5 sketches one layer.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 5 (image5) - one layer of a step, DMA streams vs compute. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210197 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-5.png" alt="" width="1400" height="932" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-5.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-5-300x200.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-5-1024x682.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 5.</strong> One layer of a step, schematic. Each DMA stream runs ahead of, or alongside, the compute that consumes it.</em></p>
-<h3>Weights arrive before they are needed</h3>
-<ul>
-<li><strong>A ring for dense weights.</strong> Attention, o-proj and router weights stream through a ring of tiles that prefetches across layer boundaries. About ten tiles in flight sustain 3.34 TB/s per device, while a single DMA stream reaches only 1.13 TB/s.</li>
-<li><strong>Experts as soon as routing finishes.</strong> The router&#8217;s choice is known only mid-layer, so the kernel requests each chosen expert&#8217;s weights the moment routing ends, with three experts in flight.</li>
-<li><strong>The next layer during the expert loop.</strong> Refills for the next layer&#8217;s attention weights are held until the expert loop runs, so they never compete with the expert weights the current layer is waiting for.</li>
-</ul>
-<h3>Collectives leave as soon as their data exists</h3>
-<p>Tensor parallelism exchanges partial sums between the 8 devices several times per layer. Instead of a separate collective after each matmul, the kernel writes partial results straight into the owning device&#8217;s memory with remote DMAs issued from inside the kernel; a small round costs about 3 µs.</p>
-<ul>
-<li><strong>Streamed o-proj.</strong> Each o-proj output tile leaves for its owner as soon as it is computed, while the next tile is still being multiplied.</li>
-</ul>
-<h3>Pipelined KV writes</h3>
-<p>Each step writes its new K and V rows into the cache. In our fp8 sequence-on-lane cache (section 7), a token is one lane column of a 256-token page, so writing a token means reading the whole page block into VMEM, merging the new columns, and writing the page back.</p>
-<p>This runs as a small kernel right after the megakernel, because XLA copies the aliased operands of any kernel that issues remote DMA. It used to do every page in turn: read, wait, merge, write, wait, for each request and each of 62 layers.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 6 (image6) - pipelined KV-write kernel with two VMEM banks. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210198 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-6.png" alt="" width="1400" height="1034" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-6.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-6-300x222.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-6-1024x756.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 6.</strong> Schematic. The pipelined kernel issues all of a layer&#8217;s page reads at once, merges each page as it lands, and starts its write; the next layer&#8217;s reads start immediately on a second VMEM bank.</em></p>
-<p>The new kernel loads all layers&#8217; new rows once, then keeps two VMEM banks: layer l reads into one while layer l−1&#8217;s writes drain from the other, and a bank is reused only after the writes of two layers earlier have landed. The write cost per step fell from 810 to 155 µs at 16 rows and from 2,286 to 336 µs at 64 rows, with bit-identical results.</p>
-<h2>3. Collective folding</h2>
-<p>Because each layer is split across 8 devices, a device often has to collect the others&#8217; results before it can continue. After the MoE and after attention, each device holds one slice of the layer&#8217;s output along the hidden dimension, and must all-gather the other seven slices before the next matvec can run. Collective folding lets that matvec start on the slices as they arrive instead of waiting for the whole gather, as decomposed collective matmuls do [12], here across the RMS norm that sits between the two.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 7 (image7) - folded matvec consuming gathered slices. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210199 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-7.png" alt="" width="1400" height="924" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-7.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-7-300x198.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-7-1024x676.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 7.</strong> Schematic. The folded matvec multiplies each gathered slice as soon as it lands, starting with the device&#8217;s own, and applies the per-row normalization at the end.</em></p>
-<p>What makes this possible is where Muse Spark normalizes. The next layer&#8217;s attention input is an RMS norm [13] of the residual stream α·x + β·s·f, where x is the residual this device already holds, f is the gathered MoE output and s is f&#8217;s own norm factor. The two norm factors, s and the final r, are each one scalar per row. Scalars per row commute with the matmul, so the projection splits into a part the device can compute right away and a part that adds up slice by slice:</p>
-<p><!-- IMAGE PLACEHOLDER: image8 - EQUATION for the collective-folding projection split (not a figure; the following paragraph depends on it). Download from the Doc and re-upload via WP Media Library. --></p>
-<p>Here g is the norm&#8217;s gain vector, f_d is the slice from device d, and W_d is the matching block of weight rows. The kernel stacks the local part and the arriving slice into one product per block, consumes the slices in a fixed peer order, and reorders the weight ring so that W&#8217;s blocks stream in the same order. Once the last slice is in, it computes s and r and scales the result.</p>
-<p>The kernel folds two all-gathers per layer this way: the MoE output into the next layer&#8217;s qkv projection, and the attention output into the pooler and router. The residual stream itself is unchanged; only the point where the matmul input is rounded to bf16 moves, so results are not bit-identical, and our accuracy checks cover it.</p>
-<h2>4. Enabling better pipelining in attention</h2>
-<p>At long context, attention is the largest part of a step. The kernel walks the KV cache chunk by chunk, and the key bottleneck was the running max of online softmax [14]: it chained every chunk to the one before, so chunks could not be pipelined.</p>
-<h3>The running max chains every chunk</h3>
-<p>Online softmax, as used by FlashAttention [15], keeps the maximum score seen so far. Each new chunk computes its scores, updates that maximum, exponentiates against it, and rescales everything accumulated so far whenever the maximum grows. So each chunk is a serial chain (wait for its DMA, QK, max, exp, sum, P·V, rescale) that cannot start its exponentials until the previous chunk&#8217;s maximum is known. In a microbenchmark this chain costs about 0.17 µs per chunk, whether the chunk is fp8 or bf16.</p>
-<h3>Muse Spark makes the max unnecessary</h3>
-<p>Muse Spark normalizes q and k (QK-norm [16, 17]) with an RMS norm that has no learned weight, and gives q a fixed gain. No attention score can exceed 43.8 in magnitude, far from where exp overflows in f32. The running max exists only to prevent that overflow, so the kernel drops it, along with the rescale. It checks the bound from the model&#8217;s constants when it is built. FlashDecoding++ [18] breaks the same chain on GPUs with a unified max value and a recomputation path for the rare overflow; here the bound is exact, so the kernel needs no fallback.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 8 (image9) - chunk chains with vs without running max. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210202 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-8.png" alt="" width="1400" height="854" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-8.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-8-300x183.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-8-1024x625.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 8.</strong> Schematic. With a running max, each chunk&#8217;s chain waits on the previous chunk. Without it, chunks are independent and their stages overlap.</em></p>
-<h3>Independent chunks pipeline</h3>
-<p>Without the max, chunks no longer depend on each other. The kernel issues all DMA waits at the top of each loop iteration, splits the chunks across several independent softmax streams that merge at the end, as Flash-Decoding does across the KV sequence [19], and software-pipelines the loop [11]: it scores the next chunks while it multiplies the previous chunks&#8217; probabilities by V.</p>
-<p>Three smaller changes shorten each chain further:</p>
-<ul>
-<li><strong>Chunk size by layer type.</strong> Global layers read the cache in long chunks of 1,024 to 2,048 tokens, so a 100K context needs far fewer chains. Sliding-window layers use 512-token chunks, since their window spans only a few.</li>
-<li><strong>fp8 keys straight into the MXU.</strong> Widening each fp8 chunk to bf16 on the vector unit cost more vector work than the MXU work it fed. Mixed bf16 × fp8 dots are exact, so the keys now go in as fp8.</li>
-<li><strong>The attention scale in the queries.</strong> Muse Spark&#8217;s attention scale is 1/8, a power of two, so multiplying the queries once instead of every score is exact.</li>
-</ul>
-<p><!-- IMAGE PLACEHOLDER: Figure 9 (image10) - attention microbenchmark at production shapes. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210203 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-9.png" alt="" width="1400" height="842" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-9.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-9-300x180.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-9-1024x616.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 9.</strong> Microbenchmark at production shapes. The memory floor is the time to read the KV bytes.</em></p>
-<p>In the microbenchmark, longer chunks with independent streams cut attention time 2.4×, and dropping the running max took it to 3.9×. In the server, the pipelined loop raised per-request decode speed by 18% for two requests at 500K context.</p>
-<h2>5. Keeping register pressure off the common path</h2>
-<p>A processor computes on values held in its registers, a small, fixed set of storage slots next to the arithmetic units. When code needs more live values than the registers hold, the compiler spills some of them to memory and loads them back later [20], and those extra stores and loads cost time on every pass through the code. In a loop with several branches, the compiler has to fit the live values of all branches into the same registers, so one heavy branch can make every pass through the loop spill, even when that branch never runs.</p>
-<p>The megakernel&#8217;s expert loop had exactly this problem. A step loops over the experts its rows were routed to. For each one, the kernel waits for the expert&#8217;s weights and runs a path chosen by how many rows the expert serves: a few-row path, with small variants for one to eight rows, and a dequantize-then-multiply path for busier experts. As the batch grows, a step visits more experts, but most of them still serve only one or two rows, so the light path is the one that matters.</p>
-<h3>One heavy branch slows the light path</h3>
-<p>The 8-row variant keeps large f32 accumulators that do not fit in the vector registers even on their own. Because it shared one loop body with the one- and two-row variants, the common path spilled registers to memory and loaded them back on every expert: about 0.37 µs per expert, against roughly 1.2 µs to stream that expert&#8217;s weights. That overhead had nothing to do with the work the light path itself did.</p>
-<h3>Two loops instead of one</h3>
-<p>The fix keeps the heavy code out of the light path&#8217;s loop. The kernel sorts a step&#8217;s experts by row count and runs two loops: one for experts with at most four rows, and one for the rest. Each loop body now holds only its own variants, so the few-row loop carries 61–64% fewer spill instructions. Every expert still takes the same path as before, so the output is bit-identical.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 10 (image11) - shared loop body vs split loops. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210204 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-10.png" alt="" width="1400" height="847" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-10.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-10-300x182.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-10-1024x620.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 10.</strong> Schematic. In one shared loop body, every few-row expert is followed by a spill and refill, and the loop falls behind its weight stream. In their own loop, few-row experts keep pace with the weights.</em></p>
-<p>In a kernel test with random routing, decode steps with many requests got 13–19% faster, and the expert loop now keeps pace with its weight stream.</p>
-<h2>6. Speculative decoding with DFlash2</h2>
-<p>Without speculation, every output token costs one full pass over the active weights. <a href="https://arxiv.org/html/2602.06036">DFlash</a> [21] drafts a whole block of tokens in one forward pass of a small model; we use Muse Spark&#8217;s DFlash2 draft model.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 11 (image12) - one speculative step with DFlash2. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210205 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-11.png" alt="" width="1400" height="772" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-11.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-11-300x165.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-11-1024x565.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 11.</strong> One speculative step. The draft model reads hidden states captured from the full model. The token strip is an illustration.</em></p>
-<p>The draft attends bidirectionally within its block and proposes all of the block&#8217;s tokens at once. The full model checks the whole block in one megakernel step and keeps the longest prefix of drafts that matches its own choices, plus one token of its own.</p>
-<p>This suits TPU well: MXU time grows with the number of row and output tiles, not with multiply-adds, and a block&#8217;s few rows fit in the same row tile as one token, so verifying a block costs little more than verifying one token. Measured on GSM8K with real acceptance, DFlash2 cut the megakernel&#8217;s time per output token for a single request from 3.93 to 1.95 ms, 2.0×.</p>
-<h2>7. More context per device: KV layout and L2 HiCache</h2>
-<p>On agent traffic, KV capacity is throughput: every prefix that falls out of the cache comes back as a 100K-token re-prefill. After the weights, each device has only about 20 GiB left for KV, split between a full-attention pool for the 16 global layers and a sliding-window pool for the other 46.</p>
-<h3>fp8 KV in a sequence-on-lane layout</h3>
-<p>Each device holds 2 of the 16 KV heads, each 64 values wide: half of a vector register&#8217;s 128 lanes. A token-major cache packs a head&#8217;s K and V side by side to fill the lanes. That works in bf16, but fp8 [22] packs four values per 32-bit word down the sublanes, so a K-and-V pair is padded to four slots and switching to fp8 alone saves nothing.</p>
-<table>
-<thead>
-<tr>
-<th>KV bytes per token, per layer, per device</th>
-<th>bf16</th>
-<th>fp8</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Token-major, K and V packed per head</td>
-<td>512 B</td>
-<td>512 B</td>
-</tr>
-<tr>
-<td>Sequence-on-lane</td>
-<td>512 B</td>
-<td>256 B</td>
-</tr>
-</tbody>
-</table>
-<p>The sequence-on-lane layout puts a page&#8217;s tokens along the 128 lanes and the head dimension down the sublanes, so each word holds four fp8 values of one token and nothing is padded. It halves both the KV memory and the KV bytes each step reads. Google engineers added this layout to SGLang-TorchTPU&#8217;s ragged paged attention kernel (<a href="https://github.com/sgl-project/sglang-torchtpu/pull/344">#344</a>), which serves prefill here, and the <a href="https://pytorch.org/blog/introducing-torchtpu/">TorchTPU post</a> describes it for Qwen 3.5. We rewrote the megakernel&#8217;s attention reads and its KV writes for it.</p>
-<h3>The draft model&#8217;s KV in the sliding-window pool</h3>
-<p>The draft model only attends to the last 2,048 tokens, but the server allocated its KV for the full context, almost a third of all KV memory per cached token. Serving it from the sliding-window pool lets the same HBM hold 38% more tokens.</p>
-<h3>L2 HiCache on TPU</h3>
-<p>We enabled SGLang&#8217;s hierarchical cache (HiCache) [23] on TPU, with host DRAM as an L2 behind every HBM pool: full-attention, sliding-window and draft. When HBM evicts a session&#8217;s prefix during a tool pause, its pages stay in host memory and are copied back on the next turn instead of being recomputed, as in multi-turn KV caching systems such as CachedAttention [24]. Making it work alongside speculative decoding and the overlap scheduler needed a new synchronization fence. On agent traffic, the L2 cache raised throughput by up to 77%.</p>
-<h3>Session-aware eviction</h3>
-<p>Agent traffic brought a second problem: the cache did not know which old prefixes would be needed again. An agent session is a tree of conversations: a main agent can sit idle for a quarter of an hour while its sub-agents run, then come back with its whole context. To plain LRU eviction, that idle conversation looks like the coldest data in the cache, so it goes first, and its next turn recomputes a long prefix. A hybrid model makes the loss worse: reusing a prefix needs both its full-attention KV and the sliding-window KV of its last 2,048 tokens, so losing only the small window makes the large full-attention KV useless. On this trace, prefill computed about 1.2× the tokens that the best possible cache would.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 12 (image13) - plain LRU vs session-aware eviction. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210206 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-12.png" alt="" width="1400" height="815" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-12.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-12-300x175.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-12-1024x596.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 12.</strong> Schematic. A main agent idles while its sub-agents run. Plain LRU evicts its KV first; session-aware eviction keeps it in host memory until everything else has gone.</em></p>
-<p>SGLang&#8217;s session-aware radix cache [5] (<a href="https://github.com/sgl-project/sglang/pull/29173">sgl-project/sglang#29173</a>) gives the cache that knowledge. Requests from the same conversation share a session id, and KV that a live session will reuse is evicted only after everything else. We adapted it to agent traffic: the session id comes from the per-conversation id the client already sends, and the protection applies only in host memory, so HBM stays plain LRU for the requests that are running while host memory holds the idle conversations. In the highest-throughput run of Figure 1, prefill now computes within 1–5% of what the best possible cache would.</p>
-<h2>8. Prefill: a fused MoE kernel and fair batching</h2>
-<p>Before a request can start decoding, the server runs its new prompt tokens through the model in chunks of 4,096 tokens [25, 26]: the prefill. A chunk has enough rows to keep the matrix unit busy, so unlike decode, prefill time goes to compute and to moving results between devices. On agent traffic a single turn can bring hundreds of thousands of new tokens, so prefill speed decides how long requests wait before their first token.</p>
-<p>In the MoE layers of prefill, every device computes a partial result for every (token, expert) pair, and each token&#8217;s owner must add up 8 of them. Moving those partials, one small write at a time, cost more than the matrix math.</p>
-<h3>The fused MoE kernel and the pair exchange</h3>
-<p>Experts are sharded with tensor parallelism: each device holds 1/8 of every expert. Each device therefore runs every (token, expert) row of a prefill chunk against its slice, producing a full-width partial per row; Muse Spark normalizes each expert&#8217;s output before the weighted sum, so a row&#8217;s 8 partials must all be added up before its owner can apply the norm and combine experts. The kernel streams one expert&#8217;s weights while the next prefetches, runs gate/up, SwiGLU [27] and down, and writes each finished row straight into its owner&#8217;s HBM, overlapping later tiles.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 13 (image14) - die-to-die link between the two devices on a chip. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210207 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-13.png" alt="" width="1400" height="952" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-13.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-13-300x204.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-13-1024x696.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 13.</strong> The two devices on a chip share a die-to-die link, which Google documents as six times faster than a 1D ICI link to another chip.</em></p>
-<p>Each row&#8217;s write took about 50 ns of scalar work on the same unit that issues the matmuls, so writes serialized with compute. The pair exchange uses the chip&#8217;s topology instead. Each device sends its whole tile to its sibling on the same chip over the fast on-chip link, and the pair&#8217;s sum then goes to each remote owner once, as one DMA per contiguous run of rows. Cross-chip bytes halve, each owner adds 5 blocks instead of 8, and the MoE kernel went from 3,247 to 2,368 µs per layer.</p>
-<p>Smaller changes trimmed the rest of the path:</p>
-<ul>
-<li><strong>Weight ping-pong.</strong> Alternating two weight buffers lets each expert&#8217;s fetch start while the previous expert computes.</li>
-<li><strong>A one-pass combine.</strong> The owner&#8217;s sum of partials, per-expert norm and weighted sum ran as three XLA passes; one fused Pallas pass reads the partials once.</li>
-<li><strong>No zero fill, unrolled writes.</strong> Every output row is written exactly once, so the zero fill of the output buffer was dropped, and the per-row DMA loop issues 8 rows per iteration.</li>
-</ul>
-<p>Together with these smaller changes, the pair exchange cut a 4,096-token prefill chunk from 440 to 384 ms on a cold 100K-token prompt.</p>
-<h3>Sequence-parallel prefill</h3>
-<p>Tensor parallelism splits every matmul across the 8 devices, but each device still holds the activations of the whole chunk, so the per-token work between the matmuls, such as norms, residual updates and routing, is repeated on every device. Sequence parallelism [28] splits the tokens instead: between layers, each device keeps only its own 512 of the chunk&#8217;s 4,096 tokens. The norms and residual updates then run on an eighth of the tokens, and attention&#8217;s all-reduce becomes a reduce-scatter, which delivers each device only its own tokens&#8217; sums. Routing packs each token&#8217;s expert ids and weights into one small all-gather. The MoE output reaches its tokens&#8217; devices through an all-to-all: each device receives only its own tokens&#8217; columns from the other seven, an eighth of the bytes of the all-gather it replaces, which sent every device the columns of all 4,096 tokens. This cut a 4,096-token forward at 131K context by 51 ms, about 11%. It changes the order of some reductions, so results are not bit-identical, and our accuracy checks cover it.</p>
-<h3>Chunk sharing</h3>
-<p>A cold prompt of hundreds of thousands of tokens is prefilled in 4,096-token chunks of about half a second each. The scheduler used to give every chunk to that prompt until it finished, so other turns&#8217; few thousand new tokens waited 15 to 95 s behind it.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 14 (image15) - chunk sharing between a long prompt and waiting turns. Download from the Doc and re-upload via WP Media Library. --></p>
-<p><strong><img decoding="async" class="alignnone wp-image-210208 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-14.png" alt="" width="1400" height="992" srcset="https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-14.png 1400w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-14-300x213.png 300w, https://pytorch.org/wp-content/uploads/2026/11/Muse-Figure-14-1024x726.png 1024w" sizes="(max-width: 1400px) 100vw, 1400px" /></strong></p>
-<p><em><strong>Figure 14.</strong> Schematic. The long prompt keeps at least 1,024 tokens of each batch, waiting turns fill the rest, and the long prompt finishes a little later.</em></p>
-<p>Now a prompt in the middle of a chunked prefill keeps at least 1,024 tokens of each batch, and waiting turns fill the rest. In an AgentX test, this cut median end-to-end latency by 58% and p90 by 33%, with throughput within 5%.</p>
-<h2>Future work</h2>
-<ul>
-<li><strong>Attention closer to the memory floor</strong>, by packing the 64-wide heads to fill the MXU and shortening the per-chunk chain further.</li>
-<li><strong>A topology-aware MoE layout</strong>, with expert parallelism across chips and tensor parallelism inside each chip, to make most of the MoE exchange local.</li>
-<li><strong>Faster prefill</strong>, now the limit at high concurrency, through larger prefill graphs, collectives overlapped with compute and a reworked MoE prefill kernel.</li>
-<li><strong>Prefill/decode (P/D) disaggregation</strong>, optimizing AgentX performance with prefill and decode on separate hosts.</li>
-<li><strong>Upstreaming</strong> this work into SGLang-TorchTPU&#8217;s main branch.</li>
-</ul>
-<h2>Code</h2>
-<p>Everything here is open source in <a href="https://github.com/sgl-project/sglang-torchtpu">SGLang-TorchTPU</a>, branch <a href="https://github.com/sgl-project/sglang-torchtpu/tree/haolin/ms-v11">haolin/ms-v11</a>. The megakernel lives in <code>sglang_tpu/muse_megakernel/</code>, the fused MoE prefill kernel in <code>sglang_tpu/moe/pallas/fused_rs/</code>.</p>
-<h2>Acknowledgments</h2>
-<p>We thank Google and Meta for their kernel contributions to SGLang-TorchTPU, which this work builds on, and give special thanks to Qi Zhou, Yunlong Liu, Charles Chen, Yin Lin, Jiaxin Cao and Anne Stern for their work on the kernels and AgentX optimization described here. We also thank SemiAnalysis, Google, Meta and the SGLang community for InferenceX, TPU v7 and TorchTPU, Muse Spark Open, and SGLang.</p>
-<h2>References</h2>
-<ol>
-<li> N. Shazeer, A. Mirhoseini, K. Maziarz, et al. Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer. ICLR 2017. <a href="https://arxiv.org/abs/1701.06538">arXiv:1701.06538</a></li>
-<li>I. Beltagy, M. E. Peters, A. Cohan. Longformer: The Long-Document Transformer. 2020. <a href="https://arxiv.org/abs/2004.05150">arXiv:2004.05150</a></li>
-<li>B. D. Rouhani, R. Zhao, A. More, et al. Microscaling Data Formats for Deep Learning. 2023. <a href="https://arxiv.org/abs/2310.10537">arXiv:2310.10537</a></li>
-<li> M. Shoeybi, M. Patwary, R. Puri, et al. Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism. 2019. <a href="https://arxiv.org/abs/1909.08053">arXiv:1909.08053</a></li>
-<li>L. Zheng, L. Yin, Z. Xie, et al. SGLang: Efficient Execution of Structured Language Model Programs. NeurIPS 2024. <a href="https://arxiv.org/abs/2312.07104">arXiv:2312.07104</a></li>
-<li>Y. Leviathan, M. Kalman, Y. Matias. Fast Inference from Transformers via Speculative Decoding. ICML 2023. <a href="https://arxiv.org/abs/2211.17192">arXiv:2211.17192</a></li>
-<li>C. Chen, S. Borgeaud, G. Irving, et al. Accelerating Large Language Model Decoding with Speculative Sampling. 2023. <a href="https://arxiv.org/abs/2302.01318">arXiv:2302.01318</a></li>
-<li>B. Spector, J. Juravsky, et al. Look Ma, No Bubbles! Designing a Low-Latency Megakernel for Llama-1B. Hazy Research, 2025. <a href="https://hazyresearch.stanford.edu/blog/2025-05-27-no-bubbles">Blog post</a></li>
-<li>X. Cheng, Z. Zhang, Y. Zhou, et al. MPK: A Compiler and Runtime for Mega-Kernelizing Tensor Programs. OSDI 2026. <a href="https://www.usenix.org/conference/osdi26/presentation/cheng">Paper</a></li>
-<li>G. Novack, X. Liu, J. Ma, W. Kwon. TPU megakernels for Kimi K3 and Qwen3.8-27B. 2026. <a href="https://github.com/Inferact/tpu-megakernels/tree/4048f0820aa4ff8787f707ca9d99b2bada9751aa">Code</a></li>
-<li>M. Lam. Software Pipelining: An Effective Scheduling Technique for VLIW Machines. PLDI 1988. <a href="https://doi.org/10.1145/53990.54022">doi:10.1145/53990.54022</a></li>
-<li>S. Wang, J. Wei, A. Sabne, et al. Overlap Communication with Dependent Computation via Decomposition in Large Deep Learning Models. ASPLOS 2023. <a href="https://doi.org/10.1145/3567955.3567959">doi:10.1145/3567955.3567959</a></li>
-<li>B. Zhang, R. Sennrich. Root Mean Square Layer Normalization. NeurIPS 2019. <a href="https://arxiv.org/abs/1910.07467">arXiv:1910.07467</a></li>
-<li>M. Milakov, N. Gimelshein. Online Normalizer Calculation for Softmax. 2018. <a href="https://arxiv.org/abs/1805.02867">arXiv:1805.02867</a></li>
-<li>T. Dao, D. Y. Fu, S. Ermon, et al. FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. NeurIPS 2022. <a href="https://arxiv.org/abs/2205.14135">arXiv:2205.14135</a></li>
-<li>A. Henry, P. R. Dachapally, S. Pawar, et al. Query-Key Normalization for Transformers. Findings of EMNLP 2020. <a href="https://arxiv.org/abs/2010.04245">arXiv:2010.04245</a></li>
-<li>M. Dehghani, J. Djolonga, B. Mustafa, et al. Scaling Vision Transformers to 22 Billion Parameters. ICML 2023. <a href="https://arxiv.org/abs/2302.05442">arXiv:2302.05442</a></li>
-<li>K. Hong, G. Dai, J. Xu, et al. FlashDecoding++: Faster Large Language Model Inference on GPUs. MLSys 2024. <a href="https://arxiv.org/abs/2311.01282">arXiv:2311.01282</a></li>
-<li>T. Dao, D. Haziza, F. Massa, G. Sizov. Flash-Decoding for Long-Context Inference. Stanford CRFM, 2023. <a href="https://crfm.stanford.edu/2023/10/12/flashdecoding.html">Blog post</a></li>
-<li>G. J. Chaitin. Register Allocation &amp; Spilling via Graph Coloring. SIGPLAN Symposium on Compiler Construction, 1982. <a href="https://doi.org/10.1145/800230.806984">doi:10.1145/800230.806984</a></li>
-<li>J. Chen, Y. Liang, Z. Liu, et al. DFlash: Block Diffusion for Flash Speculative Decoding. 2026. <a href="https://arxiv.org/abs/2602.06036">arXiv:2602.06036</a></li>
-<li>P. Micikevicius, D. Stosic, N. Burgess, et al. FP8 Formats for Deep Learning. 2022. <a href="https://arxiv.org/abs/2209.05433">arXiv:2209.05433</a></li>
-<li>SGLang Team. SGLang HiCache: Fast Hierarchical KV Caching with Your Favorite Storage Backends. LMSYS Org, 2025. <a href="https://lmsys.org/blog/2025-09-10-sglang-hicache/">Blog post</a></li>
-<li>B. Gao, Z. He, P. Sharma, et al. Cost-Efficient Large Language Model Serving for Multi-turn Conversations with CachedAttention. USENIX ATC 2024. <a href="https://arxiv.org/abs/2403.19708">arXiv:2403.19708</a></li>
-<li>A. Agrawal, A. Panwar, J. Mohan, et al. SARATHI: Efficient LLM Inference by Piggybacking Decodes with Chunked Prefills. 2023. <a href="https://arxiv.org/abs/2308.16369">arXiv:2308.16369</a></li>
-<li>A. Agrawal, N. Kedia, A. Panwar, et al. Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve. OSDI 2024. <a href="https://arxiv.org/abs/2403.02310">arXiv:2403.02310</a></li>
-<li>N. Shazeer. GLU Variants Improve Transformer. 2020. <a href="https://arxiv.org/abs/2002.05202">arXiv:2002.05202</a></li>
-<li>V. Korthikanti, J. Casper, S. Lym, et al. Reducing Activation Recomputation in Large Transformer Models. MLSys 2023. <a href="https://arxiv.org/abs/2205.05198">arXiv:2205.05198</a></li>
-</ol>
-<p>The post <a href="https://pytorch.org/blog/optimizing-muse-spark-open-on-tpu-v7-with-sglang-torchtpu/">Optimizing Muse Spark Open on TPU v7 with SGLang-TorchTPU</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
 	</channel>
 </rss>
 
-<!-- plugin=object-cache-pro client=phpredis metric#hits=4768 metric#misses=63 metric#hit-ratio=98.7 metric#bytes=1515381 metric#prefetches=270 metric#store-reads=36 metric#store-writes=6 metric#store-hits=277 metric#store-misses=47 metric#sql-queries=17 metric#ms-total=511.83 metric#ms-cache=21.78 metric#ms-cache-avg=0.5313 metric#ms-cache-ratio=4.3 -->
+<!-- plugin=object-cache-pro client=phpredis metric#hits=4753 metric#misses=63 metric#hit-ratio=98.7 metric#bytes=1495027 metric#prefetches=262 metric#store-reads=36 metric#store-writes=12 metric#store-hits=269 metric#store-misses=47 metric#sql-queries=24 metric#ms-total=1064.21 metric#ms-cache=60.03 metric#ms-cache-avg=1.2772 metric#ms-cache-ratio=5.6 -->
