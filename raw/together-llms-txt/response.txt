@@ -6,12 +6,12 @@
 - [Quickstart](https://docs.together.ai/docs/quickstart.md): Make your first request to Together AI in a few minutes.
 - [Set up your coding agent to build on Together AI](https://docs.together.ai/docs/agent-skills.md): Give your coding agent the context it needs to build on Together AI.
 - [Power your coding agents with open models](https://docs.together.ai/docs/togetherlink.md): Use Together Link to drive Claude Code, Codex, OpenCode, Pi Code, Claude Desktop, and ChatGPT Desktop with models hosted by Together AI.
-- [Recommended models](https://docs.together.ai/docs/inference/recommended-models.md): Our picks for common inference use cases.
+- [Recommended models](https://docs.together.ai/docs/inference/recommended-models.md): Find a recommended model for each common inference use case.
 - [Overview](https://docs.together.ai/docs/serverless/overview.md): Call 100+ open-source models with per-token pricing and no provisioning latency.
 - [Available models](https://docs.together.ai/docs/serverless/models.md): Browse the catalog of available models for instant inference.
 - [Geo-specific inference](https://docs.together.ai/docs/serverless/geo-specific-inference.md): Keep serverless inference processing in the United States through a geography-specific API endpoint.
 - [Rate limits](https://docs.together.ai/docs/serverless/rate-limits.md): Understand serverless performance, how to handle rate limits during high demand, and options for throughput guarantees.
-- [Provisioned throughput](https://docs.together.ai/docs/inference/provisioned-throughput.md): Reserved inference capacity for production workloads.
+- [Provisioned throughput](https://docs.together.ai/docs/inference/provisioned-throughput.md): Provisioned throughput reserves inference capacity for production workloads.
 - [Overview](https://docs.together.ai/docs/inference/overview.md): Run inference on 100+ open-source models.
 - [OpenAI compatibility](https://docs.together.ai/docs/inference/openai-compatibility.md): Point your OpenAI Python or TypeScript client at Together AI to call open-source models without rewriting your app.
 - [Messages API](https://docs.together.ai/docs/inference/messages-api.md): Call Together AI models with the Anthropic Messages API through the Anthropic Python and TypeScript SDKs.
@@ -50,7 +50,7 @@
 - [Rerank](https://docs.together.ai/docs/inference/embeddings/rerank.md): Reorder retrieved documents by relevance to a query for sharper search and RAG results.
 - [Overview](https://docs.together.ai/docs/inference/batch/overview.md): Run asynchronous inference workloads from a JSONL file, with a separate rate limit pool.
 - [Run a batch job](https://docs.together.ai/docs/inference/batch/tutorial.md): Prepare a JSONL file, upload it, start a batch job, poll until it finishes, and retrieve results.
-- [Manage batch jobs](https://docs.together.ai/docs/inference/batch/manage.md): Status, results, errors, and operational reference for the Together Batch API.
+- [Manage batch jobs](https://docs.together.ai/docs/inference/batch/manage.md): Status, results, errors, and operational reference for the Together batch API.
 - [Overview](https://docs.together.ai/docs/dedicated-endpoints/overview.md): Deploy a model for inference on dedicated GPUs.
 - [Quickstart](https://docs.together.ai/docs/dedicated-endpoints/quickstart.md): Deploy a model on dedicated hardware in a few minutes.
 - [Concepts](https://docs.together.ai/docs/dedicated-endpoints/concepts.md): Understand the resource model and development workflow for dedicated model inference.
@@ -203,7 +203,7 @@
 - [DSPy](https://docs.together.ai/docs/dspy.md): Use DSPy to program language models with Together AI.
 - [PydanticAI](https://docs.together.ai/docs/pydanticai.md): Use PydanticAI with Together AI.
 - [Agno](https://docs.together.ai/docs/agno.md): Use Agno with Together AI to build multimodal agents.
-- [AutoGen(AG2)](https://docs.together.ai/docs/autogen.md): Use AutoGen (AG2) to build and orchestrate AI agents with Together AI models.
+- [AutoGen (AG2)](https://docs.together.ai/docs/autogen.md): Use AutoGen (AG2) to build and orchestrate AI agents with Together AI models.
 - [Composio](https://docs.together.ai/docs/composio.md): Use Composio with Together AI.
 - [Power Claude Code with LiteLLM and Together AI](https://docs.together.ai/docs/using-together-with-litellm.md): Run Claude Code on Together coding models through a local LiteLLM proxy.
 - [Configure Kimi Code with Together AI models](https://docs.together.ai/docs/how-to-use-kimi-code.md): Power Moonshot AI's coding agent with Together AI-hosted models.
@@ -215,11 +215,11 @@
 - [Vercel AI SDK quickstart](https://docs.together.ai/docs/using-together-with-vercels-ai-sdk.md): Call Together models from TypeScript, React, or Next.js with the Vercel AI SDK.
 - [Mastra quickstart](https://docs.together.ai/docs/using-together-with-mastra.md): Install Mastra, point an agent at Together AI, and generate a response from a serverless model.
 - [Next.js quickstart](https://docs.together.ai/docs/nextjs-chat-quickstart.md): Build an app that can ask a single question or chat with an LLM using Next.js and Together AI.
-- [Introduction](https://docs.together.ai/learn/index.md): Explore the fundamental concepts of the Together AI platform: Tokens, context windows, when to use serverless vs. dedicated inference, and how the stack works in practice.
+- [Introduction](https://docs.together.ai/learn/index.md): Explore the fundamental concepts of the Together AI platform: tokens, context windows, when to use serverless vs. dedicated inference, and how the stack works in practice.
 - [How LLMs work](https://docs.together.ai/learn/how-llms-work.md): How a large language model produces text from a prompt, one token at a time.
 - [Tokens & tokenization](https://docs.together.ai/learn/tokens-and-tokenization.md): How tokenization works, what the model reads, and why tokens drive cost and context usage.
 - [Context windows](https://docs.together.ai/learn/context-windows.md): The model's working memory. A hard limit on the way in, a soft constraint inside it.
-- [Inference parameters & sampling](https://docs.together.ai/learn/inference-parameters-and-sampling.md): Temperature, top-k, top-p, and the other knobs that shape how a model picks each next token.
+- [Inference parameters & sampling](https://docs.together.ai/learn/inference-parameters-and-sampling.md): Temperature, top-k, top-p, and the other settings that shape how a model picks each next token.
 - [Context engineering](https://docs.together.ai/learn/prompt-engineering.md): How to structure context for chat, RAG, and coding agents.
 - [Inference metrics: TTFT & TPS](https://docs.together.ai/learn/ttft-and-tps.md): Two numbers that describe how fast an LLM feels.
 - [Function calling & tool use](https://docs.together.ai/learn/function-calling-and-tool-use.md): The model plans, your code runs the tool. How structured tool calls and agent loops actually work.
@@ -227,7 +227,7 @@
 - [When to fine-tune vs. prompt](https://docs.together.ai/learn/finetune-vs-prompt.md): Prompting steers an existing model. Fine-tuning changes its weights. You should almost always try prompting first.
 - [Choosing a deployment option](https://docs.together.ai/learn/choosing-a-deployment-option.md): Deploy your model with serverless, dedicated endpoints, or dedicated containers.
 - [Quantization](https://docs.together.ai/learn/quantization.md): What quantization is, how lower precision speeds up inference, and the quality tradeoff.
-- [Together Cookbooks & Example Apps](https://docs.together.ai/examples.md): Open source notebooks, training recipes, and example apps built on Together AI.
+- [Together cookbooks & example apps](https://docs.together.ai/examples.md): Open source notebooks, training recipes, and example apps built on Together AI.
 - [Create chat completion](https://docs.together.ai/reference/chat-completions.md): Generate a model response for a given chat conversation. Supports single queries and multi-turn conversations with system, user, and assistant messages.
 - [Create image](https://docs.together.ai/reference/post-images-generations.md): Use an image model to generate an image for a given prompt.
 - [Create audio generation request](https://docs.together.ai/reference/audio-speech.md): Generate audio from input text
