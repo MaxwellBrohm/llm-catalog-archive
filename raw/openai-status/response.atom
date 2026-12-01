@@ -2,11 +2,69 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://status.openai.com/</id>
     <title>OpenAI status</title>
-    <updated>2026-11-30T08:21:47.890Z</updated>
+    <updated>2026-12-01T16:04:12.219Z</updated>
     <generator>incident.io</generator>
     <link rel="alternate" href="https://status.openai.com/"/>
     <subtitle>OpenAI status page updates</subtitle>
     <icon>https://storage.googleapis.com/incident-io-status-page-logos/01H537TKYPX5W42WRCKR1AGPFT/openai-1/v0bc3jd3.png</icon>
+    <entry>
+        <title type="html"><![CDATA[Elevated errors with ChatGPT conversations and Codex thread creation and resumption]]></title>
+        <id>https://status.openai.com//incidents/01M8S0Z6V5Y4DN225ZCHTWNE3Z</id>
+        <link href="https://status.openai.com//incidents/01M8S0Z6V5Y4DN225ZCHTWNE3Z"/>
+        <updated>2026-12-01T15:18:04.448Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All affected services are operating normally again. We’re sorry for the disruption, and we appreciate your patience.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+          </ul>]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All affected services are operating normally again. We’re sorry for the disruption, and we appreciate your patience.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+          </ul>]]></content>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Errors viewing API usage]]></title>
+        <id>https://status.openai.com//incidents/01M8R1HB3Z8JBC95KCZCD4DBJA</id>
+        <link href="https://status.openai.com//incidents/01M8R1HB3Z8JBC95KCZCD4DBJA"/>
+        <updated>2026-12-01T06:20:11.911Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>We’ve resolved the errors affecting the API usage dashboard and Organization Usage API for date ranges that include December 1 (UTC). We’re continuing to verify usage data for some affected organizations.]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>We’ve resolved the errors affecting the API usage dashboard and Organization Usage API for date ranges that include December 1 (UTC). We’re continuing to verify usage data for some affected organizations.]]></content>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Elevated errors in ChatGPT]]></title>
+        <id>https://status.openai.com//incidents/01M8Q3A3E2TK4QGQPWT2TBS7YZ</id>
+        <link href="https://status.openai.com//incidents/01M8Q3A3E2TK4QGQPWT2TBS7YZ"/>
+        <updated>2026-11-30T21:37:34.471Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All affected services are operating normally again. We’re sorry for the disruption, and we appreciate your patience.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Voice mode (Operational)</li>
+<li>Conversations (Operational)</li>
+<li>ChatGPT Work (Operational)</li>
+          </ul>]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All affected services are operating normally again. We’re sorry for the disruption, and we appreciate your patience.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Voice mode (Operational)</li>
+<li>Conversations (Operational)</li>
+<li>ChatGPT Work (Operational)</li>
+          </ul>]]></content>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Elevated errors when loading or resuming conversations in ChatGPT Work and Codex]]></title>
+        <id>https://status.openai.com//incidents/01M8PEZ6ST0071XMVZ4067FTR0</id>
+        <link href="https://status.openai.com//incidents/01M8PEZ6ST0071XMVZ4067FTR0"/>
+        <updated>2026-11-30T14:07:00.974Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+<li>Codex Web (Operational)</li>
+<li>ChatGPT Work (Operational)</li>
+          </ul>]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+<li>Codex Web (Operational)</li>
+<li>ChatGPT Work (Operational)</li>
+          </ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Elevated errors with Codex GitHub reviews and pull request merges]]></title>
         <id>https://status.openai.com//incidents/01M89RGC3STKK2MT53TXHFMY4H</id>
@@ -1684,33 +1742,5 @@ Some Codex remote control users may need to pair their mobile device again follo
         <updated>2026-09-02T18:45:12.264Z</updated>
         <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>The issue affecting new account creation has been resolved.]]></summary>
         <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>The issue affecting new account creation has been resolved.]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Elevated latency in the Responses API]]></title>
-        <id>https://status.openai.com//incidents/01M1CYZDD84XD0H56XNEV2PT98</id>
-        <link href="https://status.openai.com//incidents/01M1CYZDD84XD0H56XNEV2PT98"/>
-        <updated>2026-09-01T19:05:46.393Z</updated>
-        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
-          <ul>
-          <li>Responses (Operational)</li>
-          </ul>]]></summary>
-        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
-          <ul>
-          <li>Responses (Operational)</li>
-          </ul>]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Elevated errors in ChatGPT conversations for Free and Go plans]]></title>
-        <id>https://status.openai.com//incidents/01M1D6E14BQSYQA3R5CNQBB7EB</id>
-        <link href="https://status.openai.com//incidents/01M1D6E14BQSYQA3R5CNQBB7EB"/>
-        <updated>2026-09-01T01:00:01.746Z</updated>
-        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
-          <ul>
-          <li>Conversations (Operational)</li>
-          </ul>]]></summary>
-        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
-          <ul>
-          <li>Conversations (Operational)</li>
-          </ul>]]></content>
     </entry>
 </feed>
