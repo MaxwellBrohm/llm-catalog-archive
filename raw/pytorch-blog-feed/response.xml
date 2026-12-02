@@ -12,7 +12,7 @@
 	<atom:link href="https://pytorch.org/blog/feed/" rel="self" type="application/rss+xml" />
 	<link>https://pytorch.org/blog/</link>
 	<description></description>
-	<lastBuildDate>Tue, 01 Dec 2026 09:38:41 +0000</lastBuildDate>
+	<lastBuildDate>Wed, 02 Dec 2026 19:17:45 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -28,6 +28,205 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>TorchCodec 1.0: The Media Layer of PyTorch</title>
+		<link>https://pytorch.org/blog/torchcodec-1-0-the-media-layer-of-pytorch/</link>
+		
+		<dc:creator><![CDATA[Nicolas Hug, Scott Schneider, Daniel Flores, Molly Xu, Ahmad Sharif]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 19:17:45 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=216244</guid>
+
+					<description><![CDATA[<p>TorchCodec 1.0 is here!  TorchCodec started out as a video decoding library with a simple goal: efficiently turning encoded videos into RGB video frame tensors. Since then, it has grown...</p>
+<p>The post <a href="https://pytorch.org/blog/torchcodec-1-0-the-media-layer-of-pytorch/">TorchCodec 1.0: The Media Layer of PyTorch</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<p><img fetchpriority="high" decoding="async" class="aligncenter wp-image-216245 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/TorchCodec.png" alt="" width="2048" height="683" srcset="https://pytorch.org/wp-content/uploads/2026/12/TorchCodec.png 2048w, https://pytorch.org/wp-content/uploads/2026/12/TorchCodec-300x100.png 300w, https://pytorch.org/wp-content/uploads/2026/12/TorchCodec-1024x342.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></p>
+<p><a href="https://meta-pytorch.org/torchcodec/stable/index.html"><b>TorchCodec</b><span style="font-weight: 400;"> 1.0</span></a><span style="font-weight: 400;"> is here!  TorchCodec started out as a video decoding library with a simple goal: efficiently turning encoded videos into RGB video frame tensors. Since then, it has grown to decode and encode all media, including audio and images. As we described in our </span><a href="https://pytorch.org/blog/evolution-of-the-pytorch-media-processing-landscape/"><span style="font-weight: 400;">previous post</span></a><span style="font-weight: 400;">, TorchCodec is now where all of PyTorch&#8217;s media decoding and encoding lives. Our APIs have been stable for a while, and 1.0 makes it official!</span></p>
+<p><span style="font-weight: 400;">TorchCodec has been used in production for over two years, and it is a key part of many multimodal projects. </span><a href="https://huggingface.co/"><span style="font-weight: 400;">Hugging Face</span></a><span style="font-weight: 400;"> libraries like </span><a href="https://github.com/huggingface/datasets"><code>datasets</code></a>, <a href="https://github.com/huggingface/transformers"><code>transformers</code></a><span style="font-weight: 400;"> and </span><a href="https://github.com/huggingface/lerobot/"><span style="font-weight: 400;">LeRobot</span></a><span style="font-weight: 400;"> rely on TorchCodec to decode audio and video, from dataset samples to model inputs. </span><a href="https://github.com/vllm-project/vllm"><span style="font-weight: 400;">vLLM</span></a><span style="font-weight: 400;"> uses TorchCodec to decode the video, audio and images sent to multimodal models, on CPU or GPU. </span><a href="https://github.com/sgl-project/sglang"><span style="font-weight: 400;">SGLang</span></a><span style="font-weight: 400;"> uses it as its preferred video and audio decoder, including GPU video decoding.</span></p>
+<p><span style="font-weight: 400;">In this post, we&#8217;ll go over what TorchCodec does today. Then we&#8217;ll dive into the new low-level APIs available in 1.0, which unlock a whole set of new features and performance knobs, and show how a coding agent can auto-tune those knobs for your own workload.</span></p>
+<h2><span style="font-weight: 400;">What TorchCodec does: media decoding and encoding</span></h2>
+<p><span style="font-weight: 400;">TorchCodec is the media layer behind multimodal models, for both training and inference. It decodes videos, audio and images into PyTorch tensors. Those tensors are ready to be used with TorchVision or TorchAudio transforms, or fed directly to models. It can also endcode tensors back into media, like the outputs of generative models.</span></p>
+<p><b>Video.</b> <a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.VideoDecoder.html"><code class="language-python">VideoDecoder</code></a><span style="font-weight: 400;"> reads videos from a file, from bytes, or from any file-like object, so you can </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/decoding/file_like.html"><span style="font-weight: 400;">stream videos from the cloud</span></a><span style="font-weight: 400;">, only fetching the parts you need instead of downloading the whole file first. You can index frames like a Python list (</span><span style="font-weight: 400;"><code>decoder[10:20]</code></span><span style="font-weight: 400;">), or retrieve them by timestamp. Decoding runs on CPU, or on NVIDIA GPUs by passing </span><span style="font-weight: 400;"><code>device="cuda"</code></span><span style="font-weight: 400;">. GPU decoding uses NVDEC, a dedicated hardware decoder that is separate from the CUDA cores, so it can run alongside your model&#8217;s own GPU work. </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/decoding/sampling.html"><span style="font-weight: 400;">Samplers</span></a><span style="font-weight: 400;"> retrieve random or regular clips, the way video models are typically trained, and </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/decoding/hdr_decoding.html"><span style="font-weight: 400;">HDR videos</span></a><span style="font-weight: 400;"> can be decoded with high bit-depth output.</span></p>
+<p><b>Audio.</b> <a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.AudioDecoder.html"><code class="language-python">AudioDecoder</code></a><span style="font-weight: 400;"> decodes audio from any format FFmpeg supports, including the audio track of video files. It can resample and change the number of channels as it decodes. There&#8217;s also a dedicated, faster </span><a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.WavDecoder.html"><code class="language-python">WavDecoder</code></a><span style="font-weight: 400;"> for WAV files.</span></p>
+<p><span style="font-weight: 400;"><code>VideoDecoder</code> and <code>AudioDecoder</code></span><span style="font-weight: 400;"> aren&#8217;t the only way to decode video and audio: when you need more control or more performance, the new low-level APIs let you build your own decoding pipelines. More on those below.</span></p>
+<p><b>Images.</b> <a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.decode_image.html"><code>decode_image</code></a><span style="font-weight: 400;"> detects the format and decodes JPEG, PNG, WebP, GIF, AVIF and HEIC. JPEGs can be decoded on GPU with nvJPEG. On data-center GPUs like the A100 and H100, this can use a dedicated hardware JPEG decoder which, like NVDEC, runs alongside the CUDA cores. </span><a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.get_image_metadata.html"><code>get_image_metadata</code></a><span style="font-weight: 400;"> gives you an image&#8217;s format, dimensions and more without decoding it, so you can filter or route images before paying for a full decode.</span></p>
+<p><b>Encoding.</b><span style="font-weight: 400;"> The </span><a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.encoders.Encoder.html"><code class="language-python">Encoder</code></a><span style="font-weight: 400;"> turns video frame and audio sample tensors into encoded media files like MP4s, with </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/encoding/multi_stream_encoding.html"><span style="font-weight: 400;">video and audio in the same container</span></a><span style="font-weight: 400;">. Frames and samples can be added incrementally, as your model generates them, and written to a file or to any file-like object to directly upload them on the cloud. </span><a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.encoders.JpegEncoder.html"><code>JpegEncoder</code></a> and <a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.encoders.PngEncoder.html"><code>PngEncoder</code></a><span style="font-weight: 400;"> turn image tensors into JPEG and PNG files. Video and JPEG encoding also run on GPU.</span></p>
+<p><b>Installation.</b> <span style="font-weight: 400;"><code>pip install torchcodec</code></span><span style="font-weight: 400;"> works on Linux (x86 and aarch64), macOS and Windows, and the Linux wheels come with CUDA support out of the box. TorchCodec uses the FFmpeg you already have on your system, and supports every major version from 4 to 9. TorchCodec is also </span><a href="https://docs.pytorch.org/docs/2.14/notes/libtorch_stable_abi.html"><span style="font-weight: 400;">ABI stable</span></a><span style="font-weight: 400;">, so a given TorchCodec version keeps working with future PyTorch versions.</span></p>
+<h2>The new low-level APIs: build and auto-tune your decoding pipelines</h2>
+<p>The biggest addition of the last few releases is a new set of low-level decoding APIs for video and audio. They give you control over every step of the decoding process, which enables new features and performance knobs that weren&#8217;t available before: multi-threaded and multi-process pipelines, decoding packets that don&#8217;t come from a container, direct access to raw YUV data (SDR and HDR), custom color conversion kernels, and more. And all these knobs are a perfect fit for auto-tuning with a coding agent!</p>
+<p>Under the hood, decoding happens in three separate stages: <strong>demuxing</strong> reads compressed packets out of the container (e.g. an MP4 file), <strong>decoding</strong> decompresses packets into raw frames (often in YUV color space), and <strong>conversion</strong> turns those raw frames into RGB tensors, or resamples audio. The high-level decoders like <code>VideoDecoder</code> and <code>AudioDecoder</code> run these three stages for you, one after the other, on the calling thread. That&#8217;s a good default and that&#8217;s enough for a lot of users. But some users need more control, so the low-level APIs expose the three decoding stages, each with their own object:</p>
+<pre><code>Stage:     Demuxer  -&gt;  VideoPacketDecoder  -&gt;  ColorConverter
+Produces:  Packets      RawFrames               RGB Frames
+
+Stage:     Demuxer  -&gt;  AudioPacketDecoder  -&gt;  AudioConverter
+Produces:  Packets      RawAudioSamples         AudioSamples</code></pre>
+<p><span style="font-weight: 400;">Here&#8217;s what a video pipeline looks like:</span></p>
+<pre><code class="language-python">from torchcodec.decoders import ColorConverter, Demuxer, VideoPacketDecoder
+
+demuxer = Demuxer("video.mp4", streams="video")
+video_stream = demuxer.streams[0]
+decoder = VideoPacketDecoder(video_stream.codec_parameters, device="cuda")
+converter = ColorConverter(device="cuda")
+
+# Each of these three stages can run on its own thread:
+for packet in demuxer:                        # demuxing, on CPU
+    for raw_frame in decoder.decode(packet):  # decoding, on GPU
+        frame = converter.convert(raw_frame)  # color conversion, on GPU</code></pre>
+<p>This is more verbose than <code class="language-python">VideoDecoder("video.mp4", device="cuda")</code>, but you now have fine-grained control over where and how each stage happens. That unlocks a lot of things the high-level decoders can&#8217;t do:</p>
+<ul>
+<li><strong>Multi-threaded and multi-process pipelines.</strong> Every stage releases the GIL, so you can demux, decode and convert on separate threads, and they truly run in parallel. On CPU, overlapping decoding with color conversion is often <a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/low_level/pipelines.html">noticeably faster</a> than running them one after the other. On CUDA you might prefer demuxing separately instead, since color-conversion is comparatively very cheap.</li>
+<li><strong>Raw YUV data.</strong> You can stop after decoding and access the frames&#8217; YUV planes, with no conversion and no copy. 10-bit HDR content comes out as <code class="language-python">uint16</code> with every bit intact. This allows you to <a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/low_level/raw_data.html">write your own color conversion kernel</a>, e.g. fusing the color-conversion with the resizing step, or to train your model directly in YUV space! Audio samples are treated similarly: <code class="language-python">RawAudioSamples</code> are the codec&#8217;s own samples, in the codec&#8217;s own sample format (e.g. <code class="language-python">uint8</code>), before they are normalized to float values in <code class="language-python">[0, 1]</code>.</li>
+<li><strong>Multi-stream decoding.</strong> One <code class="language-python">Demuxer</code> can follow several streams at once, e.g. video and audio, so you can decode both in a single pass over the file.</li>
+<li><strong>Decoding without a demuxer.</strong> A <code class="language-python">VideoPacketDecoder</code> only needs codec parameters and packets, and you can build both yourself. That means you can <a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/low_level/demuxer_free.html">decode packets that were demuxed ahead of time</a> and stored in a database, received over the network, or parsed by your own container reader.</li>
+<li><strong>Live streams.</strong> The <code class="language-python">Demuxer</code> can read from sources that have no duration and no end, like pipes or live streams.</li>
+<li><strong>Key frames.</strong> A scan gives you the exact positions of key frames, which are the cheapest frames you can decode. Use those when you just need a few sampled frames for training!</li>
+</ul>
+<h3><span style="font-weight: 400;">Auto-tuning your pipeline with an agent</span></h3>
+<p><span style="font-weight: 400;">All the knobs above are knobs that a coding agent can auto-tune for you. On the plots below, we had an agent write a video decoding pipeline from scratch and hill-climb its throughput: with the low-level APIs, it ended up 1.4-1.9x faster than a simple baseline, and up to 1.36x faster than an equally tuned <code class="language-python">VideoDecoder</code>.</span></p>
+<p><img decoding="async" class="aligncenter wp-image-216290 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/1-1.png" alt="" width="2048" height="655" srcset="https://pytorch.org/wp-content/uploads/2026/12/1-1.png 2048w, https://pytorch.org/wp-content/uploads/2026/12/1-1-300x96.png 300w, https://pytorch.org/wp-content/uploads/2026/12/1-1-1024x328.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></p>
+<p><span style="font-weight: 400;">The best knobs will be different on your setup, so we encourage you to hill-climb your own! Read more about our experiments and the knobs the agent found in our </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/low_level/hill_climbing.html"><span style="font-weight: 400;">hill-climbing tutorial</span></a><span style="font-weight: 400;">. For the rest, the </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/index.html#decoding-low-level-apis-beta"><span style="font-weight: 400;">low-level tutorials</span></a><span style="font-weight: 400;"> are the best place to get started. If you try them, please </span><a href="https://github.com/meta-pytorch/torchcodec/issues"><span style="font-weight: 400;">tell us what you think</span></a><span style="font-weight: 400;">.</span></p>
+<h2><span style="font-weight: 400;">Thank you</span></h2>
+<p><span style="font-weight: 400;">TorchCodec wouldn&#8217;t be where it is without our users and contributors: thank you for the bug reports, the feature requests, the pull requests, and for trusting TorchCodec with your data pipelines!</span></p>
+<p><span style="font-weight: 400;">To get started, check out our </span><a href="https://meta-pytorch.org/torchcodec"><span style="font-weight: 400;">documentation</span></a><span style="font-weight: 400;">, and if you&#8217;re still using the decoding or encoding APIs from TorchVision or TorchAudio, refer to our </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/migration/torchvision_migration.html"><span style="font-weight: 400;">migration guide</span></a><span style="font-weight: 400;">. And if something you need is missing, let us know on </span><a href="https://github.com/meta-pytorch/torchcodec/issues"><span style="font-weight: 400;">GitHub</span></a><span style="font-weight: 400;">!</span></p>
+<p>&nbsp;</p>
+<p>The post <a href="https://pytorch.org/blog/torchcodec-1-0-the-media-layer-of-pytorch/">TorchCodec 1.0: The Media Layer of PyTorch</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>TorchTLX</title>
+		<link>https://pytorch.org/blog/torchtlx/</link>
+		
+		<dc:creator><![CDATA[Meta Contributors: Daohang Shi, Hongtao Yu, Doris Xiang, Lei Wang, Peng Chen, Marvin Fan, Jason Lu, Alexey Loginov; AMD Contributors: Nithin Meganathan, Bangtian Liu, Ivan Butygin, Stanley Winata, Lei Zhang]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 16:45:17 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=215714</guid>
+
+					<description><![CDATA[<p>TL;DR TorchTLX brings architecture-specific TLX kernels and richer fusion capabilities into TorchInductor across NVIDIA (Hopper/Blackwell) and AMD (Instinct MI300X/MI350X/MI450X) GPUs. Integration: TorchTLX extends TorchInductor&#8217;s kernel selection and fusion capabilities, providing...</p>
+<p>The post <a href="https://pytorch.org/blog/torchtlx/">TorchTLX</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<h2>TL;DR</h2>
+<ul>
+<li>TorchTLX brings architecture-specific <a href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/">TLX</a> kernels and richer fusion capabilities into TorchInductor across NVIDIA (Hopper/Blackwell) and AMD (Instinct MI300X/MI350X/MI450X) GPUs.
+<ul>
+<li>Integration: TorchTLX extends TorchInductor&#8217;s kernel selection and fusion capabilities, providing a faster path to leverage new GPU capabilities in torch.compile;</li>
+<li>Benchmarking: The presented benchmarks show up to 1.2x speedups from architecture-specific GEMM and attention templates and up to 1.5x from richer fusion;</li>
+<li>Scalability: Reusable templates and fusion mechanisms extend optimizations across workloads and accelerate next-gen GPU bring-up.</li>
+</ul>
+</li>
+</ul>
+<h2>Why TorchTLX</h2>
+<p><!-- IMAGE PLACEHOLDER: image1 - Figure-1 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig01_why_torchtlx.svg"><img decoding="async" class="alignnone size-full wp-image-215718" src="https://pytorch.org/wp-content/uploads/2026/11/fig01_why_torchtlx.svg" alt="" /></a></em></p>
+<p><em>Figure-1: why TorchTLX?</em></p>
+<p>Getting the most out of modern GPUs increasingly requires architecture-specific execution strategies. TLX lets us quickly expose new hardware capabilities and optimize specialized kernels, but incorporating those optimizations into PT2 requires deeper integration with TorchInductor.</p>
+<p>PT2 has traditionally focused on graph-level optimization while relying on Triton to provide competitive kernels underneath. As we push further on performance, the default kernel performance is no longer always enough. TLX, as a low-level extension of Triton, gives us a way to introduce architecture-specific optimizations without giving up the higher-level PT2 compiler stack.</p>
+<p>TorchTLX explores this middle ground: keeping most of PT2 hardware-agnostic while allowing performance-critical GEMM kernels and surrounding fusion patterns to specialize for each GPU architecture. It not only integrates architecture-specific TLX kernels as Inductor templates, but also extends fusion around them to capture more surrounding computation.</p>
+<h2>Where TorchTLX Fits</h2>
+<h3>Topic 1. Hardware-specific vs Hardware-agnostic</h3>
+<p><em>Where should specialization live?</em></p>
+<p>We believe PT2 should remain hardware-agnostic where it can, but high-performance GPU execution cannot be hardware-agnostic everywhere. Our design philosophy for TorchTLX is therefore to <strong>keep hardware specialization within a relatively narrow boundary behind ML compiler abstractions</strong>.</p>
+<ul>
+<li>Graph capture, most optimizations, and most scheduling stay in PT2/Inductor.</li>
+<li>Performance-critical kernels, template hooks, and selected fusion/scheduling decisions can specialize for Nvidia Hopper and Blackwell, AMD MI300x and MI350x, and future architectures.</li>
+</ul>
+<h3>Topic 2. TorchTLX vs Triton Compiler</h3>
+<p><em>Why do we need a specialization path?</em></p>
+<p>TorchTLX and the Triton compiler operate at different points in the optimization cycle. Architecture-specific capabilities are not always immediately available through the generic Triton compiler path.</p>
+<ul>
+<li>TLX gives kernel authors a fast path to use those capabilities directly.</li>
+<li>TorchTLX brings the same idea into PT2 so PyTorch users can benefit from them at the model level.</li>
+</ul>
+<p>TorchTLX both accelerates adoption of new hardware capabilities and provides a lasting home for optimizations that are better expressed through specialized templates.</p>
+<h3>Topic 3. Agentic Kernel Optimization vs ML Compiler Optimization</h3>
+<p><em>How do we discover and scale optimizations?</em></p>
+<p>Agentic kernel authoring is increasingly effective at optimizing a specific model or workload, especially when that workload justifies substantial optimization resources. But optimizing individual instances and building a scalable software stack are different problems. <strong>At a high level, this is a matter of exploration and generalization.</strong></p>
+<p>We see the two as complementary: agents are well suited for exploring specific optimization opportunities, while reusable kernels and compiler mechanisms generalize recurring discoveries across workloads.</p>
+<p><strong>The right level of generalization is ultimately an ROI-driven decision.</strong> It depends on the expected performance value and workload coverage relative to the engineering, validation, and maintenance costs. The goal is not to generalize every optimization, but to maximize its impact at scale.</p>
+<h2>How to Get Started</h2>
+<p>TorchTLX lives in <a href="https://pytorch.org/blog/fbtriton-infra-upstream-ingestion-hierarchical-validation-ideals-vs-realities/">fbtriton</a>. It works through your existing torch.compile calls, so your model code does not change. Set <code>TORCHINDUCTOR_TLX_MODE=allow</code> to let TLX templates compete with ATen and stock Triton in autotuning, or <code>force</code> to use TLX templates wherever they are eligible. To try it, swap PyTorch&#8217;s Triton for fbtriton with <a href="https://github.com/pytorch/pytorch/tree/main/tools/torchtlx">a swap script</a>, or keep stock Triton and install the <a href="https://github.com/triton-lang/triton-ext/tree/main/extensions/utlx">triton-utlx plugin</a>.</p>
+<p>Contributors can check correctness with the <a href="https://github.com/facebookexperimental/triton/tree/main/python/test/unit/language">L1 tests</a> (<code>test_torchtlx_*.py</code>) and measure performance with the L2 <a href="https://github.com/facebookexperimental/triton/tree/main/python/test/tlx_benchmark">template benchmarks</a> (<code>bench_torchtlx_*.py</code>) and <a href="https://github.com/facebookexperimental/triton/tree/main/python/test/torchtlx_benchmark">fusion benchmarks</a> (<code>run_torchtlx_fusions.py</code>) in the <a href="https://github.com/facebookexperimental/triton/tree/main">fbtriton repo</a>.</p>
+<h2>Integration with Inductor</h2>
+<p>Architecture-specific kernels, template selection, fusion, scheduling, and code generation are introduced through Inductor extension points and FBTriton integration hooks, while graph capture and the overall compilation pipeline remain unchanged.</p>
+<p><!-- IMAGE PLACEHOLDER: image2 - Figure-2 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig02_flow_structure.svg"><img decoding="async" class="alignnone size-full wp-image-215719" src="https://pytorch.org/wp-content/uploads/2026/11/fig02_flow_structure.svg" alt="" /></a></em></p>
+<p><em>Figure-2: Integration with Inductor</em></p>
+<h2>TorchTLX Templates</h2>
+<p>TorchTLX integrates architecture-specific TLX kernels into TorchInductor through Jinja templates. In &#8220;allow&#8221; mode, eligible templates compete with ATen (cuBLAS/hipBLASLt) and stock Triton candidates. Eligibility is gated by architecture, dtype, layout, alignment, and shape.</p>
+<p>TorchTLX covers GEMM (mm/addmm/bmm) and FlexAttention (forward/backward) across NVIDIA Hopper/Blackwell and AMD MI300x/MI350x, with architecture-dependent specialization.</p>
+<p>Templates bring architecture-specific algorithms and configurations into Inductor through shape heuristics, autotuning, and offline-tuned parameters. For example, the Hopper FlexAttention backward template (<a href="https://github.com/facebookexperimental/triton/pull/4349">#4349</a>) combines dK/dV and dQ computation in one CTA per batch/head for short queries, avoiding redundant K/V reads.</p>
+<p>TorchTLX also extends to next-generation GPUs such as AMD MI450x. Its architecture-specific TLX FlashAttention kernel (<a href="https://github.com/facebookexperimental/triton/pull/4771">#4771</a>) is integrated into TorchInductor through the existing FlexAttention template hooks (<a href="https://github.com/facebookexperimental/triton/pull/4772">#4772</a>), supporting FP16/BF16 forward attention with sparse masks and score modifications. This demonstrates how new GPU capabilities can be brought into torch.compile through reusable compiler integration mechanisms.</p>
+<p><!-- IMAGE PLACEHOLDER: image3 - Figure-3 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig03_template_performance.svg"><img decoding="async" class="alignnone size-full wp-image-215720" src="https://pytorch.org/wp-content/uploads/2026/11/fig03_template_performance.svg" alt="" /></a></em></p>
+<p><em>Figure-3: template performance</em></p>
+<h2>TorchTLX Fusions</h2>
+<p>TLX template integration is just the starting point. The larger opportunity comes from extending Inductor fusion to better exploit architecture-specific execution, scheduling, and on-chip data reuse.</p>
+<p>TorchTLX extends fusion at several levels: from standard pointwise epilogue fusion to architecture-aware store fusion, schedule-aware fusion, cross-phase on-chip retention, and reduction-aware computation. The following subsections walk through these mechanisms and how the compiler selects them safely and profitably.</p>
+<h3>Epilogue Fusion with Arch-specific Store</h3>
+<p>When a TorchTLX template writes through <code>tl.store</code>, downstream pointwise operations can be fused through Inductor&#8217;s existing <code>store_output</code> path out of the box.</p>
+<p>TorchTLX extends Inductor&#8217;s code generation with a <code>compute_epilogue</code> hook, allowing Inductor to generate fused epilogue computation while the TLX template retains control of SMEM staging, synchronization, and asynchronous stores.</p>
+<p><!-- IMAGE PLACEHOLDER: image4 - Figure-4 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig04_blackwell_epilogue_timeline.svg"><img decoding="async" class="alignnone size-full wp-image-215721" src="https://pytorch.org/wp-content/uploads/2026/11/fig04_blackwell_epilogue_timeline.svg" alt="" /></a></em></p>
+<p><em>Figure-4: Blackwell GEMM epilogue timeline and generated code</em></p>
+<p>The figure illustrates <code>relu(a @ b + bias)</code> on Blackwell. After loading each accumulator subtile from TMEM into registers, the epilogue warps signal that the corresponding TMEM storage can be reused. Inductor-generated code computes bias addition and ReLU, while the TLX template stages the result through a double-buffered SMEM pipeline and issues asynchronous TMA stores. This allows the MMA pipeline to advance without waiting for the complete epilogue and output-store sequence.</p>
+<p>The key is to separate ownership of the fused computation from ownership of the hardware-specific execution pipeline, enabling richer fusion without sacrificing architecture-specific scheduling and data movement.</p>
+<h3>Schedule-aware Fusion</h3>
+<p>Fusion doesn&#8217;t have to happen only after GEMM finishes. For example, <a href="https://github.com/facebookexperimental/triton/pull/3855">#3855</a> adds an optional pre-drain prefetch hook to the MI350x warp-pipelined GEMM TLX template. It moves an accumulator-independent epilogue operand load ahead of the drain, overlapping the global-memory latency with the remaining <code>NUM_BUFFERS-1</code> MFMA drain iterations.</p>
+<p><!-- IMAGE PLACEHOLDER: image5 - Figure-5 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig05_mi350_predrain_prefetch.svg"><img decoding="async" class="alignnone size-full wp-image-215722" src="https://pytorch.org/wp-content/uploads/2026/11/fig05_mi350_predrain_prefetch.svg" alt="" /></a></em></p>
+<p><em>Figure-5: Pre-drain epilogue prefetch on MI350x</em></p>
+<p>This shows that compiler-visible fusion can shape scheduling inside an architecture-specific kernel, not just append computation to its output.</p>
+<h3>Cross-phase On-chip Retention</h3>
+<p>Fusion can also cross reduction phases. In the double-LayerNorm pattern below, the intermediate z is consumed by the second LayerNorm both before and after its row reduction.</p>
+<pre><code class="language-python">z = residual + layer_norm(x, ...)
+return z * sigmoid(layer_norm(z, ...))
+</code></pre>
+<p>TorchTLX can retain z in on-chip storage (AMD LDS <a href="https://github.com/facebookexperimental/triton/pull/3526">#3526</a> or NVIDIA SMEM <a href="https://github.com/facebookexperimental/triton/pull/3592">#3592</a>) across that reduction instead of writing it to HBM and loading it back.</p>
+<p>By turning <code>producer =&gt; HBM store =&gt; reduction =&gt; HBM load =&gt; consumer</code> to <code>producer =&gt; SMEM/LDS store =&gt; reduction =&gt; CTA-level synchronization =&gt; SMEM/LDS load =&gt; consumer</code>, TorchTLX can retain data across a compiler-visible phase boundary rather than simply extending the computation attached to a GEMM output.</p>
+<p><!-- IMAGE PLACEHOLDER: image6 - Figure-6 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig06_h100_smem_retention.svg"><img decoding="async" class="alignnone size-full wp-image-215723" src="https://pytorch.org/wp-content/uploads/2026/11/fig06_h100_smem_retention.svg" alt="" /></a></em></p>
+<p><em>Figure-6: Cross-phase SMEM retention on H100</em></p>
+<p>For the illustrated H100 workload, retaining z in SMEM eliminates its 12 MiB global-memory write and subsequent 12 MiB read, reducing kernel time from 48.6 μs to 36.5 μs (1.33x speedup). The retained kernel competes with the original implementation through Inductor&#8217;s MultiKernel selection.</p>
+<p>This extends compiler-level fusion beyond individual operations to data lifetime management across execution phases, allowing intermediate values to remain on-chip when profitable.</p>
+<h3>From Pattern-specific Prototypes to Generic Reduction</h3>
+<p>TorchTLX also supports a pattern-specific path by replacing a subgraph with a semantic custom op and lowering it to TLX subgraph templates. We limit this path to prototyping new fusion ideas, opportunity sizing, or occasionally filling gaps that are difficult to express through the generic fusion path. Reusable template hooks and fusion mechanisms are how we want TorchTLX to scale.</p>
+<p>For example, <a href="https://github.com/facebookexperimental/triton/pull/3752">#3752</a> used this approach to explore addmm+LayerNorm/RMSNorm on MI350x, computing partial normalization statistics in the GEMM epilogue while the accumulators were still live. The prototype achieved up to ~1.17× speedup for addmm+LayerNorm.</p>
+<p><a href="https://github.com/facebookexperimental/triton/pull/4036">#4036</a> then generalized this approach by recognizing GEMM outputs consumed by full-row sum or Welford reductions directly from Inductor Loop IR. Instead of relying on semantic custom ops, regular GEMM TLX templates use opt-in epilogue hooks to write both the GEMM output and per-row FP32 partial statistics. A generated consumer combines these partials and finishes the normalization. The same mechanism was later extended to MI300x SwishWithNorm (<a href="https://github.com/facebookexperimental/triton/pull/4386">#4386</a>).</p>
+<p>This progression illustrates how pattern-specific exploration can lead to reusable compiler-level fusion mechanisms.</p>
+<p><!-- IMAGE PLACEHOLDER: image7 - Figure-7 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig07_reduction_aware_epilogue.svg"><img decoding="async" class="alignnone size-full wp-image-215724" src="https://pytorch.org/wp-content/uploads/2026/11/fig07_reduction_aware_epilogue.svg" alt="" /></a></em></p>
+<p><em>Figure-7: Reduction-aware GEMM epilogue: row statistics during GEMM execution</em></p>
+<h3>Fusion-aware Selection and Safe Fallback</h3>
+<p>Making fusion available is only the first step. The compiler must also determine when fusion is profitable and safe.</p>
+<p>A specialized GEMM may lose to a vendor library in isolation but win once surrounding operations are fused into its epilogue. On MI300x, TorchTLX enables fusion-aware selection in allow mode without requiring <code>max_autotune</code>, comparing fused execution against the unfused alternative. For a DCN workload, this improves the K=256 case from 1.00x to 1.33x by selecting the fused TLX kernel instead of unfused hipBLASLt (<a href="https://github.com/facebookexperimental/triton/pull/4245">#4245</a>).</p>
+<p>For unfused GEMMs, isolated autotuning can misrank closely competing candidates due to cache effects. TorchTLX re-benchmarks the leading TLX kernel against the vendor-library GEMM under warm-cache conditions, selecting TLX only with at least a 3% speedup. This check applies only to unfused GEMMs: applying a global margin would also affect fusion-aware selection, reducing the K=512 fusion win from 1.47x to 1.05x (<a href="https://github.com/facebookexperimental/triton/pull/4627">#4627</a>).</p>
+<p>Fusion must also respect intermediate tensor lifetimes. On Blackwell and Hopper, TorchTLX rejects fusion into warp-specialized GEMMs when their asynchronous store path would leave an intermediate tensor unmaterialized despite remaining live outside the fused group (<a href="https://github.com/facebookexperimental/triton/pull/4250">#4250</a>).</p>
+<p><!-- IMAGE PLACEHOLDER: image8 - Figure-8 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig08_fusion_aware_selection.svg"><img decoding="async" class="alignnone size-full wp-image-215725" src="https://pytorch.org/wp-content/uploads/2026/11/fig08_fusion_aware_selection.svg" alt="" /></a></em></p>
+<p><em>Figure-8: Fusion-aware selection and safe fallback</em></p>
+<p><!-- IMAGE PLACEHOLDER: image9 - Figure-9 --></p>
+<p><em><a href="https://pytorch.org/wp-content/uploads/2026/11/fig09_fusion_results.svg"><img decoding="async" class="alignnone size-full wp-image-215726" src="https://pytorch.org/wp-content/uploads/2026/11/fig09_fusion_results.svg" alt="" /></a></em></p>
+<p><em>Figure-9: Fusion performance of demonstrated examples</em></p>
+<h2>Conclusion</h2>
+<p>TorchTLX brings architecture-specific TLX kernels and the fusion around them into TorchInductor, and the rest of PT2 stays hardware-agnostic. With it, new GPU capabilities reach torch.compile users quickly, and optimizations that recur across workloads become reusable compiler mechanisms instead of per-model kernels.</p>
+<h2>Appendix: Performance Disclosure</h2>
+<p>Performance results were collected at various stages of TorchTLX development using development builds of PyTorch and Triton/TLX. The following configurations reflect representative hardware settings and TLX.ops reference software versions as of November 30, 2026, rather than the exact historical TorchTLX benchmark environments.</p>
+<ul>
+<li><strong>NVIDIA B200:</strong> CUDA 13.0, cuBLAS/cuBLASLt 13.1.1.3, 750 W power limit, maximum GPU core clock.</li>
+<li><strong>NVIDIA H100:</strong> CUDA 13.0, cuBLAS/cuBLASLt 13.1.1.3, 700 W power limit, maximum GPU core clock.</li>
+<li><strong>AMD Instinct MI350X:</strong> ROCm 7.2, hipBLASLt 1.2.2, 1000 W power limit, 2100 MHz GPU core clock.</li>
+<li><strong>AMD Instinct MI300X:</strong> ROCm 7.2, hipBLASLt 1.2.2, 750 W power limit, 2100 MHz GPU core clock.</li>
+</ul>
+<p>The benchmark harness targets the above clock and power settings where supported and permitted. Benchmark scripts, workload shapes, reference implementations, and compiler configurations are available in the <a href="https://github.com/facebookexperimental/triton/tree/main">TLX repository</a>.</p>
+<p>Unless otherwise specified, aggregate speedups represent the geometric mean of per-shape speedups, and &#8220;up to&#8221; speedups represent the maximum observed single-shape speedup. Performance may vary with hardware configurations, software versions, compiler configurations, and workload characteristics.</p>
+<p>The post <a href="https://pytorch.org/blog/torchtlx/">TorchTLX</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>TLX.ops: Bridging Kernel Research and Real-World Performance</title>
 		<link>https://pytorch.org/blog/tlx-ops-bridging-kernel-research-and-real-world-performance/</link>
 		
@@ -203,7 +402,7 @@ split_time = (
 <h4>Architectural Overview</h4>
 <p>On the general path, each CTA owns <code>BM</code> rows and a <code>BN = next_power_of_2(N)</code> feature tile. Coalesced loads bring the input into registers, where FP32 reductions compute the mean, centered variance and reciprocal standard deviation. The same row values then feed normalization and the optional affine weight and bias before the output is stored. Mean and reciprocal standard deviation can be saved for backward. LayerNorm and RMSNorm share this implementation, with the compile-time <code>IS_RMS</code> flag removing mean subtraction for RMSNorm.</p>
 <p><!-- IMAGE PLACEHOLDER: image8 - Figure-8 --></p>
-<p><em><img fetchpriority="high" decoding="async" class="alignnone wp-image-215705 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview.png" alt="" width="1800" height="650" srcset="https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview.png 1800w, https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview-300x108.png 300w, https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview-1024x370.png 1024w" sizes="(max-width: 1800px) 100vw, 1800px" /></em></p>
+<p><em><img decoding="async" class="alignnone wp-image-215705 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview.png" alt="" width="1800" height="650" srcset="https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview.png 1800w, https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview-300x108.png 300w, https://pytorch.org/wp-content/uploads/2026/11/fig08_blackwell_layernorm_overview-1024x370.png 1024w" sizes="(max-width: 1800px) 100vw, 1800px" /></em></p>
 <p><em>Figure-8: Architectural overview of the general register path and the N = 384 TMA path</em></p>
 <h4>Row Ownership and Deterministic Backward Reduction</h4>
 <p>The <code>_geometry</code> heuristic chooses how many threads share a row (<code>TPR</code>), how many warps run in a CTA (<code>NW</code>) and how many contiguous elements each thread loads (<code>V</code>, at most four). The <code>pin</code> helper anchors each load to a <code>tlx.layout</code> through a <code>require_layout</code> / <code>release_layout</code> pair. For <code>TPR ≤ 32</code>, row ownership remains within one warp, allowing row reductions through warp shuffles. Larger thread groups provide more parallelism for wider rows or small row counts.</p>
@@ -1119,205 +1318,7 @@ for model in models:
 		
 		
 			</item>
-		<item>
-		<title>Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan</title>
-		<link>https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/</link>
-		
-		<dc:creator><![CDATA[The EUROPA consortium (Domyn, Fraunhofer IAIS and IIS)]]></dc:creator>
-		<pubDate>Thu, 12 Nov 2026 12:00:19 +0000</pubDate>
-				<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=210684</guid>
-
-					<description><![CDATA[<p>TL;DR Scaling pretraining for a ~1-trillion-parameter Mixture-of-Experts (MoE) model on shared, public infrastructure was previously considered unfeasible due to unique architectural and interconnect bottlenecks. However, by leveraging the fine-grained flexibility...</p>
-<p>The post <a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/">Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<p><strong>TL;DR</strong></p>
-<p>Scaling pretraining for a ~1-trillion-parameter Mixture-of-Experts (MoE) model on shared, public infrastructure was previously considered unfeasible due to unique architectural and interconnect bottlenecks. However, by leveraging the fine-grained flexibility of PyTorch and TorchTitan, the EUROPA consortium successfully unlocked frontier-scale training on JUPITER, boosting throughput from 90 to ~1,300 tokens/sec per GPU across 384 NVIDIA GH200 GPUs per DP replica (96 nodes) as part of the EuroHPC Frontier AI Grand Challenge.</p>
-<p>The <a href="https://digital-strategy.ec.europa.eu/en/funding/turning-strategy-action-commission-launches-frontier-ai-grand-challenge">EuroHPC Frontier AI Grand Challenge</a> was designed to prove that sovereign, open-source AI could compete at frontier levels using shared public resources. As part of that process, we &#8211; as the EUROPA consortium, formed by Domyn and Fraunhofer IAIS and IIS &#8211; were selected to an open European Mixture-of-Experts (MoE) model of at least 400B parameters, support for all 24 official EU languages, and strict compliance with the EU AI Act.</p>
-<p>In this post, we describe how we scaled pretraining to 1T MoE on <a href="https://apps.fz-juelich.de/jsc/hps/jupiter/configuration.html">JUPITER</a>, the EuroHPC exascale supercomputer hosted at Forschungszentrum Jülich, proving that public infrastructure can indeed sustain frontier scale.</p>
-<table>
-<tbody>
-<tr>
-<td>Total parameters</td>
-<td>951.9B (32.8B active per token)</td>
-</tr>
-<tr>
-<td>Layers</td>
-<td>74</td>
-</tr>
-<tr>
-<td>Hidden size</td>
-<td>6,144</td>
-</tr>
-<tr>
-<td>Experts</td>
-<td>384 routed, top-8</td>
-</tr>
-<tr>
-<td>Expert hidden size</td>
-<td>1,792</td>
-</tr>
-<tr>
-<td>Vocabulary</td>
-<td>256,000</td>
-</tr>
-<tr>
-<td>Pretrain Sequence length</td>
-<td>65,536 tokens</td>
-</tr>
-<tr>
-<td>Optimizer</td>
-<td>Muon + AdamW</td>
-</tr>
-</tbody>
-</table>
-<p><em>The table lists the configuration used for the experiments in the post.</em></p>
-<p>Models of this size are usually trained on clusters that their developers operate or rent for exclusive use. JUPITER is instead publicly funded research infrastructure shared by hundreds of projects. It was also designed to support scientific research at large, which led to architectural choices that are somewhat atypical in the AI space, as we’ll describe in detail later in the post. As such, reaching the 1T parameter scale while maintaining viable throughput requires careful optimizations that go beyond standard distributed techniques.</p>
-<p>In order to have access to the necessary level of flexibility to perform fine-grained optimizations to the pre-training setup, we chose to go with <a href="https://pytorch.org">PyTorch</a> and <a href="https://github.com/pytorch/torchtitan">TorchTitan</a>. Under these conditions, we raised throughput from 90 to ~1,300 tokens/s per GPU on 384 GH200 GPUs (96 nodes). We want to share the main milestones that get us there, each of which builds on TorchTitan’s design and led to contributions back to TorchTitan and PyTorch:</p>
-<ol>
-<li>FlexShard placement for the Muon optimizer, which removes most of the optimizer’s communication.</li>
-<li>Activation-checkpoint offloading to the Grace CPU.</li>
-<li>Running FSDP’s all-gather setup on the compute stream (<code>unshard_async_op</code>), which frees ~14 GiB of HBM per GPU.</li>
-</ol>
-<p>The <a href="https://www.domyn.com/blog/training-1t-moe-eu-public-infrastructure-pytorch">full write-up</a> covers the remaining changes in detail, with interactive figures and profiler traces.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 1 – throughput per cumulative change (re-upload via Media Library) --></p>
-<p><em><img decoding="async" class="alignnone wp-image-210745 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/IMG_8916-scaled.png" alt="" width="2560" height="1780" srcset="https://pytorch.org/wp-content/uploads/2026/11/IMG_8916-scaled.png 2560w, https://pytorch.org/wp-content/uploads/2026/11/IMG_8916-300x209.png 300w, https://pytorch.org/wp-content/uploads/2026/11/IMG_8916-1024x712.png 1024w" sizes="(max-width: 2560px) 100vw, 2560px" /></em><!-- TODO: replace placeholder link --></p>
-<h2>The machine and its constraints</h2>
-<p>Each JUPITER Booster node has four NVIDIA GH200 Grace Hopper Superchips. Each superchip pairs a Hopper GPU (96 GB HBM3) with a 72-core Grace CPU (120 GB LPDDR5X), connected by a 900 GB/s NVLink-C2C link. GPUs in a node are connected by NVLink 4 at 150 GB/s per direction, and each node has four InfiniBand NDR200 adapters, about 25 GB/s per GPU.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 2 – bandwidths within a JUPITER node (re-upload via Media Library) --></p>
-<p><em><img decoding="async" class="alignnone wp-image-210692 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/gh200.png" alt="" width="2048" height="1544" srcset="https://pytorch.org/wp-content/uploads/2026/11/gh200.png 2048w, https://pytorch.org/wp-content/uploads/2026/11/gh200-300x226.png 300w, https://pytorch.org/wp-content/uploads/2026/11/gh200-1024x772.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></em></p>
-<p><em>Figure 2. Bandwidths within a JUPITER node, drawn to scale. All inter-node traffic leaves through the thin InfiniBand links.</em></p>
-<p>In addition to the accelerators, two key parts of the system are also relevant for the design:</p>
-<ul>
-<li><strong>Inter-node bandwidth.</strong> InfiniBand is 36 times slower than the link between a GPU and its own CPU, and distributing a 1T parameter model over hundreds of accelerators requires crossing that boundary continuously during training. Traffic over InfiniBand must therefore aggressively overlap with computation.</li>
-<li><strong>Host memory capacity.</strong> GH200 is available with up to 480 GB of LPDDR5X per Grace, but JUPITER’s compute nodes actually use the 120 GB configuration (as opposed to login nodes which sport 480GB), which favors bandwidth over capacity. After the kernel’s share, about 108 GiB per GPU is usable, and we found that in practice some nodes start jobs with much less. This limits how much state can be moved out of the HBM.</li>
-</ul>
-<p>These constraints dictate the parallelism layout: 384-way FSDP with 4-way expert parallelism inside each node and no pipeline parallelism. The MoE token all-to-all is hard to overlap, so we kept it on NVLink. Without pipeline parallelism steps tend to be shorter, which has the advantage of providing fast feedback at scale, and fixed costs are amortized via a large batch of 384 sequences of 65,536 tokens (~25M tokens per step). FSDP already provides us with the overlap of the gather of layer <em>n+1</em> with the compute of layer <em>n</em>, so most of the remaining work goes into making the overlap effective. We achieve this across three dimensions: moving to longer sequences to compute for longer, reducing the bytes transmitted over InfiniBand, and leveraging Grace memory to provide enough total capacity to hold the model, the gradients and the optimizer state.</p>
-<h2>FlexShard: Muon without the communication</h2>
-<p>We use <a href="https://kellerjordan.github.io/posts/muon/">Muon</a> for every weight matrix except the router and embeddings (about 99.5% of the parameters) and AdamW for the rest. Muon requires one fp32 state per parameter, while Adam requires two. Removing the second state is instrumental in making a 65,536-token sequence fit in memory.</p>
-<p>Muon orthogonalizes each update with a few Newton-Schulz iterations, which operate on the whole matrix. Because FSDP splits every matrix into 384 shards, a simple implementation gathers each matrix on one rank, runs Newton-Schulz there and scatters the result back. On our interconnect, this communication is too expensive.</p>
-<p><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/distributed/flex_shard/README.md">FlexShard</a>, now part of TorchTitan, lets us control which rank owns which parameters. We shard the experts by whole expert, so every rank owns complete expert matrices and runs their Newton-Schulz iterations with no communication at all. The dense matrices, such as the attention projections, are still collected on an owning rank, and each rank processes its own experts while the dense matrices are in transit, so that communication is overlapped.</p>
-<p>With FSDP’s CPU offload, the optimizer runs on Grace, where the parameters are stored, and Newton-Schulz on 72 Arm cores takes ~35 s per step. We <a href="https://github.com/pytorch/torchtitan/pull/5352">contributed support to TorchTitan</a> for running Newton-Schulz on the GPU while parameters stay offloaded. The optimizer step went from 41.7 s to 2.2 s, and throughput rose from 441 to 597 tokens/s per GPU (+35%).</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 3 – rank 0 profiled step, Newton-Schulz on Grace vs Hopper (re-upload via Media Library) --></p>
-<p><em><img decoding="async" class="alignnone wp-image-210694 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/profiler.png" alt="" width="2048" height="1877" srcset="https://pytorch.org/wp-content/uploads/2026/11/profiler.png 2048w, https://pytorch.org/wp-content/uploads/2026/11/profiler-300x275.png 300w, https://pytorch.org/wp-content/uploads/2026/11/profiler-1024x939.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></em></p>
-<p><em>Figure 3. Rank 0’s profiled step from 80 s onward. Top: Newton-Schulz on Grace, with the GPU idle for ~34 s after the backward pass while the CPU computes. Bottom: Newton-Schulz on Hopper, where the optimizer takes a small fraction of the step.</em></p>
-<h2>Activation offloading to Grace</h2>
-<p>The volume of weights gathered per layer does not depend on the number of tokens in our setup, so a longer sequence increases compute time while not impacting communication. We first stored activations only at layer boundaries and recomputed everything inside a layer during the backward pass. In TorchTitan this is named FullAC. Since GPU was idle for most of the baseline step, the extra compute did not lengthen it. As a result, throughput went from 90 to 370 tokens/s per GPU at 32,768 tokens.</p>
-<p>At 65,536 tokens, the boundary activations alone take 74 layers × 65,536 tokens × 6,144 × 2 bytes ≈ 55 GiB per GPU, which does not fit in HBM next to the weights. GH200 has a 900 GB/s link to 120 GB of CPU memory, so we decide to offload them. Each boundary activation is copied to Grace after the forward pass produces it, and copied back to Hopper one layer before the backward pass recomputes it. An offloading parameter sets the share of layers that offload, which trades HBM for Grace memory.</p>
-<p>TorchTitan’s activation-checkpointing wrapper made this change convenient. We <a href="https://github.com/pytorch/torchtitan/pull/5090">contributed the hooks for activation-checkpoint offloading</a> to TorchTitan and built our offloading strategy on top of them. With offload, throughput rose from 370 to 508 tokens/s per GPU (+37%), and the sequence length grew to 49,152 tokens and then, with Muon, to 65,536.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 4 – offload schedule (re-upload via Media Library) --></p>
-<p><em><img decoding="async" class="alignnone wp-image-210695 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/ACOffload.png" alt="" width="2048" height="921" srcset="https://pytorch.org/wp-content/uploads/2026/11/ACOffload.png 2048w, https://pytorch.org/wp-content/uploads/2026/11/ACOffload-300x135.png 300w, https://pytorch.org/wp-content/uploads/2026/11/ACOffload-1024x461.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></em></p>
-<p><em>Figure 4. Offload schedule, drawn with 16 layers in place of 74. During the forward pass, each boundary activation moves to Grace. During the backward pass, it returns to HBM one layer before its recomputation.</em></p>
-<h2>De-fragging FSDPs Streams</h2>
-<p>After an upgrade to our software stack, the CUDA caching allocator started retrying allocations on every rank at ~70% memory utilization. At the time of the retries, 25-30 GiB of HBM was free, but the allocator could not use it.</p>
-<p>After investigating the root cause, we identified it in how FSDP overlaps communication with computation. FSDP uses one compute stream and four side streams, and the allocator keeps a separate pool per stream. Memory freed by a stream can only be reused by that stream. FSDP allocates each buffer on the stream that writes it, and some of our other communication optimizations allocated temporary buffers inside FSDP’s calls, so these buffers also landed on side streams. Replaying the allocator’s event log at peak memory showed the side streams holding 27.3 GiB, of which only 6.4 GiB was in use. The remaining 20.9 GiB was out of reach of the compute stream, which then could not find a 4 GiB block for a MoE buffer.</p>
-<p><!-- IMAGE PLACEHOLDER: Figure 5 – HBM held by each allocator stream's cache (re-upload via Media Library) --></p>
-<p><em><img decoding="async" class="alignnone wp-image-210696 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/fsdp_streams.png" alt="" width="2048" height="1072" srcset="https://pytorch.org/wp-content/uploads/2026/11/fsdp_streams.png 2048w, https://pytorch.org/wp-content/uploads/2026/11/fsdp_streams-300x157.png 300w, https://pytorch.org/wp-content/uploads/2026/11/fsdp_streams-1024x536.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></em></p>
-<p><em>Figure 5. HBM held by each allocator stream’s cache at peak live memory, reconstructed from the allocator’s event trace on rank 0. Solid bars are live tensors, and dashed bars are cached memory that only the owning stream can reuse.</em></p>
-<p>Luckily, FSDP2 has a private flag, <code>unshard_async_op</code>, that runs the all-gather setup on the compute stream and lets NCCL run on its internal stream. The gather buffers are then allocated from, and returned to, the compute stream’s pool. We adapted our custom gather to run asynchronously, so the compute stream waits for the network only when it needs the weights. This brought the number of ranks with allocator retries from 384 to zero. Peak reserved memory went from 88.1 to 74.6 GiB, and throughput rose from 996 to 1,210 tokens/s per GPU.</p>
-<p>We <a href="https://github.com/pytorch/torchtitan/pull/5627">proposed a TorchTitan option</a> to enable the flag. Following the review, <code>unshard_async_op</code> is being moved into a public FSDP API (<a href="https://github.com/pytorch/pytorch/pull/202343">PyTorch #202343</a>), so other FSDP users can rely on it.</p>
-<h2>Upstreaming contributions and closing remarks</h2>
-<p>The configuration we just described allows to scale pre-training runs to 1T parameters at a workable throughput on public European infrastructure. In order to make it possible for others to reproduce these results (more details are available in a companion <a href="https://www.domyn.com/blog/training-1t-moe-eu-public-infrastructure-pytorch">post</a>), we upstreamed all the fixes to PyTorch and TorchTitan. <!-- TODO: replace placeholder link --></p>
-<p>In addition to the three contributions we already mentioned, we contributed a <a href="https://github.com/pytorch/torchtitan/pull/5583">shared RoPE cache</a> to TorchTitan (2.56 GiB per GPU at our sequence length), <a href="https://github.com/pytorch/torchtitan/pull/5579">skipping the embedding re-gather in the backward pass</a>, and <a href="https://github.com/pytorch/torchtitan/pull/4600">configurable seed-offset mesh axes</a>. In PyTorch, we fixed <a href="https://github.com/pytorch/pytorch/pull/196072">CPU initialization resetting the RNG state</a> and <a href="https://github.com/pytorch/pytorch/pull/201840"><code>trunc_normal_</code> all-gathering DTensors</a>. We also reported unattributed host memory at job start to the Jülich Supercomputing Centre, since it affects every user of the machine.</p>
-<p>Thanks to the level of control provided by PyTorch and TorchTitan, training now runs at a sustained throughput of ~1,300 tokens/s per GPU on 384 GH200s per DDP replica, for a total of 1536 GPUs for 4 DDP replicas, and fits in memory by fully leveraging the HBM and the Grace architecture. The companion <a href="https://www.domyn.com/blog/training-1t-moe-eu-public-infrastructure-pytorch">post</a> covers the rest of the path in Figure 1: data and expert load balancing, reducing the bytes sent over InfiniBand, node-local resharding, dynamic tile scheduling in SonicMoE and capping NCCL’s SM usage. <!-- TODO: replace placeholder link --></p>
-<p>We are grateful to the European Commission for Frontier AI Grand Challenge award. We hope that this work will motivate further investments in public compute infrastructure and the continued growth of the European AI ecosystem.</p>
-<p><strong>Learn more:</strong></p>
-<ul>
-<li><a href="https://www.domyn.com/blog/training-1t-moe-eu-public-infrastructure-pytorch">Training a 1T-Parameter MoE on Jupiter (full post)</a> <!-- TODO: replace placeholder link --></li>
-<li><a href="https://pytorch.org">PyTorch</a></li>
-<li><a href="https://github.com/pytorch/torchtitan">TorchTitan</a></li>
-<li><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/distributed/flex_shard/README.md">FlexShard</a></li>
-<li><a href="https://digital-strategy.ec.europa.eu/it/news/commission-selects-europa-consortium-winner-frontier-ai-grand-challenge-project-build-european-open">Frontier AI Grand Challenge announcement</a></li>
-</ul>
-<p>The post <a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/">Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>ExecuTorch WebGPU: PyTorch Models on the GPU, in the Browser</title>
-		<link>https://pytorch.org/blog/executorch-webgpu-pytorch-models-on-the-gpu-in-the-browser/</link>
-		
-		<dc:creator><![CDATA[Julian Ng-Thow-Hing, Siddartha Pothapragada, Stephen Jia, Digant Desai, Bilgin Cagatay]]></dc:creator>
-		<pubDate>Tue, 10 Nov 2026 22:15:07 +0000</pubDate>
-				<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=210178</guid>
-
-					<description><![CDATA[<p>TL;DR PyTorch models now run in the web browser on the GPU through ExecuTorch, with no conversion to another framework&#8217;s format. You export with torch.export to an ExecuTorch .pte file,...</p>
-<p>The post <a href="https://pytorch.org/blog/executorch-webgpu-pytorch-models-on-the-gpu-in-the-browser/">ExecuTorch WebGPU: PyTorch Models on the GPU, in the Browser</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<h3><span style="font-weight: 400;">TL;DR</span></h3>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">PyTorch models now run in the web browser on the GPU through ExecuTorch, with no conversion to another framework&#8217;s format. You export with torch.export to an ExecuTorch .pte file, and the same file runs in any </span><a href="https://webgpu.org/"><span style="font-weight: 400;">WebGPU</span></a><span style="font-weight: 400;"> browser via ExecuTorch&#8217;s new </span><a href="https://github.com/pytorch/executorch/tree/main/backends/webgpu"><span style="font-weight: 400;">WebGPU backend</span></a><span style="font-weight: 400;">.</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">It works across a broad range of models: LLMs (e.g. Llama 3.2, Qwen3, Gemma 3), vision-language (e.g. SmolVLM), segmentation, depth, object detection, super-resolution and speech-to-text (e.g. Whisper). Everything runs locally in the tab, and no data leaves the device. Try it in the ExecuTorch WebGPU </span><a href="https://executorch.ai/playground"><span style="font-weight: 400;">Playground</span></a><span style="font-weight: 400;">.</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">On the same machine, WebGPU is 4–7× faster than ExecuTorch&#8217;s CPU path (Webassembly + XNNPACK) on prefill and 2–10× faster on decode. </span></li>
-</ul>
-<h3><span style="font-weight: 400;">Why the Browser?</span></h3>
-<p><span style="font-weight: 400;">The web is the largest deployment surface with billions of users on Chrome, Firefox and Safari. Browser inference ensures privacy by keeping users’ prompts, model inputs, and outputs on the user’s device rather than the server. This reduces network latency, enables offline use-cases, and lowers server-side inference costs. With the ExecuTorch WebGPU backend, PyTorch models get a native path to GPU-accelerated inference in WebGPU-enabled browsers on desktop, laptop and mobile.</span></p>
-<p><span style="font-weight: 400;">WebGPU, the modern successor to WebGL, provides native compute shaders, shared memory, storage buffers, and barriers, making it viable for high-performance ML inference directly in the browser. Today, running a PyTorch model in the browser usually means first converting it to another framework&#8217;s format, such as GGUF, ONNX or TFLite. The ExecuTorch WebGPU backend lets PyTorch models reach the browser without leaving the PyTorch toolchain.</span></p>
-<h3><span style="font-weight: 400;">Backend Design</span></h3>
-<p><img decoding="async" class="aligncenter wp-image-210179 " src="https://pytorch.org/wp-content/uploads/2026/11/pytorch-model-1.jpg" alt="" width="247" height="685" srcset="https://pytorch.org/wp-content/uploads/2026/11/pytorch-model-1.jpg 371w, https://pytorch.org/wp-content/uploads/2026/11/pytorch-model-1-108x300.jpg 108w, https://pytorch.org/wp-content/uploads/2026/11/pytorch-model-1-369x1024.jpg 369w" sizes="(max-width: 247px) 100vw, 247px" /></p>
-<p style="text-align: center;"><i><span style="font-weight: 400;">[Figure 1: ExecuTorch WebGPU backend design: a PyTorch model is exported once to a .pte file and runs in any WebGPU browser through the ExecuTorch Wasm runtime]</span></i></p>
-<p><span style="font-weight: 400;">Three principles guided the WebGPU backend&#8217;s design:</span><span style="font-weight: 400;"><br />
-</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Architecture, export, and dynamic runtime. Models export through ExecuTorch&#8217;s </span><span style="font-weight: 400;"><code>torch.export()</code></span><span style="font-weight: 400;"> and WebGPUPartitioner</span> <span style="font-weight: 400;">and run via WGSL compute shaders. At runtime, the WebGPU runtime allocates GPU buffers and dispatches compute shaders into command buffers. Dynamic shapes are handled via allocate-at-max buffers with per-dispatch workgroup recalculation to enable batched prefill, and the runtime routes shapes to specialized WGSL kernels at runtime.</span><span style="font-weight: 400;"><br />
-</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Same artifact across multiple devices and browsers. One model (.pte file) runs in WebGPU browsers such as Chrome and Safari, natively on Metal (macOS), Vulkan (Linux/Android) and D3D12 (Windows), translating WGSL to Metal Shading Language, SPIR-V or HLSL depending on the platform. For browser deployment, the dynamic C++ runtime compiles to Webassembly via Emscripten and </span><span style="font-weight: 400;"><code>emdawnwebgpu</code></span><span style="font-weight: 400;"> bridges its WebGPU API calls to any browser’s WebGPU JavaScript API.</span><span style="font-weight: 400;"><br />
-</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Zero friction for the end user. With WebGPU, models run in the browser sandbox with no native installation, backend server, and no data leaving the device. For developers, deployment is a .pte file served over CDN on a web page. Pipeline compilation, memory management, and dispatch scheduling are all handled through the WebGPU backend, with all data staying in GPU device memory within the browser tab.</span></li>
-</ul>
-<h3><span style="font-weight: 400;">Performance</span></h3>
-<p><span style="font-weight: 400;">We benchmarked ExecuTorch WebGPU against ExecuTorch&#8217;s own Webassembly (wasm) CPU backend (XNNPACK, multi-threaded) on the same machine, using quantized Llama 3.2 1B and Qwen3-0.6B in Google Chrome on Apple M1 Pro. Each data point is the median of 5 runs after 3 warmups, across 128 to 8K tokens of context, with identical token IDs for both backends. Both are timed with wall-clock time, since GPU timestamps aren&#8217;t available for CPU execution. WebGPU uses 4-bit groupwise weights (group size 64) with fp32 activations; the CPU uses XNNPACK&#8217;s 4-bit weights with 8-bit dynamic activations.</span></p>
-<p><img decoding="async" class="aligncenter wp-image-210180 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/2.png" alt="" width="2048" height="1357" srcset="https://pytorch.org/wp-content/uploads/2026/11/2.png 2048w, https://pytorch.org/wp-content/uploads/2026/11/2-300x199.png 300w, https://pytorch.org/wp-content/uploads/2026/11/2-1024x679.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></p>
-<p style="text-align: center;"><i><span style="font-weight: 400;">[Figure 2: ExecuTorch WebGPU is 4–7× faster than ExecuTorch Wasm (XNNPACK) on prefill and 2–10× faster on decode, measured in Chrome on Apple M1 Pro]</span></i></p>
-<h3><span style="font-weight: 400;">Models in Practice</span></h3>
-<p><span style="font-weight: 400;">We&#8217;ve validated the WebGPU backend across models with very different architectures, demonstrating that the operator coverage generalizes beyond autoregressive text generation:</span></p>
-<p><span style="font-weight: 400;">LLM Inference</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/Llama-3.2-1B-Instruct-ExecuTorch-WebGPU"><span style="font-weight: 400;">Llama 3.2 1B (4-bit quantized)</span></a></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/Qwen2.5-0.5B-Instruct-ExecuTorch-WebGPU"><span style="font-weight: 400;">Qwen2.5-0.5B (4-bit quantized)</span></a></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/Qwen3-0.6B-ExecuTorch-WebGPU"><span style="font-weight: 400;">Qwen3-0.6B (4-bit quantized)</span></a></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/Gemma-3-1B-IT-ExecuTorch-WebGPU"><span style="font-weight: 400;">Gemma 3 1B</span></a></li>
-</ul>
-<p><span style="font-weight: 400;">Vision-Language Understanding</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/SmolVLM-500M-Instruct-ExecuTorch-WebGPU"><span style="font-weight: 400;">SmolVLM</span></a><span style="font-weight: 400;">: image question answering and captioning</span></li>
-</ul>
-<p><span style="font-weight: 400;">Vision</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/Depth-Anything-V2-Small-ExecuTorch-WebGPU"><span style="font-weight: 400;">Depth Anything V2</span></a><span style="font-weight: 400;">: monocular depth estimation</span></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/SAM2-Hiera-Tiny-ExecuTorch-WebGPU"><span style="font-weight: 400;">SAM 2 (SAM 2.1 Hiera Tiny)</span></a><span style="font-weight: 400;">: promptable image segmentation</span></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/D-FINE-Small-COCO-ExecuTorch-WebGPU"><span style="font-weight: 400;">D-FINE</span></a><span style="font-weight: 400;">: object detection</span></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/Real-ESRGAN-General-x4v3-ExecuTorch-WebGPU"><span style="font-weight: 400;">Real-ESRGAN</span></a><span style="font-weight: 400;">: super-resolution</span></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/MODNet-ExecuTorch-WebGPU"><span style="font-weight: 400;">Background Removal (MODNet)</span></a><span style="font-weight: 400;">: foreground segmentation</span></li>
-</ul>
-<p><span style="font-weight: 400;">Voice</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/Whisper-Base-ExecuTorch-WebGPU"><span style="font-weight: 400;">Whisper (base)</span></a><span style="font-weight: 400;">: speech-to-text</span></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://huggingface.co/executorch-community/Phonon-31M-EN-ExecuTorch-WebGPU"><span style="font-weight: 400;">Phonon-31M-EN</span></a><span style="font-weight: 400;">: text-to-speech</span></li>
-</ul>
-<p><span style="font-weight: 400;">On-Device Training</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><a href="https://github.com/pytorch/executorch/blob/main/backends/webgpu/README.md"><span style="font-weight: 400;">LoRA and DiReFT fine-tuning</span></a><span style="font-weight: 400;"> for Llama 3.2 1B, Qwen2.5 0.5B and Qwen3 0.6B, aimed at personalized assistants and domain adaptation on-device</span></li>
-</ul>
-<p style="text-align: center;"><i><span style="font-weight: 400;"><img decoding="async" class="aligncenter wp-image-210691 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/executorch-webgpu-four-demos-1.gif" alt="" width="1280" height="1268" /></span></i></p>
-<p style="text-align: center;"><i><span style="font-weight: 400;">[Figure 3: ExecuTorch WebGPU demonstration]</span></i></p>
-<h3><span style="font-weight: 400;">Try it: ExecuTorch WebGPU Playground</span></h3>
-<p><span style="font-weight: 400;">The ExecuTorch WebGPU </span><a href="https://executorch.ai/playground/"><span style="font-weight: 400;">Playground</span></a><span style="font-weight: 400;"> runs many of the models above, all on the same WebAssembly + WebGPU runtime. All the prompts, photos, camera frames and audio never leave your device. Each model&#8217;s Hugging Face repo includes the .pte files, a model card, and the exact export recipe.</span></p>
-<h3><span style="font-weight: 400;">What’s Next</span></h3>
-<p><span style="font-weight: 400;">The backend is still in early development. We&#8217;ll keep making the backend faster and more stable, and expand operator, data type, and model coverage.</span></p>
-<h3><span style="font-weight: 400;">Contributions / Feedback</span></h3>
-<p><span style="font-weight: 400;"> ExecuTorch is open source, and we&#8217;d love your contributions to the WebGPU backend. If something breaks or a model you care about isn&#8217;t supported, open an </span><a href="https://github.com/pytorch/executorch/issues"><span style="font-weight: 400;">issue</span></a><span style="font-weight: 400;"> or reach us on the </span><a href="https://discord.com/invite/Dh43CKSAdc"><span style="font-weight: 400;">ExecuTorch Discord</span></a><span style="font-weight: 400;">. Contributions are welcome too, whether that&#8217;s new operators, new models or performance improvements.</span></p>
-<p><span style="font-weight: 400;">Learn more at </span><a href="https://docs.pytorch.org/executorch/main/index.html"><span style="font-weight: 400;">ExecuTorch Documentation</span></a><span style="font-weight: 400;"> | </span><a href="https://github.com/pytorch/executorch"><span style="font-weight: 400;">ExecuTorch repo</span></a><span style="font-weight: 400;"> | </span><a href="https://github.com/pytorch/executorch/tree/main/backends/webgpu"><span style="font-weight: 400;">WebGPU Backend</span></a></p>
-<p>The post <a href="https://pytorch.org/blog/executorch-webgpu-pytorch-models-on-the-gpu-in-the-browser/">ExecuTorch WebGPU: PyTorch Models on the GPU, in the Browser</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
 	</channel>
 </rss>
 
-<!-- plugin=object-cache-pro client=phpredis metric#hits=4753 metric#misses=63 metric#hit-ratio=98.7 metric#bytes=1495027 metric#prefetches=262 metric#store-reads=36 metric#store-writes=12 metric#store-hits=269 metric#store-misses=47 metric#sql-queries=24 metric#ms-total=1064.21 metric#ms-cache=60.03 metric#ms-cache-avg=1.2772 metric#ms-cache-ratio=5.6 -->
+<!-- plugin=object-cache-pro client=phpredis metric#hits=4807 metric#misses=63 metric#hit-ratio=98.7 metric#bytes=1507151 metric#prefetches=268 metric#store-reads=36 metric#store-writes=8 metric#store-hits=275 metric#store-misses=47 metric#sql-queries=20 metric#ms-total=708.43 metric#ms-cache=44.31 metric#ms-cache-avg=1.0304 metric#ms-cache-ratio=6.3 -->
