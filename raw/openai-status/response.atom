@@ -2,11 +2,43 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://status.openai.com/</id>
     <title>OpenAI status</title>
-    <updated>2026-12-01T16:04:12.219Z</updated>
+    <updated>2026-12-02T21:33:10.745Z</updated>
     <generator>incident.io</generator>
     <link rel="alternate" href="https://status.openai.com/"/>
     <subtitle>OpenAI status page updates</subtitle>
     <icon>https://storage.googleapis.com/incident-io-status-page-logos/01H537TKYPX5W42WRCKR1AGPFT/openai-1/v0bc3jd3.png</icon>
+    <entry>
+        <title type="html"><![CDATA[Elevated errors with ChatGPT conversations]]></title>
+        <id>https://status.openai.com//incidents/01M8T24AK7PJH9Z9TBXH58SY6X</id>
+        <link href="https://status.openai.com//incidents/01M8T24AK7PJH9Z9TBXH58SY6X"/>
+        <updated>2026-12-02T01:38:43.680Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All affected services are operating normally again.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+          </ul>]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All affected services are operating normally again.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+          </ul>]]></content>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Degraded performance with Dots and Chat]]></title>
+        <id>https://status.openai.com//incidents/01M8SCPQM8AA90GBT7FDYV7M0Q</id>
+        <link href="https://status.openai.com//incidents/01M8SCPQM8AA90GBT7FDYV7M0Q"/>
+        <updated>2026-12-01T19:03:57.111Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>A fix has been deployed and all affected services are operating normally again.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+<li>Codex in ChatGPT Desktop (Operational)</li>
+<li>dots (Operational)</li>
+          </ul>]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>A fix has been deployed and all affected services are operating normally again.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+<li>Codex in ChatGPT Desktop (Operational)</li>
+<li>dots (Operational)</li>
+          </ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Elevated errors with ChatGPT conversations and Codex thread creation and resumption]]></title>
         <id>https://status.openai.com//incidents/01M8S0Z6V5Y4DN225ZCHTWNE3Z</id>
@@ -1734,13 +1766,5 @@ Some Codex remote control users may need to pair their mobile device again follo
 <li>ChatGPT Work (Operational)</li>
 <li>Sites (Operational)</li>
           </ul>]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Elevated errors creating new accounts]]></title>
-        <id>https://status.openai.com//incidents/01M1HN7GRR6FJNWFVX2F8QMA3R</id>
-        <link href="https://status.openai.com//incidents/01M1HN7GRR6FJNWFVX2F8QMA3R"/>
-        <updated>2026-09-02T18:45:12.264Z</updated>
-        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>The issue affecting new account creation has been resolved.]]></summary>
-        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>The issue affecting new account creation has been resolved.]]></content>
     </entry>
 </feed>
