@@ -4,10 +4,18 @@
   <link rel="alternate" type="text/html" href="https://status.claude.com"/>
   <link rel="self" type="application/atom+xml" href="https://status.claude.com/history.atom"/>
   <title>Claude Status - Incident History</title>
-  <updated>2026-12-01T15:10:25Z</updated>
+  <updated>2026-12-02T20:14:43Z</updated>
   <author>
     <name>Claude</name>
   </author>
+  <entry>
+    <id>tag:status.claude.com,2005:Incident/32117350</id>
+    <published>2026-12-02T05:10:19Z</published>
+    <updated>2026-12-02T05:10:19Z</updated>
+    <link rel="alternate" type="text/html" href="https://status.claude.com/incidents/fm226sc92blq"/>
+    <title>Delays in the arrival of purchased Claude credits</title>
+    <content type="html">&lt;p&gt; &lt;small&gt;Dec &lt;var data-var='date'&gt; 2&lt;/var&gt;, &lt;var data-var='time'&gt;05:10&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - The issue affecting purchased credits on claude.ai and platform.claude.com has been resolved. Impact occurred from 17:00 PT on December 1 / 01:00 UTC on December 2 to 20:30 PT on December 1 / 04:30 UTC on December 2. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Dec &lt;var data-var='date'&gt; 2&lt;/var&gt;, &lt;var data-var='time'&gt;03:56&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are investigating reports of delays in applying purchased credits affecting claude.ai and platform.claude.com. Some customers may remain blocked from usage after purchasing credits. We will provide an update as soon as possible. &lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>tag:status.claude.com,2005:Incident/32024575</id>
     <published>2026-11-30T20:45:25Z</published>
@@ -199,13 +207,5 @@
     <link rel="alternate" type="text/html" href="https://status.claude.com/incidents/0ns5clsk8p2x"/>
     <title>Elevated errors for Claude Fable 5 and Claude Fable 5.1</title>
     <content type="html">&lt;p&gt; &lt;small&gt;Oct &lt;var data-var='date'&gt;24&lt;/var&gt;, &lt;var data-var='time'&gt;05:53&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - The issue affecting Claude services has been resolved. Impact occurred from 22:00 PT on October 23 / 05:00 UTC on October 24 to 22:35 PT on October 23 / 05:35 UTC on October 24. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var='date'&gt;24&lt;/var&gt;, &lt;var data-var='time'&gt;05:41&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Monitoring&lt;/strong&gt; - A fix has been deployed for the issue affecting Claude services and we are monitoring for recovery. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var='date'&gt;24&lt;/var&gt;, &lt;var data-var='time'&gt;05:40&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Update&lt;/strong&gt; - We have identified the cause of elevated errors on requests to other Claude models and are working on a fix. We will provide an update as soon as possible. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var='date'&gt;24&lt;/var&gt;, &lt;var data-var='time'&gt;05:24&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Identified&lt;/strong&gt; - We have identified the cause of elevated errors on requests to other Claude models and are working on a fix. We will provide an update as soon as possible. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var='date'&gt;24&lt;/var&gt;, &lt;var data-var='time'&gt;05:16&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are investigating elevated errors on requests to other Claude models. We will provide an update as soon as possible. &lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:status.claude.com,2005:Incident/31747224</id>
-    <published>2026-10-24T00:37:17Z</published>
-    <updated>2026-10-24T00:37:17Z</updated>
-    <link rel="alternate" type="text/html" href="https://status.claude.com/incidents/3cqf3pmlnr96"/>
-    <title>Elevated errors for Claude Opus 5.5</title>
-    <content type="html">&lt;p&gt; &lt;small&gt;Oct &lt;var data-var='date'&gt;24&lt;/var&gt;, &lt;var data-var='time'&gt;00:37&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Resolved&lt;/strong&gt; - The issue affecting Claude Opus 5.5 has been resolved. Impact occurred from 17:23 PT on October 23 / 00:23 UTC on October 24 to 17:34 PT on October 23 / 00:34 UTC on October 24. &lt;/p&gt; &lt;p&gt; &lt;small&gt;Oct &lt;var data-var='date'&gt;24&lt;/var&gt;, &lt;var data-var='time'&gt;00:31&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt; &lt;strong&gt;Investigating&lt;/strong&gt; - We are investigating elevated errors on requests to Claude Opus 5.5. We will provide an update as soon as possible. &lt;/p&gt;</content>
   </entry>
 </feed>
