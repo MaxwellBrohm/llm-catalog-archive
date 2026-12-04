@@ -167,9 +167,11 @@
 - [Privacy and security](https://docs.together.ai/docs/privacy-and-security.md): How Together handles your inputs, outputs, and account data, plus enterprise options for data residency and private networking.
 - [Zero data retention](https://docs.together.ai/docs/zero-data-retention.md): Together's zero data retention policy and how to enable it.
 - [Usage analytics](https://docs.together.ai/docs/usage-analytics.md): Chart request, token, and error metrics for a project's inference traffic, split into serverless and dedicated usage.
+- [Notifications](https://docs.together.ai/docs/notifications.md): See what triggers each Together AI notification and who receives it.
 - [Credits](https://docs.together.ai/docs/billing-credits.md): Understand credits and billing basics on Together AI.
 - [Payment methods & invoices](https://docs.together.ai/docs/billing-payment-methods.md): Managing payment cards, ACH transfers, viewing invoices, and updating billing details.
-- [Spend controls](https://docs.together.ai/docs/billing-spend-controls.md): Manage Together AI spend with balance cut-offs, auto-recharge, cost attribution, and programmatic monitoring.
+- [Spend controls](https://docs.together.ai/docs/billing-spend-controls.md): Manage Together AI spend with balance cut-offs, auto-recharge, spend alerts, cost attribution, and programmatic monitoring.
+- [Spend alerts](https://docs.together.ai/docs/billing-spend-alerts.md): Notify your admins when monthly organization or project spend reaches a share of an amount you set.
 - [Cost analytics](https://docs.together.ai/docs/billing-cost-analytics.md): Track daily Together AI spend and billable units by product, line item, project, or API key.
 - [Billing troubleshooting](https://docs.together.ai/docs/billing-troubleshooting.md): Resolve payment issues, understand charges, and manage billing problems.
 - [Support](https://docs.together.ai/docs/support.md): Search the support portal, file a ticket, or reach the Together AI team by email, Slack, or Discord.
@@ -344,7 +346,7 @@
 - [Get queue metrics](https://docs.together.ai/reference/queue-metrics.md): Get the current queue statistics for a model, including pending and running job counts.
 - [Identify the caller](https://docs.together.ai/reference/whoami.md): Returns identity information for the authenticated caller. Accepts project API keys and user session JWTs. The response `type` indicates which fields are present. For project-scoped credentials, `project.slug` can be used with an endpoint slug as `<project_slug>/<endpoint_slug>` to form the `model`…
 - [List projects](https://docs.together.ai/reference/projects-list.md): Retrieve a list of accessible projects.
-- [Get billing usage](https://docs.together.ai/reference/billing-usage.md): Returns an organization's billing usage for a month as cost-annotated line items grouped into time windows. Finalized windows are returned through the end of yesterday at daily granularity, or the last completed hour at hourly granularity (UTC).
+- [Get billing usage](https://docs.together.ai/reference/billing-usage.md): Returns billing usage for the project associated with the authentication token. Finalized usage is grouped into line items through the end of yesterday at daily granularity or the last completed hour at hourly granularity (UTC).
 - [List endpoints](https://docs.together.ai/reference/dmi/endpoints-list.md): Lists the dedicated inference endpoints owned by the specified project.
 - [Create an endpoint](https://docs.together.ai/reference/dmi/endpoints-create.md): Creates a stable, inference-addressable endpoint. Add one or more deployments and configure its traffic split before sending inference requests to the endpoint name.
 - [Get an endpoint](https://docs.together.ai/reference/dmi/endpoints-get.md): Retrieves an endpoint and lightweight summaries of the deployments attached to it.
