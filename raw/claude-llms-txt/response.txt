@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 996 pages - /docs - Content included below
-- German (Deutsch) (de) - 374 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 374 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 374 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 374 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 374 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 374 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 374 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 374 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 374 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 374 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 374 pages - /docs/id - Visit website for content
+- English (en) - 999 pages - /docs - Content included below
+- German (Deutsch) (de) - 375 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 375 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 375 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 375 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 375 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 375 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 375 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 375 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 375 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 375 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 375 pages - /docs/id - Visit website for content
 
 ---
 
@@ -242,6 +242,7 @@ The full documentation is available in the following languages on https://platfo
 - [FAQ](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/faq.md) - Enterprise Frontier Safeguards FAQ
 - [Amazon Bedrock](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock.md) - Enterprise Frontier Safeguards on Amazon Bedrock
 - [Google Cloud's Agent Platform](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform.md) - Enterprise Frontier Safeguards on Google Cloud's Agent Platform
+- [File checks (beta)](https://platform.claude.com/docs/en/manage-claude/inference-hooks-file-checks.md)
 - [Errors](https://platform.claude.com/docs/en/manage-claude/compliance-errors.md) - Handle Compliance API errors
 - [How it works](https://platform.claude.com/docs/en/manage-claude/cmek-how-it-works.md) - How CMEK works
 - [How user profiles work](https://platform.claude.com/docs/en/manage-claude/user-profiles/how-user-profiles-work.md)
@@ -698,6 +699,7 @@ The full documentation is available in the following languages on https://platfo
 - [Get project details](https://platform.claude.com/docs/en/api/compliance/apps/projects/retrieve.md)
 - [Get project document content](https://platform.claude.com/docs/en/api/compliance/apps/projects/documents/retrieve.md)
 - [Get project document metadata](https://platform.claude.com/docs/en/api/compliance/apps/projects/documents/metadata.md)
+- [Get Project Usage (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/projects/list.md)
 - [Get Queue Statistics (Beta)](https://platform.claude.com/docs/en/api/beta/environments/work/stats.md)
 - [Get RBAC Group](https://platform.claude.com/docs/en/api/organization/rbac_groups/retrieve.md)
 - [Get RBAC Group (Beta)](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/retrieve.md)
@@ -892,6 +894,7 @@ The full documentation is available in the following languages on https://platfo
 - [Projects](https://platform.claude.com/docs/en/api/compliance/apps/projects.md)
 - [Projects (Beta)](https://platform.claude.com/docs/en/api/beta/organization/providers/google/projects.md)
 - [Projects (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/apps/chat/projects.md)
+- [Projects (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/projects.md)
 - [Providers (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/providers.md)
 - [Providers (Beta)](https://platform.claude.com/docs/en/api/beta/organization/providers.md)
 - [Query compliance activities](https://platform.claude.com/docs/en/api/compliance/activities/list.md)
