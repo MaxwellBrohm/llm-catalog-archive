@@ -231,6 +231,7 @@
 - [Quantization](https://docs.together.ai/learn/quantization.md): What quantization is, how lower precision speeds up inference, and the quality tradeoff.
 - [Together cookbooks & example apps](https://docs.together.ai/examples.md): Open source notebooks, training recipes, and example apps built on Together AI.
 - [Create chat completion](https://docs.together.ai/reference/chat-completions.md): Generate a model response for a given chat conversation. Supports single queries and multi-turn conversations with system, user, and assistant messages.
+- [Create response](https://docs.together.ai/reference/responses.md): Create a model response using the OpenAI Responses API format, supporting streaming, function calling, custom tools, client-side `tool_search`, structured outputs, and reasoning.
 - [Create image](https://docs.together.ai/reference/post-images-generations.md): Use an image model to generate an image for a given prompt.
 - [Create audio generation request](https://docs.together.ai/reference/audio-speech.md): Generate audio from input text
 - [Create realtime text-to-speech](https://docs.together.ai/reference/audio-speech-websocket.md): Establishes a WebSocket connection for real-time text-to-speech generation. This endpoint uses WebSocket protocol (wss://api.together.ai/v1/audio/speech/websocket) for bidirectional streaming communication.
@@ -415,7 +416,6 @@
 - [Python Library](https://docs.together.ai/python-library.md)
 - [TypeScript Library](https://docs.together.ai/typescript-library.md)
 - [SDK v3 migration](https://docs.together.ai/docs/sdk-v3-migration-guide.md): Update code and scripts that use Together Python SDK 2.x, TypeScript SDK 0.58, or CLI 2.x for the breaking changes in Python SDK 3.0, TypeScript SDK 1.0, and CLI 3.0.
-- [SDK v2 migration (Python)](https://docs.together.ai/docs/pythonv2-migration-guide.md): Migrate code written against the Together Python SDK v1 to the v2 SDK.
 - [Error codes](https://docs.together.ai/docs/error-codes.md): Look up API error status codes, their causes, and quick fixes.
 - [Get started](https://docs.together.ai/reference/cli/getting-started.md): Install the Together CLI to deploy endpoints, fine-tune models, and manage GPU clusters from your terminal.
 - [Telemetry](https://docs.together.ai/reference/cli/telemetry.md): Understand what the Together CLI tracks, how to opt out, and where the local config file lives.
