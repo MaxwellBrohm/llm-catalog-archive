@@ -1,5 +1,473 @@
 <?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>AI &amp; Machine Learning</title><link>https://cloud.google.com/blog/products/ai-machine-learning/</link><description>AI &amp; Machine Learning</description><atom:link href="https://cloudblog.withgoogle.com/blog/products/ai-machine-learning/rss/" rel="self"></atom:link><language>en</language><lastBuildDate>Thu, 03 Dec 2026 19:53:19 +0000</lastBuildDate><image><url>https://cloud.google.com/blog/products/ai-machine-learning/static/blog/images/google.a51985becaa6.png</url><title>AI &amp; Machine Learning</title><link>https://cloud.google.com/blog/products/ai-machine-learning/</link></image><item><title>Prescribing innovation: Lessons from Myralis’ AI journey with Cortex Framework</title><link>https://cloud.google.com/blog/topics/startups/prescribing-innovation-lessons-from-myralis-ai-journey-with-cortex-framework/</link><description>&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Myralis is a 17-year-old family-owned pharmaceutical company and the largest producer of Vitamin D in Brazil. Innovation and technology are deeply rooted in our company’s identity, and drive our continuous effort to modernize operational models and transform industry standards.&lt;/span&gt;&lt;/p&gt;
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>AI &amp; Machine Learning</title><link>https://cloud.google.com/blog/products/ai-machine-learning/</link><description>AI &amp; Machine Learning</description><atom:link href="https://cloudblog.withgoogle.com/blog/products/ai-machine-learning/rss/" rel="self"></atom:link><language>en</language><lastBuildDate>Fri, 04 Dec 2026 17:00:09 +0000</lastBuildDate><image><url>https://cloud.google.com/blog/products/ai-machine-learning/static/blog/images/google.a51985becaa6.png</url><title>AI &amp; Machine Learning</title><link>https://cloud.google.com/blog/products/ai-machine-learning/</link></image><item><title>How GKE customers use Managed Lustre to keep accelerators busy during AI training and inference</title><link>https://cloud.google.com/blog/products/containers-kubernetes/ai-training-and-kv-cache-inference-on-gke-with-managed-lustre/</link><description>&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;As enterprise AI usage evolves from isolated model experiments to massive multi-node training runs and long-context agentic inference, the primary bottleneck shifts from raw compute to intensive data movement. GPUs and TPUs process data at extraordinary speeds but frequently sit idle when loading datasets for distributed training. Furthermore, their processing pipelines face severe external network bottlenecks during burst checkpoint writes, and internal memory-bandwidth bottlenecks when forced to recompute millions of context tokens during multi-turn inference.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Historically, infrastructure teams tried to paper over these I/O bottlenecks with siloed, node-local NVMe SSDs. While local NVMe drives deliver fast point-to-point reads on a single GPU-based machine, they introduce severe architectural friction in Kubernetes clusters: Capacity is trapped in individual hosts, pods must copy or shard data across nodes before workloads can begin, and any node preemption wipes out local state. Meanwhile, memory is only getting more scarce.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://cloud.google.com/products/managed-lustre"&gt;&lt;strong style="text-decoration: underline; vertical-align: baseline;"&gt;Google Cloud Managed Lustre&lt;/strong&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, built in partnership with DDN and natively integrated with Kubernetes via the &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Google Kubernetes Engine (GKE) &lt;/strong&gt;&lt;a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/managed-lustre"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Managed Lustre CSI driver&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, eliminates that trade-off. By delivering up to 10 TB/s of linear throughput — fast enough to write or restore a multi-terabyte model checkpoint across thousands of nodes in seconds — and a single POSIX namespace that scales up to 80.1 PiB, Managed Lustre easily accommodates tens of trillions of training tokens and massive, cluster-wide KV caches across high-density GKE clusters. And while object storage excels at streaming large sequential files, advanced AI architectures read millions of small files randomly, burst terabytes of synchronous checkpoint writes simultaneously, and share hot states between training and inference in real time. As a high-performance file system, however, Managed Lustre keeps accelerators saturated.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Here is a deep dive into how several customers are using Managed Lustre with GKE to transform distributed training and inference economics. &lt;/span&gt;&lt;/p&gt;
+&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Multi-node AI training on GKE&lt;/strong&gt;&lt;/h3&gt;
+&lt;h4&gt;&lt;strong style="vertical-align: baseline;"&gt;Fast checkpointing, random I/O, and resilient Spot GPUs at Atlassian&lt;/strong&gt;&lt;/h4&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;In multi-node distributed training, keeping GPUs and TPUs busy comes down to solving two storage challenges: feeding workers with shuffled training batches (often containing millions of smaller files), and saving frequent checkpoints across every node at the same time.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;To bypass the latency of object storage, ML teams often manually stage datasets onto ephemeral node-local NVMe SSDs, forcing expensive accelerators to sit idle during lengthy data-copy phases. This local-copy model further creates operational risk, as any GKE pod reschedule or Spot accelerator preemption completely wipes the host’s local drives and triggers an expensive training rerun and a tedious data reload. We eliminate the staging phase entirely with &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Managed Lustre&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;, replacing isolated local SSDs with a shared, high-performance POSIX namespace that streams data directly to accelerators at sub-millisecond latencies. And, by decoupling storage from compute, rescheduled pods can instantly mount the active volume and resume training, bypassing the local copy phase altogether and slashing recovery times to minutes.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;For &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Atlassian&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;, transitioning multi-node PyTorch distributed training on GKE from an NVMe-based setup to Managed Lustre fundamentally changed both cluster reliability and accelerator efficiency:&lt;/span&gt;&lt;/p&gt;
+&lt;p style="padding-left: 40px;"&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;“Managed Lustre enabled Atlassian to build an efficient and reliable multi-node training system that leverages preemptible GPUs. Lustre turned preemption events from costly training reruns into manageable, five-minute restores. For our multi-node AI training on GKE, having a single shared storage layer across pods is the difference between workloads that stall on data transfers and workloads that scale cleanly — delivering nearly 5x higher throughput and 70% better GPU utilization, as compared to an NVMe-based system. It's now our default storage layer for distributed training at Atlassian.” - &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Vishal Natani&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;, Senior ML Engineering Manager, ML Platform, Atlassian&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Atlassian's experience highlights three architectural advantages that GKE and Managed Lustre deliver out of the box:&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Unlocking Spot GPU economics with five-minute restores&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;: Because Managed Lustre stripes data across parallel Object Storage Targets (OSTs) with up to 1,000 MB/s/TiB of all-flash throughput, all training pods write and read checkpoints concurrently without a "thundering herd" bottleneck. In our benchmarks, Managed Lustre protects training workloads by saving progress 5.6x faster than other solutions. &lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Eliminating data transfer stalls for nearly 5x higher throughput and 70% better GPU utilization&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;: Instead of copying datasets to local NVMe drives on every node or streaming over high-latency mounts, every GKE pod reads directly from a single shared POSIX namespace with sub-millisecond latency. Across customer workloads and benchmarks, this shared architecture consistently unlocks trapped GPU-based compute.&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Kubernetes-native operations at scale&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;: With the &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/managed-lustre"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;GKE Managed Lustre CSI driver&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, platform teams provision and attach Lustre volumes declaratively using standard Kubernetes &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;StorageClass&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; and &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;PersistentVolumeClaim&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; manifests across both &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Container-Optimized OS (COS)&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; and &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Ubuntu&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; node pools.&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4&gt;&lt;strong style="vertical-align: baseline;"&gt;Accelerated checkpoint handoffs and regional hot caching at Harmonic&lt;/strong&gt;&lt;/h4&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;High-performance checkpoints support rapid handoffs between training and downstream inference, helping ensure expensive accelerators do not sit idle during phase transitions. Without a fast shared tier, GPUs can waste critical compute cycles stalled on slow I/O when reloading model states between runs. Harmonic eliminates this bottleneck by leveraging Managed Lustre as a regional hot cache to accelerate iteration cycles in advanced reasoning model development:&lt;/span&gt;&lt;/p&gt;
+&lt;p style="padding-left: 40px;"&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;“Managed Lustre has eliminated at least 50% of the interruptions we experience when running training experiments for mathematical reasoning models, allowing us to run twice as many experiments. We’ve integrated the service as a regional cache for hot checkpoints and achieved faster, more reliable, and more convenient startup and checkpoint persistence. In our workflow, training jobs write checkpoints that subsequent inference or new training jobs consume in an offline system, resulting in up to a 15x increase in data retrieval speed and a 50+% decrease in startup time.&lt;/span&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;The ability to use Lustre as a reliable mounted filesystem with solid performance out of the box has enabled our research team to be more self-sufficient in experimentation with new training technologies, allowing for easily twice as many iteration cycles while maintaining superior performance over fetching the same data from other storage options.” - &lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Riley Patterson&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;, Infrastructure Lead, Harmonic&lt;/span&gt;&lt;/p&gt;
+&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Long-context inference: Accelerating KV Cache offloading on GKE&lt;/strong&gt;&lt;/h3&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Another common customer problem is how to speed up inference on existing accelerators. Long-context inference scenarios — scaling up to millions of tokens — frequently stall because expensive accelerators have to recalculate previously determined values. When a model processes a long prompt or a multi-turn agent session, it builds a Key-Value (KV) cache. That cache lives in GPU or TPU memory, which fills up fast. You can offload it to host RAM, but that is limited to 1–2 TB per machine and other pods or machines cannot see it.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;When the next request lands on a different pod, the model is forced to recompute the same tokens from scratch, leaving the accelerator idle while it re-runs redundant context. By mounting one Managed Lustre volume across your GKE inference pods running &lt;/span&gt;&lt;a href="https://cloud.google.com/blog/topics/ai-infrastructure/llm-d-1-0-an-open-source-stack-for-distributed-inference"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;llm-d 1.0&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, every pod can reuse the same cache via a shared, three-tier memory hierarchy: &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;GPU/TPU HBM → Host CPU RAM → Managed Lustre&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;.&lt;/span&gt;&lt;/p&gt;
+&lt;h4&gt;&lt;strong style="vertical-align: baseline;"&gt;Benefits of Managed Lustre for agentic workloads on Kubernetes:&lt;/strong&gt;&lt;/h4&gt;
+&lt;ul&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Built for small-chunk random I/O:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; Inference engines partition KV caches into thousands of small chunk files (typically 10 MiB to 64 MiB) to match partial prompt prefixes. Because retrieving a prefix must outpace accelerator recomputation, Managed Lustre's sub-millisecond random read latency and parallel striping deliver the precise, high-concurrency throughput profile required to bypass the I/O bottleneck.&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;TCO benefits:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; Multi-node GKE benchmarks serving Llama-3.3-70B across an A3 Mega cluster (48x NVIDIA H100 GPUs) with 50K-token prompts (95% prefix-cache hit rate) show that offloading shared KV caches to Managed Lustre achieves &lt;/span&gt;&lt;a href="https://cloud.google.com/blog/topics/developers-practitioners/scaling-llm-inference-multi-node-kv-cache-offloading-with-gke-managed-lustre"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;over 50% TCO savings and cuts GPU-hour requirements by nearly 60%&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;. This setup leverages the open-source&lt;/span&gt;&lt;a href="https://llm-d.ai/blog/native-kv-cache-offloading-to-any-file-system-with-llm-d" rel="noopener" target="_blank"&gt;&lt;span style="vertical-align: baseline;"&gt; &lt;/span&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;llm-d native filesystem connector (llmd-fs-connector)&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; and a distributed PVC Evictor to automatically garbage-collect Least-Recently-Used (LRU) chunks.&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Increased generation speed and output: &lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;By eliminating the recomputation cycles that keep accelerators stalled, this multi-tier storage architecture shifts the performance curve during high-concurrency, long-context serving. This directly translates to higher total token throughput (more tokens per second) and a significantly lower Time-to-First-Token (TTFT).&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Unified, open-source portability:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; Integrating with the open-source llm-d 1.0 stack eliminates vendor lock-in. Platform teams can freely swap their preferred serving frameworks (such as vLLM or SGLang) and target hardware architectures (GPUs or Cloud TPUs) while relying on open, storage-backed standards to manage large-scale context states.&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Get started today&lt;/strong&gt;&lt;/h3&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Whether you’re scaling multi-node training on Spot GPUs like Atlassian, accelerating model weights and checkpointing like Harmonic, or offloading long-context KV caches across GKE GPUs and Cloud TPUs, Managed Lustre gives your cluster a single, high-speed data plane. For more information, check out the following resources:&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong style="vertical-align: baseline;"&gt;Explore the architecture and best practices&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;:&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://cloud.google.com/blog/products/containers-kubernetes/gke-managed-lustre-csi-driver-for-aiml-and-hpc-workloads"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;5 best practices for Managed Lustre on Google Kubernetes Engine&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://docs.cloud.google.com/architecture/optimize-ai-ml-workloads-managed-lustre"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Optimize AI and ML workloads with Google Cloud Managed Lustre (Reference Architecture)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://cloud.google.com/blog/products/storage-data-transfer/choosing-google-cloud-managed-lustre-for-your-external-kv-cache"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Choosing Google Cloud Managed Lustre for your external KV Cache&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://cloud.google.com/blog/products/containers-kubernetes/boosting-llm-performance-with-tiered-kv-cache-on-google-kubernetes-engine"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Boosting LLM Performance with Tiered KV Cache on Google Kubernetes Engine&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong style="vertical-align: baseline;"&gt;Try it hands-on&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;:&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/managed-lustre"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;GKE Managed Lustre CSI Driver Documentation&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; &amp;amp; &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/lustre-csi-driver-new-volume"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Multi-NIC Configuration Guide&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://cloud.google.com/blog/topics/ai-infrastructure/llm-d-1-0-an-open-source-stack-for-distributed-inference"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Announcing llm-d 1.0 on Google Cloud&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; &amp;amp; &lt;/span&gt;&lt;a href="https://llm-d.ai/docs/dev/well-lit-paths/foundations/tiered-prefix-cache" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;llm-d Tiered Prefix Cache Guide&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://codelabs.developers.google.com/codelabs/next26-rl-gke-lustre" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Codelab: Scale Reinforcement Learning with GKE and Managed Lustre&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;&lt;/div&gt;
+&lt;div class="block-related_article_tout"&gt;
+
+
+
+
+
+&lt;div class="uni-related-article-tout h-c-page"&gt;
+  &lt;section class="h-c-grid"&gt;
+    &lt;a href="https://cloud.google.com/blog/products/containers-kubernetes/gke-managed-lustre-csi-driver-for-aiml-and-hpc-workloads/"
+       data-analytics='{
+                       "event": "page interaction",
+                       "category": "article lead",
+                       "action": "related article - inline",
+                       "label": "article: {slug}"
+                     }'
+       class="uni-related-article-tout__wrapper h-c-grid__col h-c-grid__col--8 h-c-grid__col-m--6 h-c-grid__col-l--6
+        h-c-grid__col--offset-2 h-c-grid__col-m--offset-3 h-c-grid__col-l--offset-3 uni-click-tracker"&gt;
+      &lt;div class="uni-related-article-tout__inner-wrapper"&gt;
+        &lt;p class="uni-related-article-tout__eyebrow h-c-eyebrow"&gt;Related Article&lt;/p&gt;
+
+        &lt;div class="uni-related-article-tout__content-wrapper"&gt;
+          &lt;div class="uni-related-article-tout__image-wrapper"&gt;
+            &lt;div class="uni-related-article-tout__image" style="background-image: url('')"&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="uni-related-article-tout__content"&gt;
+            &lt;h4 class="uni-related-article-tout__header h-has-bottom-margin"&gt;5 best practices for Managed Lustre on Google Kubernetes Engine&lt;/h4&gt;
+            &lt;p class="uni-related-article-tout__body"&gt;Learn 5 best practices for using GKE Managed Lustre to accelerate AI and HPC workloads&lt;/p&gt;
+            &lt;div class="cta module-cta h-c-copy  uni-related-article-tout__cta muted"&gt;
+              &lt;span class="nowrap"&gt;Read Article
+                &lt;svg class="icon h-c-icon" role="presentation"&gt;
+                  &lt;use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#mi-arrow-forward"&gt;&lt;/use&gt;
+                &lt;/svg&gt;
+              &lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/a&gt;
+  &lt;/section&gt;
+&lt;/div&gt;
+
+&lt;/div&gt;</description><pubDate>Fri, 04 Dec 2026 17:00:00 +0000</pubDate><guid>https://cloud.google.com/blog/products/containers-kubernetes/ai-training-and-kv-cache-inference-on-gke-with-managed-lustre/</guid><category>AI &amp; Machine Learning</category><category>Storage &amp; Data Transfer</category><category>HPC</category><category>Containers &amp; Kubernetes</category><og xmlns:og="http://ogp.me/ns#"><type>article</type><title>How GKE customers use Managed Lustre to keep accelerators busy during AI training and inference</title><description></description><site_name>Google</site_name><url>https://cloud.google.com/blog/products/containers-kubernetes/ai-training-and-kv-cache-inference-on-gke-with-managed-lustre/</url></og><author xmlns:author="http://www.w3.org/2005/Atom"><name>Nishtha Jain</name><title>Software Engineering Manager</title><department></department><company></company></author><author xmlns:author="http://www.w3.org/2005/Atom"><name>Barak Epstein</name><title>Sr. Product Manager</title><department></department><company></company></author></item><item><title>Add a knowledge and context layer to Gemini with the Neo4j Agent</title><link>https://cloud.google.com/blog/products/ai-machine-learning/add-knowledge-graphs-to-your-context-layer-in-gemini-with-the-neo4j-agent/</link><description>&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;With &lt;/span&gt;&lt;a href="https://cloud.google.com/ai"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Gemini&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, you can bring third-party agents from leading enterprise applications into one place and use them together to answer complex questions. But those agents don't know how the entities in one system relate to the entities in another. In this post, we show how adding the Neo4j Agent gives Gemini a knowledge and context layer: a graph of your accounts, people and systems that helps multi-agent workflows resolve cross-system questions accurately.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The Google Cloud Marketplace lists many &lt;/span&gt;&lt;a href="https://console.cloud.google.com/marketplace/browse?filter=solution-type:ai-agent-service"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;AI Agents as a Service&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;. A number of these agents interface with packaged applications, including:&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://console.cloud.google.com/marketplace/product/agentforce-sales-experience-p/agentforce-sales-agent"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Salesforce Sales Cloud&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://console.cloud.google.com/marketplace/product/wd-gps-gcpmp-prod/sana-from-workday"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Sana from Workday&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://console.cloud.google.com/marketplace/product/adbe-gcp0739/ama-gemini"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Adobe Marketing Agent&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://console.cloud.google.com/marketplace/product/now-80cc7417af/now-assist-for-itom"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;ServiceNow Now Assist for IT Operations Management&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;a href="https://console.cloud.google.com/marketplace/product/manhattan-gcm-public/"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Manhattan Associates Warehouse Labor&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;These applications specialize in their own domains. For instance, Salesforce Sales Cloud is excellent at bringing deep CRM expertise and managing sales cycles while Sana Workday is great for managing HR and finance. Many business functions cross domains. A new salesperson might need to be provisioned from within Workday. That would then flow to Salesforce, where the accounts managed by that salesperson would be assigned. Gemini can orchestrate multiple agents interacting across platforms.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Gemini is great at converting natural language into agent requests. However, it lacks the knowledge and context to understand the relationships between systems and the entities within them. Knowledge graphs and context graphs are approaches to representing that information. An agent containing knowledge and context can be used in conjunction with other platform agents to create agentic flows that reason intelligently across systems.&lt;/span&gt;&lt;/p&gt;
+&lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;Knowledge and context&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Adding a knowledge graph and context layer such as the one provided by the Neo4j Agent is necessary for the following reasons:&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Understanding relationships:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; It enables the AI to grasp the connections and context between disparate systems and their entities.&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Intelligent reasoning:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; It facilitates agentic flows where an agent can reason intelligently across multiple systems.&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
+&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Orchestration:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; It lets Gemini coordinate multiple third-party agents, allowing them to interact across platforms to solve complex, cross-domain problems.&lt;/span&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Neo4j is a graph database well-suited to representing knowledge and context graphs. This pattern has emerged in the broader industry and led to the adoption of a context and knowledge layer in AI systems.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The &lt;/span&gt;&lt;a href="https://console.cloud.google.com/marketplace/product/neo4j-mp-public/neo4j-agent"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Neo4j Agent available in Google Cloud Marketplace&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; integrates tightly with Gemini. By installing that agent in a Gemini instance alongside other agents, requests can be made to the system that work across agents.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Historically, a primary barrier to graph adoption was the manual overhead of designing ontologies and executing complex data migrations. Today, the combination of Gemini's natural language understanding and the Neo4j Agent makes it easier to extract entities across enterprise systems and automatically populate a living knowledge graph. &lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;However, creation is only the first step of the lifecycle. Once established, this graph becomes a shared context layer. At runtime, Gemini can query this pre-grounded relationship topology first resolving cross-domain dependencies across customer accounts, organizational structures and IT entitlements to orchestrate multi-agent execution with high fidelity and minimal context bloat.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The resulting architecture is shown below.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div class="block-image_full_width"&gt;
+
+
+
+
+
+
+  
+    &lt;div class="article-module h-c-page"&gt;
+      &lt;div class="h-c-grid"&gt;
+  
+
+    &lt;figure class="article-image--large
+      
+      
+        h-c-grid__col
+        h-c-grid__col--6 h-c-grid__col--offset-3
+        
+        
+      "
+      &gt;
+
+      
+      
+        
+        &lt;img
+            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/1_-_arch.max-1000x1000.png"
+        
+          alt="1 - arch"&gt;
+        
+        &lt;/a&gt;
+      
+        &lt;figcaption class="article-image__caption "&gt;&lt;p data-block-key="z3k9a"&gt;Neo4j as a Knowledge and Context Layer in Gemini&lt;/p&gt;&lt;/figcaption&gt;
+      
+    &lt;/figure&gt;
+
+  
+      &lt;/div&gt;
+    &lt;/div&gt;
+  
+
+
+
+
+&lt;/div&gt;
+&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Once subscribed to the Neo4j Agent, it is available within Gemini. The same process can be followed to subscribe to other agents. That then results in a Gemini instance with multiple agents available.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div class="block-image_full_width"&gt;
+
+
+
+
+
+
+  
+    &lt;div class="article-module h-c-page"&gt;
+      &lt;div class="h-c-grid"&gt;
+  
+
+    &lt;figure class="article-image--large
+      
+      
+        h-c-grid__col
+        h-c-grid__col--6 h-c-grid__col--offset-3
+        
+        
+      "
+      &gt;
+
+      
+      
+        
+        &lt;img
+            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/2_-_ge.max-1000x1000.png"
+        
+          alt="2 - ge"&gt;
+        
+        &lt;/a&gt;
+      
+        &lt;figcaption class="article-image__caption "&gt;&lt;p data-block-key="z3k9a"&gt;Gemini with Multiple Agents&lt;/p&gt;&lt;/figcaption&gt;
+      
+    &lt;/figure&gt;
+
+  
+      &lt;/div&gt;
+    &lt;/div&gt;
+  
+
+
+
+
+&lt;/div&gt;
+&lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;An example using multiple agents&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;So, we might query Gemini, using the Agentforce agent, asking a question such as: “Return a list of accounts including sales regions and sub-regions. Give the account owner for each.”&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div class="block-image_full_width"&gt;
+
+
+
+
+
+
+  
+    &lt;div class="article-module h-c-page"&gt;
+      &lt;div class="h-c-grid"&gt;
+  
+
+    &lt;figure class="article-image--large
+      
+      
+        h-c-grid__col
+        h-c-grid__col--6 h-c-grid__col--offset-3
+        
+        
+      "
+      &gt;
+
+      
+      
+        
+        &lt;img
+            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/3_-_ge.max-1000x1000.png"
+        
+          alt="3 - ge"&gt;
+        
+        &lt;/a&gt;
+      
+    &lt;/figure&gt;
+
+  
+      &lt;/div&gt;
+    &lt;/div&gt;
+  
+
+
+
+
+&lt;/div&gt;
+&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;We can then pass the result to the Neo4j agent, with a prompt like: “Convert the information provided by the Agent&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;f&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;orce agent to a knowledge graph showing the hierarchy of regions and accounts.”&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div class="block-image_full_width"&gt;
+
+
+
+
+
+
+  
+    &lt;div class="article-module h-c-page"&gt;
+      &lt;div class="h-c-grid"&gt;
+  
+
+    &lt;figure class="article-image--large
+      
+      
+        h-c-grid__col
+        h-c-grid__col--6 h-c-grid__col--offset-3
+        
+        
+      "
+      &gt;
+
+      
+      
+        
+        &lt;img
+            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/4_-_ge.max-1000x1000.png"
+        
+          alt="4 - ge"&gt;
+        
+        &lt;/a&gt;
+      
+    &lt;/figure&gt;
+
+  
+      &lt;/div&gt;
+    &lt;/div&gt;
+  
+
+
+
+
+&lt;/div&gt;
+&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;In complex enterprise environments, coordinating multiple domain-specific agents within a single workflow requires a unified context layer. By leveraging modern agentic protocols like &lt;/span&gt;&lt;a href="https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Google's Agentic Resource Discovery (ARD)&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; alongside a Neo4j knowledge graph, Gemini can dynamically identify available agents, resolve cross-system relationships and coordinate multi-agent workflows.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div class="block-image_full_width"&gt;
+
+
+
+
+
+
+  
+    &lt;div class="article-module h-c-page"&gt;
+      &lt;div class="h-c-grid"&gt;
+  
+
+    &lt;figure class="article-image--large
+      
+      
+        h-c-grid__col
+        h-c-grid__col--6 h-c-grid__col--offset-3
+        
+        
+      "
+      &gt;
+
+      
+      
+        
+        &lt;img
+            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/5_-_ge.max-1000x1000.png"
+        
+          alt="5 - ge"&gt;
+        
+        &lt;/a&gt;
+      
+    &lt;/figure&gt;
+
+  
+      &lt;/div&gt;
+    &lt;/div&gt;
+  
+
+
+
+
+&lt;/div&gt;
+&lt;div class="block-image_full_width"&gt;
+
+
+
+
+
+
+  
+    &lt;div class="article-module h-c-page"&gt;
+      &lt;div class="h-c-grid"&gt;
+  
+
+    &lt;figure class="article-image--large
+      
+      
+        h-c-grid__col
+        h-c-grid__col--6 h-c-grid__col--offset-3
+        
+        
+      "
+      &gt;
+
+      
+      
+        
+        &lt;img
+            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/6_-_ge.max-1000x1000.png"
+        
+          alt="6 - ge"&gt;
+        
+        &lt;/a&gt;
+      
+    &lt;/figure&gt;
+
+  
+      &lt;/div&gt;
+    &lt;/div&gt;
+  
+
+
+
+
+&lt;/div&gt;
+&lt;div class="block-image_full_width"&gt;
+
+
+
+
+
+
+  
+    &lt;div class="article-module h-c-page"&gt;
+      &lt;div class="h-c-grid"&gt;
+  
+
+    &lt;figure class="article-image--large
+      
+      
+        h-c-grid__col
+        h-c-grid__col--6 h-c-grid__col--offset-3
+        
+        
+      "
+      &gt;
+
+      
+      
+        
+        &lt;img
+            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/7_-_neo4j.max-1000x1000.png"
+        
+          alt="7 - neo4j"&gt;
+        
+        &lt;/a&gt;
+      
+    &lt;/figure&gt;
+
+  
+      &lt;/div&gt;
+    &lt;/div&gt;
+  
+
+
+
+
+&lt;/div&gt;
+&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The result is a graph showing our sales organization and assigned accounts. This can be overlaid against the representation of the reporting structure for these salespeople within Workday. Gemini can then flag discrepancies in account mappings and org structure. A user can work in an iterative loop with the AI to resolve those issues.&lt;/span&gt;&lt;/p&gt;
+&lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;Driving efficiency&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Graph-grounded architectures improve efficiency by retrieving only relevant subgraphs instead of feeding raw database schemas or large documents into models. This reduces context token overhead by over 70%, lowers inference costs by up to 4x and slashes latency in multi-turn flows.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;A recent &lt;/span&gt;&lt;a href="https://arxiv.org/pdf/2606.05901" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;NICD and Neo4j study&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; also showed that grounding agentic flows with knowledge graphs halves hallucinated responses and doubles task success rates, eliminating wasteful retries.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;This is one example of how agents can interact with each other within Gemini, reasoning across multiple systems. Many more are possible. If you’re using Gemini today with third-party agents through the Google Cloud Marketplace, this approach may be useful to you. &lt;/span&gt;&lt;/p&gt;
+&lt;hr/&gt;
+&lt;p&gt;&lt;strong&gt;&lt;sub&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Acknowledgements: Special thanks to Nithin Reddy Cheruku, Principal Applied AI Architect at Google Cloud, for contributing the multi-agent ARD orchestration architecture and driving efficiency, research synthesis and technical validation for this post.&lt;/span&gt;&lt;/sub&gt;&lt;/strong&gt;&lt;/p&gt;&lt;/div&gt;</description><pubDate>Fri, 04 Dec 2026 17:00:00 +0000</pubDate><guid>https://cloud.google.com/blog/products/ai-machine-learning/add-knowledge-graphs-to-your-context-layer-in-gemini-with-the-neo4j-agent/</guid><category>AI &amp; Machine Learning</category><og xmlns:og="http://ogp.me/ns#"><type>article</type><title>Add a knowledge and context layer to Gemini with the Neo4j Agent</title><description></description><site_name>Google</site_name><url>https://cloud.google.com/blog/products/ai-machine-learning/add-knowledge-graphs-to-your-context-layer-in-gemini-with-the-neo4j-agent/</url></og><author xmlns:author="http://www.w3.org/2005/Atom"><name>Dr. Ali Arsanjani</name><title>Sr. Director, Applied AI Engineering</title><department></department><company></company></author><author xmlns:author="http://www.w3.org/2005/Atom"><name>Ben Lackey</name><title>Sr. Director, Partner Architecture, Neo4j</title><department></department><company></company></author></item><item><title>Prescribing innovation: Lessons from Myralis’ AI journey with Cortex Framework</title><link>https://cloud.google.com/blog/topics/startups/prescribing-innovation-lessons-from-myralis-ai-journey-with-cortex-framework/</link><description>&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Myralis is a 17-year-old family-owned pharmaceutical company and the largest producer of Vitamin D in Brazil. Innovation and technology are deeply rooted in our company’s identity, and drive our continuous effort to modernize operational models and transform industry standards.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;In 2021, persistent power and infrastructure challenges at a rural data center prompted Myralis to become the first Brazilian pharmaceutical enterprise to move its SAP system to Google Cloud, to bring resilience and savings to their operations, strategic initiatives, and supply chain. &lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The success of that first project inspired an ambitious data and artificial intelligence modernization journey. This work could not have come at a more opportune time, given an upcoming reorganization of the Brazilian tax code that will require new processes and data architectures — all of which will be deployed more efficiently and effectively with the help of AI.&lt;/span&gt;&lt;/p&gt;
 &lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;Healing our fragmented data architecture&lt;/span&gt;&lt;/h3&gt;
@@ -140,7 +608,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Our API allows developers to submit natural language prompts and receive syntactically verified, read-only database queries alongside synthesized answers and execution explanations.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;POST https://geminidataanalytics.googleapis.com/v1beta/projects/my-project/locations/us-central1:queryData\r\n{\r\n  &amp;quot;prompt&amp;quot;: &amp;quot;Show the top 5 customers with the highest transaction volume in the last 24 hours&amp;quot;,\r\n  &amp;quot;context&amp;quot;: {\r\n    &amp;quot;datasourceReferences&amp;quot;: {\r\n      &amp;quot;bigtableReference&amp;quot;: {\r\n        &amp;quot;databaseReference&amp;quot;: {\r\n          &amp;quot;projectId&amp;quot;: &amp;quot;my-project&amp;quot;,\r\n          &amp;quot;instanceId&amp;quot;: &amp;quot;prod-instance&amp;quot;,\r\n          &amp;quot;tableIds&amp;quot;: [&amp;quot;customer_transactions&amp;quot;]\r\n        }\r\n      }\r\n    }\r\n  },\r\n  &amp;quot;generationOptions&amp;quot;: {\r\n    &amp;quot;generateQueryResult&amp;quot;: true,\r\n    &amp;quot;generateNaturalLanguageAnswer&amp;quot;: true,\r\n    &amp;quot;generateExplanation&amp;quot;: true\r\n  }\r\n}&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf3b0e50&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;POST https://geminidataanalytics.googleapis.com/v1beta/projects/my-project/locations/us-central1:queryData\r\n{\r\n  &amp;quot;prompt&amp;quot;: &amp;quot;Show the top 5 customers with the highest transaction volume in the last 24 hours&amp;quot;,\r\n  &amp;quot;context&amp;quot;: {\r\n    &amp;quot;datasourceReferences&amp;quot;: {\r\n      &amp;quot;bigtableReference&amp;quot;: {\r\n        &amp;quot;databaseReference&amp;quot;: {\r\n          &amp;quot;projectId&amp;quot;: &amp;quot;my-project&amp;quot;,\r\n          &amp;quot;instanceId&amp;quot;: &amp;quot;prod-instance&amp;quot;,\r\n          &amp;quot;tableIds&amp;quot;: [&amp;quot;customer_transactions&amp;quot;]\r\n        }\r\n      }\r\n    }\r\n  },\r\n  &amp;quot;generationOptions&amp;quot;: {\r\n    &amp;quot;generateQueryResult&amp;quot;: true,\r\n    &amp;quot;generateNaturalLanguageAnswer&amp;quot;: true,\r\n    &amp;quot;generateExplanation&amp;quot;: true\r\n  }\r\n}&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc03087d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;2. Context engineering for high precision&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;LLM-generated code often stumbles on ambiguous domain terminology. Conversational Analytics addresses this with:&lt;/span&gt;&lt;/p&gt;
@@ -426,7 +894,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Standard Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT prod_name, prod_sale_rev_fy25 FROM sales WHERE region = &amp;#x27;NA&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf3b05d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT prod_name, prod_sale_rev_fy25 FROM sales WHERE region = &amp;#x27;NA&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc03996d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -486,7 +954,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Predicted Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;SELECT prod_name AS &amp;quot;Product Name&amp;quot;, prod_sale_rev_fy25 AS &amp;quot;Revenue FY2025&amp;quot; FROM sales WHERE region = \&amp;#x27;NA\&amp;#x27;;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfae27a9d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;SELECT prod_name AS &amp;quot;Product Name&amp;quot;, prod_sale_rev_fy25 AS &amp;quot;Revenue FY2025&amp;quot; FROM sales WHERE region = \&amp;#x27;NA\&amp;#x27;;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfca650&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -549,7 +1017,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Standard Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT user_id, email, last_login FROM users WHERE status = &amp;#x27;active&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf3f80d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT user_id, email, last_login FROM users WHERE status = &amp;#x27;active&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f0f10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -618,7 +1086,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Predicted Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT email, last_login, user_id FROM users WHERE status = &amp;#x27;active&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf3faad0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT email, last_login, user_id FROM users WHERE status = &amp;#x27;active&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f0b90&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -690,7 +1158,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Standard Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT ticket_id, priority FROM support_tickets WHERE assignee = &amp;#x27;abc&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf3fa2d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT ticket_id, priority FROM support_tickets WHERE assignee = &amp;#x27;abc&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f16d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -758,7 +1226,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Predicted Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT ticket_id, priority FROM support_tickets WHERE assignee = &amp;#x27;abc&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf023c10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT ticket_id, priority FROM support_tickets WHERE assignee = &amp;#x27;abc&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f2990&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -829,7 +1297,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Standard Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;SELECT item, CAST(price AS DECIMAL(10, 2)) as price FROM products;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf0217d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;SELECT item, CAST(price AS DECIMAL(10, 2)) as price FROM products;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f3810&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -889,7 +1357,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Predicted Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;SELECT item, price FROM products;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf023910&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;SELECT item, price FROM products;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f2a50&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -952,7 +1420,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Standard Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT project_name FROM projects WHERE status = &amp;#x27;active&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf023e90&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT project_name FROM projects WHERE status = &amp;#x27;active&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f3590&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;Gold Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -1003,7 +1471,7 @@
 &lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Predicted Query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT project_name, project_lead, due_date FROM projects WHERE status = &amp;#x27;active&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf021a90&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT project_name, project_lead, due_date FROM projects WHERE status = &amp;#x27;active&amp;#x27;;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-sql&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f2d10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="font-style: italic; vertical-align: baseline;"&gt;LLM Result Set:&lt;/span&gt;&lt;/p&gt;
 &lt;div align="left"&gt;
@@ -1143,7 +1611,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The following code shows a sample implementation to configure imports and a class to normalize standard value in &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;nl2sql_custom_metric.py&lt;/code&gt;:&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;import collections\r\nfrom datetime import date, datetime\r\nfrom decimal import Decimal\r\nimport itertools\r\nfrom typing import Any\r\n\r\nfrom google.adk.evaluation.eval_case import ConversationScenario, Invocation, get_all_tool_responses\r\nfrom google.adk.evaluation.eval_metrics import EvalMetric\r\nfrom google.adk.evaluation.evaluator import EvalStatus, EvaluationResult, PerInvocationResult\r\n\r\nclass SemanticSQLEvaluator:\r\n  &amp;quot;&amp;quot;&amp;quot;Evaluates semantic equivalence between gold and predicted SQL result sets.&amp;quot;&amp;quot;&amp;quot;\r\n\r\n  def __init__(self, precision: int = 4):\r\n    self.precision = precision\r\n\r\n  def _norm(self, val: Any) -&amp;gt; Any:\r\n    if val is None or isinstance(val, bool):\r\n      return val\r\n    if isinstance(val, (float, Decimal, int)):\r\n      return round(float(val), self.precision)\r\n    if isinstance(val, (datetime, date)):\r\n      return val.isoformat()\r\n    if isinstance(val, str):\r\n      try:\r\n        return round(float(val.strip()), self.precision)\r\n      except ValueError:\r\n        return val.strip()\r\n    return str(val).strip()&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-py&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf023490&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;import collections\r\nfrom datetime import date, datetime\r\nfrom decimal import Decimal\r\nimport itertools\r\nfrom typing import Any\r\n\r\nfrom google.adk.evaluation.eval_case import ConversationScenario, Invocation, get_all_tool_responses\r\nfrom google.adk.evaluation.eval_metrics import EvalMetric\r\nfrom google.adk.evaluation.evaluator import EvalStatus, EvaluationResult, PerInvocationResult\r\n\r\nclass SemanticSQLEvaluator:\r\n  &amp;quot;&amp;quot;&amp;quot;Evaluates semantic equivalence between gold and predicted SQL result sets.&amp;quot;&amp;quot;&amp;quot;\r\n\r\n  def __init__(self, precision: int = 4):\r\n    self.precision = precision\r\n\r\n  def _norm(self, val: Any) -&amp;gt; Any:\r\n    if val is None or isinstance(val, bool):\r\n      return val\r\n    if isinstance(val, (float, Decimal, int)):\r\n      return round(float(val), self.precision)\r\n    if isinstance(val, (datetime, date)):\r\n      return val.isoformat()\r\n    if isinstance(val, str):\r\n      try:\r\n        return round(float(val.strip()), self.precision)\r\n      except ValueError:\r\n        return val.strip()\r\n    return str(val).strip()&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-py&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f13d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;2. Shape validation and column alignment by value counts &lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;To implement the evaluate method, perform the following actions:&lt;/span&gt;&lt;/p&gt;
@@ -1165,14 +1633,14 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The following code shows a sample implementation to shape validation and column alignment in &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;nl2sql_custom_metric.py&lt;/code&gt;:&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;def evaluate(\r\n      self, gold: list[dict[str, Any]], pred: list[dict[str, Any]], allow_superset: bool = True\r\n  ) -&amp;gt; tuple[bool, str]:\r\n    if not gold and not pred:\r\n      return True, &amp;quot;Both result sets are empty.&amp;quot;\r\n    if not gold or not pred or len(gold) != len(pred):\r\n      return False, f&amp;quot;Row count mismatch: expected {len(gold)}, got {len(pred)}.&amp;quot;\r\n\r\n    gold_cols, pred_cols = list(gold[0].keys()), list(pred[0].keys())\r\n    k, m = len(gold_cols), len(pred_cols)\r\n    if (not allow_superset and m != k) or (allow_superset and m &amp;lt; k):\r\n      return False, f&amp;quot;Column count mismatch: required {k}, got {m}.&amp;quot;\r\n\r\n    g_mat = [[self._norm(row.get(c)) for c in gold_cols] for row in gold]\r\n    p_mat = [[self._norm(row.get(c)) for c in pred_cols] for row in pred]\r\n    g_cnts = [collections.Counter(r[c] for r in g_mat) for c in range(k)]\r\n    p_cnts = [collections.Counter(r[c] for r in p_mat) for c in range(m)]\r\n\r\n    candidates = [[p for p, pc in enumerate(p_cnts) if pc == gc] for gc in g_cnts]\r\n    if not all(candidates):\r\n      return False, &amp;quot;Column value distributions do not match.&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-py&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf022c10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;def evaluate(\r\n      self, gold: list[dict[str, Any]], pred: list[dict[str, Any]], allow_superset: bool = True\r\n  ) -&amp;gt; tuple[bool, str]:\r\n    if not gold and not pred:\r\n      return True, &amp;quot;Both result sets are empty.&amp;quot;\r\n    if not gold or not pred or len(gold) != len(pred):\r\n      return False, f&amp;quot;Row count mismatch: expected {len(gold)}, got {len(pred)}.&amp;quot;\r\n\r\n    gold_cols, pred_cols = list(gold[0].keys()), list(pred[0].keys())\r\n    k, m = len(gold_cols), len(pred_cols)\r\n    if (not allow_superset and m != k) or (allow_superset and m &amp;lt; k):\r\n      return False, f&amp;quot;Column count mismatch: required {k}, got {m}.&amp;quot;\r\n\r\n    g_mat = [[self._norm(row.get(c)) for c in gold_cols] for row in gold]\r\n    p_mat = [[self._norm(row.get(c)) for c in pred_cols] for row in pred]\r\n    g_cnts = [collections.Counter(r[c] for r in g_mat) for c in range(k)]\r\n    p_cnts = [collections.Counter(r[c] for r in p_mat) for c in range(m)]\r\n\r\n    candidates = [[p for p, pc in enumerate(p_cnts) if pc == gc] for gc in g_cnts]\r\n    if not all(candidates):\r\n      return False, &amp;quot;Column value distributions do not match.&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-py&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f0250&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;3. One-to-one column mapping and row hashing&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Matching individual column value counts is necessary but not sufficient, because values across columns must also stay aligned in each row. To resolve &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;complexity 2, the column permutations problem,&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; and &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;complexity 3, arbitrary row sorting&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;, iterate over valid one-to-one column mappings (&lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;len(set(mapping)) == k&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt;) from your pre-filtered candidates and compare the projected rows as unordered tuple counters (&lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;collections.Counter&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt;):&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The following code shows a sample implementation to configure one-to-one column mapping and row hashing in &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;nl2sql_custom_metric.py&lt;/code&gt;:&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gold_counter = collections.Counter(tuple(r) for r in g_mat)\r\n    for mapping in itertools.product(*candidates):\r\n      if len(set(mapping)) == k:\r\n        if collections.Counter(tuple(r[i] for i in mapping) for r in p_mat) == gold_counter:\r\n          return True, f&amp;quot;Matches via {[pred_cols[i] for i in mapping]}&amp;quot;\r\n    return False, &amp;quot;Row tuples do not align across any column mapping.&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf0239d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gold_counter = collections.Counter(tuple(r) for r in g_mat)\r\n    for mapping in itertools.product(*candidates):\r\n      if len(set(mapping)) == k:\r\n        if collections.Counter(tuple(r[i] for i in mapping) for r in p_mat) == gold_counter:\r\n          return True, f&amp;quot;Matches via {[pred_cols[i] for i in mapping]}&amp;quot;\r\n    return False, &amp;quot;Row tuples do not align across any column mapping.&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f1950&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;4. Wrap the evaluator as an ADK custom metric&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;To prepare the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;SemanticSQLEvaluator&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; class&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; into ADK, use the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;_extract_rows&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; function and the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;semantic_sql_result_match&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; function&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;.&lt;/span&gt;&lt;/p&gt;
@@ -1192,26 +1660,26 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The following code shows a sample implementation to wrap the evaluator as an ADK custom metric in &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;nl2sql_custom_metric.py&lt;/code&gt;:&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;def _extract_rows(inv: Invocation) -&amp;gt; list[dict[str, Any]]:\r\n  for resp in reversed(get_all_tool_responses(inv.intermediate_data)):\r\n    if resp.name == &amp;quot;execute_sql_query&amp;quot; and resp.response:\r\n      return resp.response.get(&amp;quot;rows&amp;quot;, [])\r\n  return []\r\n\r\ndef semantic_sql_result_match(\r\n    eval_metric: EvalMetric,\r\n    actual_invocations: list[Invocation],\r\n    expected_invocations: list[Invocation] | None = None,\r\n    conversation_scenario: ConversationScenario | None = None,\r\n) -&amp;gt; EvaluationResult:\r\n  &amp;quot;&amp;quot;&amp;quot;ADK custom metric entry point registered via custom_metrics in eval_config.json.&amp;quot;&amp;quot;&amp;quot;\r\n  del eval_metric, conversation_scenario\r\n  evaluator = SemanticSQLEvaluator(precision=4)\r\n  results = []\r\n  for actual, expected in zip(actual_invocations, expected_invocations or []):\r\n    matched, _ = evaluator.evaluate(_extract_rows(expected), _extract_rows(actual))\r\n    score = 1.0 if matched else 0.0\r\n    status = EvalStatus.PASSED if score == 1.0 else EvalStatus.FAILED\r\n    results.append(PerInvocationResult(actual_invocation=actual, expected_invocation=expected, score=score, eval_status=status))\r\n  if not results:\r\n    return EvaluationResult()\r\n  overall = sum(r.score for r in results) / len(results)\r\n  return EvaluationResult(overall_score=overall, overall_eval_status=EvalStatus.PASSED if overall == 1.0 else EvalStatus.FAILED, per_invocation_results=results)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-py&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf0230d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;def _extract_rows(inv: Invocation) -&amp;gt; list[dict[str, Any]]:\r\n  for resp in reversed(get_all_tool_responses(inv.intermediate_data)):\r\n    if resp.name == &amp;quot;execute_sql_query&amp;quot; and resp.response:\r\n      return resp.response.get(&amp;quot;rows&amp;quot;, [])\r\n  return []\r\n\r\ndef semantic_sql_result_match(\r\n    eval_metric: EvalMetric,\r\n    actual_invocations: list[Invocation],\r\n    expected_invocations: list[Invocation] | None = None,\r\n    conversation_scenario: ConversationScenario | None = None,\r\n) -&amp;gt; EvaluationResult:\r\n  &amp;quot;&amp;quot;&amp;quot;ADK custom metric entry point registered via custom_metrics in eval_config.json.&amp;quot;&amp;quot;&amp;quot;\r\n  del eval_metric, conversation_scenario\r\n  evaluator = SemanticSQLEvaluator(precision=4)\r\n  results = []\r\n  for actual, expected in zip(actual_invocations, expected_invocations or []):\r\n    matched, _ = evaluator.evaluate(_extract_rows(expected), _extract_rows(actual))\r\n    score = 1.0 if matched else 0.0\r\n    status = EvalStatus.PASSED if score == 1.0 else EvalStatus.FAILED\r\n    results.append(PerInvocationResult(actual_invocation=actual, expected_invocation=expected, score=score, eval_status=status))\r\n  if not results:\r\n    return EvaluationResult()\r\n  overall = sum(r.score for r in results) / len(results)\r\n  return EvaluationResult(overall_score=overall, overall_eval_status=EvalStatus.PASSED if overall == 1.0 else EvalStatus.FAILED, per_invocation_results=results)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;lang-py&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f0590&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;5. Register the custom metric&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;To register the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;semantic_sql_result_match&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; metric&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; inside your &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;eval_config.json&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; file, include the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;tool_trajectory_avg_score&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; criteria and &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;rubric_based_final_response_quality_v1&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; rubric.&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; The &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;tool_trajectory_avg_score&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; criteria includes the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;"ignore_args": true&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; to help ensure ADK verifies that &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;execute_sql_query&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; is called without requiring identical SQL text. The &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;rubric_based_final_response_quality_v1&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; includes the judge AI model and rubric id and content:&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The following code shows a sample implementation to register the custom metric in &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;eval_config.json&lt;/code&gt;:&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;{\r\n  &amp;quot;criteria&amp;quot;: {\r\n    &amp;quot;tool_trajectory_avg_score&amp;quot;: {\r\n      &amp;quot;threshold&amp;quot;: 1.0,\r\n      &amp;quot;match_type&amp;quot;: &amp;quot;IN_ORDER&amp;quot;,\r\n      &amp;quot;ignore_args&amp;quot;: true\r\n    },\r\n    &amp;quot;semantic_sql_result_match&amp;quot;: 1.0,\r\n    &amp;quot;rubric_based_final_response_quality_v1&amp;quot;: {\r\n      &amp;quot;threshold&amp;quot;: 0.8,\r\n      &amp;quot;judge_model_options&amp;quot;: {\r\n        &amp;quot;judge_model&amp;quot;: &amp;quot;gemini-2.5-flash&amp;quot;\r\n      },\r\n      &amp;quot;rubrics&amp;quot;: [\r\n        {\r\n          &amp;quot;rubric_id&amp;quot;: &amp;quot;accurate_and_helpful_summary&amp;quot;,\r\n          &amp;quot;rubric_content&amp;quot;: {\r\n            &amp;quot;text_property&amp;quot;: &amp;quot;The response accurately summarizes the returned SQL rows, and any extra columns provide relevant user context.&amp;quot;\r\n          }\r\n        }\r\n      ]\r\n    }\r\n  },\r\n  &amp;quot;custom_metrics&amp;quot;: {\r\n    &amp;quot;semantic_sql_result_match&amp;quot;: {\r\n      &amp;quot;code_config&amp;quot;: {\r\n        &amp;quot;name&amp;quot;: &amp;quot;nl2sql_custom_metric.semantic_sql_result_match&amp;quot;\r\n      },\r\n      &amp;quot;description&amp;quot;: &amp;quot;Evaluates semantic equivalence between gold and predicted SQL result sets.&amp;quot;\r\n    }\r\n  }\r\n}&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf023290&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;{\r\n  &amp;quot;criteria&amp;quot;: {\r\n    &amp;quot;tool_trajectory_avg_score&amp;quot;: {\r\n      &amp;quot;threshold&amp;quot;: 1.0,\r\n      &amp;quot;match_type&amp;quot;: &amp;quot;IN_ORDER&amp;quot;,\r\n      &amp;quot;ignore_args&amp;quot;: true\r\n    },\r\n    &amp;quot;semantic_sql_result_match&amp;quot;: 1.0,\r\n    &amp;quot;rubric_based_final_response_quality_v1&amp;quot;: {\r\n      &amp;quot;threshold&amp;quot;: 0.8,\r\n      &amp;quot;judge_model_options&amp;quot;: {\r\n        &amp;quot;judge_model&amp;quot;: &amp;quot;gemini-2.5-flash&amp;quot;\r\n      },\r\n      &amp;quot;rubrics&amp;quot;: [\r\n        {\r\n          &amp;quot;rubric_id&amp;quot;: &amp;quot;accurate_and_helpful_summary&amp;quot;,\r\n          &amp;quot;rubric_content&amp;quot;: {\r\n            &amp;quot;text_property&amp;quot;: &amp;quot;The response accurately summarizes the returned SQL rows, and any extra columns provide relevant user context.&amp;quot;\r\n          }\r\n        }\r\n      ]\r\n    }\r\n  },\r\n  &amp;quot;custom_metrics&amp;quot;: {\r\n    &amp;quot;semantic_sql_result_match&amp;quot;: {\r\n      &amp;quot;code_config&amp;quot;: {\r\n        &amp;quot;name&amp;quot;: &amp;quot;nl2sql_custom_metric.semantic_sql_result_match&amp;quot;\r\n      },\r\n      &amp;quot;description&amp;quot;: &amp;quot;Evaluates semantic equivalence between gold and predicted SQL result sets.&amp;quot;\r\n    }\r\n  }\r\n}&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f3450&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;In your evaluation set file (&lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;nl2sql.evalset.json&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt;), each test case records the user prompt, the expected &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;execute_sql_query&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; tool call and its gold-standard &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;tool_responses&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; rows, and the reference natural-language answer.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The following code shows a sample implementation to define your evaluation set in &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;nl2sql.evalset.json&lt;/code&gt;:&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;{\r\n  &amp;quot;eval_set_id&amp;quot;: &amp;quot;nl2sql_eval_suite&amp;quot;,\r\n  &amp;quot;eval_cases&amp;quot;: [\r\n    {\r\n      &amp;quot;eval_id&amp;quot;: &amp;quot;sales_revenue_na_alias_case&amp;quot;,\r\n      &amp;quot;conversation&amp;quot;: [\r\n        {\r\n          &amp;quot;invocation_id&amp;quot;: &amp;quot;turn-1&amp;quot;,\r\n          &amp;quot;user_content&amp;quot;: {\r\n            &amp;quot;parts&amp;quot;: [{&amp;quot;text&amp;quot;: &amp;quot;Show product sales revenue for FY25 in the NA region.&amp;quot;}],\r\n            &amp;quot;role&amp;quot;: &amp;quot;user&amp;quot;\r\n          },\r\n          &amp;quot;final_response&amp;quot;: {\r\n            &amp;quot;parts&amp;quot;: [{&amp;quot;text&amp;quot;: &amp;quot;In NA for FY25, Photon Blaster generated $150,000 and Gravity Boots generated $220,000.&amp;quot;}],\r\n            &amp;quot;role&amp;quot;: &amp;quot;model&amp;quot;\r\n          },\r\n          &amp;quot;intermediate_data&amp;quot;: {\r\n            &amp;quot;tool_uses&amp;quot;: [\r\n              {\r\n                &amp;quot;id&amp;quot;: &amp;quot;call-1&amp;quot;,\r\n                &amp;quot;name&amp;quot;: &amp;quot;execute_sql_query&amp;quot;,\r\n                &amp;quot;args&amp;quot;: {&amp;quot;sql&amp;quot;: &amp;quot;SELECT prod_name, prod_sale_rev_fy25 FROM sales WHERE region = \&amp;#x27;NA\&amp;#x27;;&amp;quot;}\r\n              }\r\n            ],\r\n            &amp;quot;tool_responses&amp;quot;: [\r\n              {\r\n                &amp;quot;id&amp;quot;: &amp;quot;call-1&amp;quot;,\r\n                &amp;quot;name&amp;quot;: &amp;quot;execute_sql_query&amp;quot;,\r\n                &amp;quot;response&amp;quot;: {\r\n                  &amp;quot;rows&amp;quot;: [\r\n                    {&amp;quot;prod_name&amp;quot;: &amp;quot;Photon Blaster&amp;quot;, &amp;quot;prod_sale_rev_fy25&amp;quot;: 150000},\r\n                    {&amp;quot;prod_name&amp;quot;: &amp;quot;Gravity Boots&amp;quot;, &amp;quot;prod_sale_rev_fy25&amp;quot;: 220000}\r\n                  ]\r\n                }\r\n              }\r\n            ]\r\n          }\r\n        }\r\n      ]\r\n    }\r\n  ]\r\n}&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf021bd0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;{\r\n  &amp;quot;eval_set_id&amp;quot;: &amp;quot;nl2sql_eval_suite&amp;quot;,\r\n  &amp;quot;eval_cases&amp;quot;: [\r\n    {\r\n      &amp;quot;eval_id&amp;quot;: &amp;quot;sales_revenue_na_alias_case&amp;quot;,\r\n      &amp;quot;conversation&amp;quot;: [\r\n        {\r\n          &amp;quot;invocation_id&amp;quot;: &amp;quot;turn-1&amp;quot;,\r\n          &amp;quot;user_content&amp;quot;: {\r\n            &amp;quot;parts&amp;quot;: [{&amp;quot;text&amp;quot;: &amp;quot;Show product sales revenue for FY25 in the NA region.&amp;quot;}],\r\n            &amp;quot;role&amp;quot;: &amp;quot;user&amp;quot;\r\n          },\r\n          &amp;quot;final_response&amp;quot;: {\r\n            &amp;quot;parts&amp;quot;: [{&amp;quot;text&amp;quot;: &amp;quot;In NA for FY25, Photon Blaster generated $150,000 and Gravity Boots generated $220,000.&amp;quot;}],\r\n            &amp;quot;role&amp;quot;: &amp;quot;model&amp;quot;\r\n          },\r\n          &amp;quot;intermediate_data&amp;quot;: {\r\n            &amp;quot;tool_uses&amp;quot;: [\r\n              {\r\n                &amp;quot;id&amp;quot;: &amp;quot;call-1&amp;quot;,\r\n                &amp;quot;name&amp;quot;: &amp;quot;execute_sql_query&amp;quot;,\r\n                &amp;quot;args&amp;quot;: {&amp;quot;sql&amp;quot;: &amp;quot;SELECT prod_name, prod_sale_rev_fy25 FROM sales WHERE region = \&amp;#x27;NA\&amp;#x27;;&amp;quot;}\r\n              }\r\n            ],\r\n            &amp;quot;tool_responses&amp;quot;: [\r\n              {\r\n                &amp;quot;id&amp;quot;: &amp;quot;call-1&amp;quot;,\r\n                &amp;quot;name&amp;quot;: &amp;quot;execute_sql_query&amp;quot;,\r\n                &amp;quot;response&amp;quot;: {\r\n                  &amp;quot;rows&amp;quot;: [\r\n                    {&amp;quot;prod_name&amp;quot;: &amp;quot;Photon Blaster&amp;quot;, &amp;quot;prod_sale_rev_fy25&amp;quot;: 150000},\r\n                    {&amp;quot;prod_name&amp;quot;: &amp;quot;Gravity Boots&amp;quot;, &amp;quot;prod_sale_rev_fy25&amp;quot;: 220000}\r\n                  ]\r\n                }\r\n              }\r\n            ]\r\n          }\r\n        }\r\n      ]\r\n    }\r\n  ]\r\n}&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f0490&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;6. Run the custom metric in ADK&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Assuming that your ADK agent module (&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;my_nl2sql_agent&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;) exposes an &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;execute_sql_query(sql: str) -&amp;gt; dict&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; tool that returns a&lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt; &lt;/code&gt;&lt;code style="vertical-align: baseline;"&gt;{"rows": [...]}&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt;, you can run the complete three-layer evaluation suite from your terminal by using the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;adk eval&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; CLI command.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;PYTHONPATH=. adk eval my_nl2sql_agent nl2sql.evalset.json \\\r\n  --config_file_path eval_config.json \\\r\n  --print_detailed_results&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf023310&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;PYTHONPATH=. adk eval my_nl2sql_agent nl2sql.evalset.json \\\r\n  --config_file_path eval_config.json \\\r\n  --print_detailed_results&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc29f2250&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h2&gt;&lt;strong style="vertical-align: baseline;"&gt;Next steps&lt;/strong&gt;&lt;/h2&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Ready to test your own data agent? Install &lt;/span&gt;&lt;a href="https://adk.dev/" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Agent Development Kit (ADK)&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, register the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;semantic_sql_result_match&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; custom metric&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; in your &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;eval_config.json&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; file&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;. Explore the &lt;/span&gt;&lt;a href="https://adk.dev/evaluate/custom_metrics/" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;ADK Custom Metrics documentation&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; and &lt;/span&gt;&lt;a href="https://github.com/google/adk-python/tree/main/contributing/samples/evaluation" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;evaluation samples on GitHub&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; to start running evaluations today.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;</description><pubDate>Tue, 01 Dec 2026 03:44:00 +0000</pubDate><guid>https://cloud.google.com/blog/topics/developers-practitioners/designing-custom-evaluation-metrics-in-adk-for-nl2sql-data-agents/</guid><category>AI &amp; Machine Learning</category><category>Developers &amp; Practitioners</category><media:content height="540" url="https://storage.googleapis.com/gweb-cloudblog-publish/images/designing-custom-evaluation-metrics-in-adk-f.max-600x600.jpg" width="540"></media:content><og xmlns:og="http://ogp.me/ns#"><type>article</type><title>Designing Custom Evaluation Metrics in ADK for NL2SQL Data Agents</title><description></description><image>https://storage.googleapis.com/gweb-cloudblog-publish/images/designing-custom-evaluation-metrics-in-adk-f.max-600x600.jpg</image><site_name>Google</site_name><url>https://cloud.google.com/blog/topics/developers-practitioners/designing-custom-evaluation-metrics-in-adk-for-nl2sql-data-agents/</url></og><author xmlns:author="http://www.w3.org/2005/Atom"><name>Rupjit Chakraborty</name><title>AI Engineer</title><department></department><company></company></author></item><item><title>What’s new in AI infrastructure and orchestration in November</title><link>https://cloud.google.com/blog/topics/ai-infrastructure/whats-new-in-ai-infrastructure-this-month/</link><description>&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;What’s the difference between AI infrastructure and traditional compute infrastructure? Accelerators, for one. In a month dominated by news of GPUs and their makers, we worked to dramatically expand the TPU ecosystem with new hardware, features, and tools that make them increasingly powerful and relevant to a broad array of AI workloads. We also unveiled new network, storage, and open-source integrations across the stack, and participated at the KubeCon and Supercomputing shows. Here’s a recap of a busy month. &lt;/span&gt;&lt;/p&gt;
@@ -1736,7 +2204,7 @@
 &lt;/ul&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT customer_name,\r\n       ai.generate(&amp;#x27;Summarize in 1 short sentence: &amp;#x27; || comment,\r\n                   model_id =&amp;gt; &amp;#x27;gemma4_llm&amp;#x27;) AS summary\r\nFROM customer_feedback;\r\n\r\n customer_name |                                summary                                \r\n---------------+-----------------------------------------------------------------------\r\n Alice         | The customer demands a refund for a double charge or they will cancel\r\n Bob           | The user likes the product but requests dark mode support.&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfbc9907d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SELECT customer_name,\r\n       ai.generate(&amp;#x27;Summarize in 1 short sentence: &amp;#x27; || comment,\r\n                   model_id =&amp;gt; &amp;#x27;gemma4_llm&amp;#x27;) AS summary\r\nFROM customer_feedback;\r\n\r\n customer_name |                                summary                                \r\n---------------+-----------------------------------------------------------------------\r\n Alice         | The customer demands a refund for a double charge or they will cancel\r\n Bob           | The user likes the product but requests dark mode support.&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb51ffd0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Next, you’ll see how to run queries like this yourself, step by step.&lt;/span&gt;&lt;/p&gt;
 &lt;h2&gt;&lt;strong style="vertical-align: baseline;"&gt;Get started&lt;/strong&gt;&lt;/h2&gt;
@@ -1756,32 +2224,32 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;We will use the &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/alloydb/omni/kubernetes/current/docs/deploy-kubernetes"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;AlloyDB Omni Kubernetes operator&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; to set up our AlloyDB Omni database. The Operator makes deploying and maintaining AlloyDB Omni a breeze.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;helm install \\\r\n  cert-manager oci://quay.io/jetstack/charts/cert-manager \\\r\n  --version v1.21.3 \\\r\n  --namespace cert-manager \\\r\n  --create-namespace \\\r\n  --set crds.enabled=true \\\r\n  --set global.leaderElection.namespace=cert-manager\r\n\r\nhelm install alloydbomni-operator oci://gcr.io/alloydb-omni/alloydbomni-operator \\\r\n--version 1.9.0 \\\r\n--create-namespace \\\r\n--namespace alloydb-omni-system \\\r\n$(helm install --help | grep -q -- &amp;#x27;--rollback-on-failure&amp;#x27; &amp;amp;&amp;amp; echo &amp;#x27;--rollback-on-failure&amp;#x27; || echo &amp;#x27;--atomic&amp;#x27;) \\\r\n--timeout 5m&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfbc991410&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;helm install \\\r\n  cert-manager oci://quay.io/jetstack/charts/cert-manager \\\r\n  --version v1.21.3 \\\r\n  --namespace cert-manager \\\r\n  --create-namespace \\\r\n  --set crds.enabled=true \\\r\n  --set global.leaderElection.namespace=cert-manager\r\n\r\nhelm install alloydbomni-operator oci://gcr.io/alloydb-omni/alloydbomni-operator \\\r\n--version 1.9.0 \\\r\n--create-namespace \\\r\n--namespace alloydb-omni-system \\\r\n$(helm install --help | grep -q -- &amp;#x27;--rollback-on-failure&amp;#x27; &amp;amp;&amp;amp; echo &amp;#x27;--rollback-on-failure&amp;#x27; || echo &amp;#x27;--atomic&amp;#x27;) \\\r\n--timeout 5m&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb51c6d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Step 2: Create your AlloyDB Omni database&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Don’t forget to enable the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;googleMLExtension&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt;.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;kubectl create namespace ai-demo\r\n\r\ncat &amp;lt;&amp;lt; \&amp;#x27;EOF\&amp;#x27; | kubectl apply -f -\r\napiVersion: v1\r\nkind: Secret\r\nmetadata:\r\n  name: db-pw-my-omni\r\n  namespace: ai-demo\r\ntype: Opaque\r\ndata:\r\n  my-omni: &amp;quot;VmVyeVN0cm9uZ1Bhc3N3b3Jk&amp;quot; # password &amp;quot;VeryStrongPassword&amp;quot;\r\n---\r\napiVersion: alloydbomni.dbadmin.goog/v1\r\nkind: DBCluster\r\nmetadata:\r\n  name: my-omni\r\n  namespace: ai-demo\r\nspec:\r\n  databaseVersion: &amp;quot;18.4.0&amp;quot;\r\n  primarySpec:\r\n    adminUser:\r\n      passwordRef:\r\n        name: db-pw-my-omni\r\n    features:\r\n      googleMLExtension:\r\n        enabled: true\r\n    resources:\r\n      cpu: 2\r\n      memory: 4Gi\r\n      disks:\r\n      - name: DataDisk\r\n        size: 20Gi\r\n        storageClass: standard\r\n    dbLoadBalancerOptions:\r\n      annotations:\r\n        networking.gke.io/load-balancer-type: &amp;quot;internal&amp;quot;\r\n  allowExternalIncomingTraffic: true\r\nEOF&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfbc993d10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;kubectl create namespace ai-demo\r\n\r\ncat &amp;lt;&amp;lt; \&amp;#x27;EOF\&amp;#x27; | kubectl apply -f -\r\napiVersion: v1\r\nkind: Secret\r\nmetadata:\r\n  name: db-pw-my-omni\r\n  namespace: ai-demo\r\ntype: Opaque\r\ndata:\r\n  my-omni: &amp;quot;VmVyeVN0cm9uZ1Bhc3N3b3Jk&amp;quot; # password &amp;quot;VeryStrongPassword&amp;quot;\r\n---\r\napiVersion: alloydbomni.dbadmin.goog/v1\r\nkind: DBCluster\r\nmetadata:\r\n  name: my-omni\r\n  namespace: ai-demo\r\nspec:\r\n  databaseVersion: &amp;quot;18.4.0&amp;quot;\r\n  primarySpec:\r\n    adminUser:\r\n      passwordRef:\r\n        name: db-pw-my-omni\r\n    features:\r\n      googleMLExtension:\r\n        enabled: true\r\n    resources:\r\n      cpu: 2\r\n      memory: 4Gi\r\n      disks:\r\n      - name: DataDisk\r\n        size: 20Gi\r\n        storageClass: standard\r\n    dbLoadBalancerOptions:\r\n      annotations:\r\n        networking.gke.io/load-balancer-type: &amp;quot;internal&amp;quot;\r\n  allowExternalIncomingTraffic: true\r\nEOF&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb51c850&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Step 3: Deploy your AI model&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;We will use &lt;/span&gt;&lt;a href="https://ollama.com/" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Ollama&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; to help us deploy our model.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;In this example we deploy Gemma 4 from Google DeepMind. Or, you can modify this command to deploy Qwen3.8 – just change a few lines as noted in the comments.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;cat &amp;lt;&amp;lt; \&amp;#x27;EOF\&amp;#x27; | kubectl apply -f -\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata:\r\n name: ollama\r\n namespace: ai-demo\r\nspec:\r\n replicas: 1\r\n selector:\r\n   matchLabels:\r\n     app: ollama\r\n template:\r\n   metadata:\r\n     labels:\r\n       app: ollama\r\n   spec:\r\n     containers:\r\n     - name: ollama\r\n       image: ollama/ollama:latest\r\n       ports:\r\n       - containerPort: 11434\r\n       env:\r\n       - name: OLLAMA_KEEP_ALIVE\r\n         value: &amp;quot;-1&amp;quot;                  # keep the model in RAM\r\n       - name: OLLAMA_LOAD_TIMEOUT\r\n         value: &amp;quot;20m&amp;quot;\r\n       resources:\r\n         requests:\r\n           cpu: &amp;quot;4&amp;quot;\r\n           memory: &amp;quot;16Gi&amp;quot;             # for Qwen 3.8: 24Gi\r\n       volumeMounts:\r\n       - name: models\r\n         mountPath: /root/.ollama\r\n       lifecycle:\r\n         postStart:\r\n           exec:\r\n             command: [&amp;quot;/bin/sh&amp;quot;, &amp;quot;-c&amp;quot;, &amp;quot;(sleep 5 &amp;amp;&amp;amp; ollama pull gemma4:12b) &amp;gt;/dev/null 2&amp;gt;&amp;amp;1 &amp;amp;&amp;quot;]\r\n             # For Qwen 3.8, comment out the line above and use this one:\r\n             # command: [&amp;quot;/bin/sh&amp;quot;, &amp;quot;-c&amp;quot;, &amp;quot;(sleep 5 &amp;amp;&amp;amp; ollama pull qwen3.8) &amp;gt;/dev/null 2&amp;gt;&amp;amp;1 &amp;amp;&amp;quot;]\r\n     volumes:\r\n     - name: models\r\n       ephemeral:\r\n         volumeClaimTemplate:\r\n           spec:\r\n             accessModes: [&amp;quot;ReadWriteOnce&amp;quot;]\r\n             resources:\r\n               requests:\r\n                 storage: 30Gi\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata:\r\n name: ollama-service\r\n namespace: ai-demo\r\nspec:\r\n type: ClusterIP\r\n ports:\r\n - port: 11434\r\n   targetPort: 11434\r\n selector:\r\n   app: ollama\r\nEOF&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfbc991350&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;cat &amp;lt;&amp;lt; \&amp;#x27;EOF\&amp;#x27; | kubectl apply -f -\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata:\r\n name: ollama\r\n namespace: ai-demo\r\nspec:\r\n replicas: 1\r\n selector:\r\n   matchLabels:\r\n     app: ollama\r\n template:\r\n   metadata:\r\n     labels:\r\n       app: ollama\r\n   spec:\r\n     containers:\r\n     - name: ollama\r\n       image: ollama/ollama:latest\r\n       ports:\r\n       - containerPort: 11434\r\n       env:\r\n       - name: OLLAMA_KEEP_ALIVE\r\n         value: &amp;quot;-1&amp;quot;                  # keep the model in RAM\r\n       - name: OLLAMA_LOAD_TIMEOUT\r\n         value: &amp;quot;20m&amp;quot;\r\n       resources:\r\n         requests:\r\n           cpu: &amp;quot;4&amp;quot;\r\n           memory: &amp;quot;16Gi&amp;quot;             # for Qwen 3.8: 24Gi\r\n       volumeMounts:\r\n       - name: models\r\n         mountPath: /root/.ollama\r\n       lifecycle:\r\n         postStart:\r\n           exec:\r\n             command: [&amp;quot;/bin/sh&amp;quot;, &amp;quot;-c&amp;quot;, &amp;quot;(sleep 5 &amp;amp;&amp;amp; ollama pull gemma4:12b) &amp;gt;/dev/null 2&amp;gt;&amp;amp;1 &amp;amp;&amp;quot;]\r\n             # For Qwen 3.8, comment out the line above and use this one:\r\n             # command: [&amp;quot;/bin/sh&amp;quot;, &amp;quot;-c&amp;quot;, &amp;quot;(sleep 5 &amp;amp;&amp;amp; ollama pull qwen3.8) &amp;gt;/dev/null 2&amp;gt;&amp;amp;1 &amp;amp;&amp;quot;]\r\n     volumes:\r\n     - name: models\r\n       ephemeral:\r\n         volumeClaimTemplate:\r\n           spec:\r\n             accessModes: [&amp;quot;ReadWriteOnce&amp;quot;]\r\n             resources:\r\n               requests:\r\n                 storage: 30Gi\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata:\r\n name: ollama-service\r\n namespace: ai-demo\r\nspec:\r\n type: ClusterIP\r\n ports:\r\n - port: 11434\r\n   targetPort: 11434\r\n selector:\r\n   app: ollama\r\nEOF&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb1b7b10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Step 4: Register the model with AlloyDB Omni&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Connect to your database.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;kubectl exec -it -n ai-demo $(kubectl get pod -n ai-demo -l alloydbomni.internal.dbadmin.goog/task-type=database -o jsonpath=\&amp;#x27;{.items[0].metadata.name}\&amp;#x27;) -c database -- env PGPASSWORD=&amp;quot;VeryStrongPassword&amp;quot; psql -h 127.0.0.1 -U postgres&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfbc992dd0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;kubectl exec -it -n ai-demo $(kubectl get pod -n ai-demo -l alloydbomni.internal.dbadmin.goog/task-type=database -o jsonpath=\&amp;#x27;{.items[0].metadata.name}\&amp;#x27;) -c database -- env PGPASSWORD=&amp;quot;VeryStrongPassword&amp;quot; psql -h 127.0.0.1 -U postgres&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb1b5910&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Note: If you receive a connection error, you might need to wait a moment for your database to provision.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Now you should be connected to your AlloyDB Omni database with the &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;psql&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; client. Next, run the following SQL script to register your local model.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;CREATE EXTENSION IF NOT EXISTS google_ml_integration;\r\nALTER SYSTEM SET google_ml_integration.request_timeout_in_seconds = 600;\r\nSELECT pg_reload_conf();\r\nCREATE OR REPLACE FUNCTION google_ml.ollama_llm_input_transform(\r\n  model_id character varying, prompt text,\r\n  generation_config json, system_instructions json\r\n) RETURNS json AS $$\r\n  SELECT json_build_object(\r\n    &amp;#x27;model&amp;#x27;, CASE model_id\r\n               WHEN &amp;#x27;gemma4_llm&amp;#x27;  THEN &amp;#x27;gemma4:12b&amp;#x27;\r\n               WHEN &amp;#x27;qwen3_8_llm&amp;#x27; THEN &amp;#x27;qwen3.8&amp;#x27;\r\n             END,\r\n    &amp;#x27;messages&amp;#x27;, json_build_array(\r\n      json_build_object(&amp;#x27;role&amp;#x27;, &amp;#x27;system&amp;#x27;, &amp;#x27;content&amp;#x27;,\r\n        COALESCE(system_instructions-&amp;gt;&amp;#x27;systemInstruction&amp;#x27;-&amp;gt;&amp;#x27;parts&amp;#x27;-&amp;gt;0-&amp;gt;&amp;gt;&amp;#x27;text&amp;#x27;,\r\n                 &amp;#x27;You are a helpful assistant.&amp;#x27;)),\r\n      json_build_object(&amp;#x27;role&amp;#x27;, &amp;#x27;user&amp;#x27;, &amp;#x27;content&amp;#x27;, prompt)\r\n    )\r\n  );\r\n$$ LANGUAGE sql;\r\n\r\nCREATE OR REPLACE FUNCTION google_ml.ollama_llm_output_transform(\r\n  model_id character varying, response json\r\n) RETURNS text AS $$\r\n  SELECT trim(regexp_replace(\r\n    response-&amp;gt;&amp;#x27;choices&amp;#x27;-&amp;gt;0-&amp;gt;&amp;#x27;message&amp;#x27;-&amp;gt;&amp;gt;&amp;#x27;content&amp;#x27;,\r\n    &amp;#x27;&amp;lt;think&amp;gt;.*?&amp;lt;/think&amp;gt;&amp;#x27;, &amp;#x27;&amp;#x27;, &amp;#x27;s&amp;#x27;));\r\n$$ LANGUAGE sql;\r\n\r\nCALL google_ml.create_model(\r\n  model_id =&amp;gt; &amp;#x27;gemma4_llm&amp;#x27;,   -- and/or &amp;#x27;qwen3_8_llm&amp;#x27;,\r\n  model_request_url =&amp;gt; &amp;#x27;http://ollama-service.ai-demo.svc.cluster.local:11434/v1/chat/completions&amp;#x27;,\r\n  model_provider =&amp;gt; &amp;#x27;custom&amp;#x27;,\r\n  model_type     =&amp;gt; &amp;#x27;llm&amp;#x27;,\r\n  model_in_transform_fn  =&amp;gt; &amp;#x27;google_ml.ollama_llm_input_transform&amp;#x27;,\r\n  model_out_transform_fn =&amp;gt; &amp;#x27;google_ml.ollama_llm_output_transform&amp;#x27;\r\n);&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfbc992e10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;CREATE EXTENSION IF NOT EXISTS google_ml_integration;\r\nALTER SYSTEM SET google_ml_integration.request_timeout_in_seconds = 600;\r\nSELECT pg_reload_conf();\r\nCREATE OR REPLACE FUNCTION google_ml.ollama_llm_input_transform(\r\n  model_id character varying, prompt text,\r\n  generation_config json, system_instructions json\r\n) RETURNS json AS $$\r\n  SELECT json_build_object(\r\n    &amp;#x27;model&amp;#x27;, CASE model_id\r\n               WHEN &amp;#x27;gemma4_llm&amp;#x27;  THEN &amp;#x27;gemma4:12b&amp;#x27;\r\n               WHEN &amp;#x27;qwen3_8_llm&amp;#x27; THEN &amp;#x27;qwen3.8&amp;#x27;\r\n             END,\r\n    &amp;#x27;messages&amp;#x27;, json_build_array(\r\n      json_build_object(&amp;#x27;role&amp;#x27;, &amp;#x27;system&amp;#x27;, &amp;#x27;content&amp;#x27;,\r\n        COALESCE(system_instructions-&amp;gt;&amp;#x27;systemInstruction&amp;#x27;-&amp;gt;&amp;#x27;parts&amp;#x27;-&amp;gt;0-&amp;gt;&amp;gt;&amp;#x27;text&amp;#x27;,\r\n                 &amp;#x27;You are a helpful assistant.&amp;#x27;)),\r\n      json_build_object(&amp;#x27;role&amp;#x27;, &amp;#x27;user&amp;#x27;, &amp;#x27;content&amp;#x27;, prompt)\r\n    )\r\n  );\r\n$$ LANGUAGE sql;\r\n\r\nCREATE OR REPLACE FUNCTION google_ml.ollama_llm_output_transform(\r\n  model_id character varying, response json\r\n) RETURNS text AS $$\r\n  SELECT trim(regexp_replace(\r\n    response-&amp;gt;&amp;#x27;choices&amp;#x27;-&amp;gt;0-&amp;gt;&amp;#x27;message&amp;#x27;-&amp;gt;&amp;gt;&amp;#x27;content&amp;#x27;,\r\n    &amp;#x27;&amp;lt;think&amp;gt;.*?&amp;lt;/think&amp;gt;&amp;#x27;, &amp;#x27;&amp;#x27;, &amp;#x27;s&amp;#x27;));\r\n$$ LANGUAGE sql;\r\n\r\nCALL google_ml.create_model(\r\n  model_id =&amp;gt; &amp;#x27;gemma4_llm&amp;#x27;,   -- and/or &amp;#x27;qwen3_8_llm&amp;#x27;,\r\n  model_request_url =&amp;gt; &amp;#x27;http://ollama-service.ai-demo.svc.cluster.local:11434/v1/chat/completions&amp;#x27;,\r\n  model_provider =&amp;gt; &amp;#x27;custom&amp;#x27;,\r\n  model_type     =&amp;gt; &amp;#x27;llm&amp;#x27;,\r\n  model_in_transform_fn  =&amp;gt; &amp;#x27;google_ml.ollama_llm_input_transform&amp;#x27;,\r\n  model_out_transform_fn =&amp;gt; &amp;#x27;google_ml.ollama_llm_output_transform&amp;#x27;\r\n);&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb1b45d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Note: If you receive a &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;Resource not found&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; error, wait a moment for the model to load.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;In addition to registering your model, the above script tells AlloyDB Omni how to interpret the model’s raw output. In this example chain-of-thought (CoT) reasoning is part of the response inside &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;&amp;lt;think&amp;gt;&amp;lt;/think&amp;gt;&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; tags. We don’t want the CoT, so our output transform function removes it.&lt;/span&gt;&lt;/p&gt;
@@ -1789,7 +2257,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;You can use functions like &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;ai.generate&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; built-in to AlloyDB Omni to connect to your local model – without ever leaving the SQL client!&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;CREATE TABLE customer_feedback (\r\n   id SERIAL PRIMARY KEY,\r\n   customer_name TEXT,\r\n   comment TEXT\r\n);\r\nINSERT INTO customer_feedback (customer_name, comment) VALUES\r\n(&amp;#x27;Alice&amp;#x27;, &amp;#x27;I was charged twice on my credit card! Please refund $49 immediately or I will cancel.&amp;#x27;),\r\n(&amp;#x27;Bob&amp;#x27;,   &amp;#x27;Great product, but can you please add dark mode support?&amp;#x27;);\r\n\r\nSELECT customer_name,\r\n       ai.generate(&amp;#x27;Summarize in 1 short sentence: &amp;#x27; || comment,\r\n                   model_id =&amp;gt; &amp;#x27;gemma4_llm&amp;#x27; /* or &amp;#x27;qwen3_8_llm&amp;#x27; */) AS summary\r\nFROM customer_feedback;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfbc991f10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;CREATE TABLE customer_feedback (\r\n   id SERIAL PRIMARY KEY,\r\n   customer_name TEXT,\r\n   comment TEXT\r\n);\r\nINSERT INTO customer_feedback (customer_name, comment) VALUES\r\n(&amp;#x27;Alice&amp;#x27;, &amp;#x27;I was charged twice on my credit card! Please refund $49 immediately or I will cancel.&amp;#x27;),\r\n(&amp;#x27;Bob&amp;#x27;,   &amp;#x27;Great product, but can you please add dark mode support?&amp;#x27;);\r\n\r\nSELECT customer_name,\r\n       ai.generate(&amp;#x27;Summarize in 1 short sentence: &amp;#x27; || comment,\r\n                   model_id =&amp;gt; &amp;#x27;gemma4_llm&amp;#x27; /* or &amp;#x27;qwen3_8_llm&amp;#x27; */) AS summary\r\nFROM customer_feedback;&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb1b5ed0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h2&gt;&lt;span style="vertical-align: baseline;"&gt;Make it your own&lt;/span&gt;&lt;/h2&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Try out all the AI features that AlloyDB Omni has to offer! AlloyDB Omni &lt;/span&gt;&lt;a href="https://cloud.google.com/alloydb/ai?e=48754805"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;supports&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; fast vector search, built-in AI functions, and more. &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/alloydb/omni/containers/current/docs/overview"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Give them a try&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; and build something great.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;</description><pubDate>Mon, 23 Nov 2026 17:00:00 +0000</pubDate><guid>https://cloud.google.com/blog/products/databases/alloydb-omni-integration-with-local-models/</guid><category>AI &amp; Machine Learning</category><category>Databases</category><og xmlns:og="http://ogp.me/ns#"><type>article</type><title>Data + AI Anywhere: AlloyDB Omni integration with local models</title><description></description><site_name>Google</site_name><url>https://cloud.google.com/blog/products/databases/alloydb-omni-integration-with-local-models/</url></og><author xmlns:author="http://www.w3.org/2005/Atom"><name>Rob Yavitch</name><title>Sr. Software Engineering Manager, AlloyDB Omni</title><department></department><company></company></author></item><item><title>Drowning in clicks: Scaling Black Friday pipelines with Managed Airflow agents</title><link>https://cloud.google.com/blog/products/data-analytics/scaling-airflow-pipelines-with-ai-agents-on-managed-airflow/</link><description>&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;When an Airflow pipeline fails in production, the hard part is rarely the fix. It's finding out what to fix. A task dies without a traceback. Is it the code, the data, or the environment? Hard to say, as clues are scattered across task logs, scheduler logs, and worker metrics. And once you know what the problem is, the question becomes whether to add memory, rewrite the &lt;/span&gt;&lt;a href="https://en.wikipedia.org/wiki/Directed_acyclic_graph" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;DAG&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, or finally take on the major version upgrade you've been putting off. Answering these questions takes time and deep Airflow expertise, usually while you're on call in the middle of an incident.&lt;/span&gt;&lt;/p&gt;
@@ -2248,19 +2716,19 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Before changing anything, find out where your keys are. The repo includes a small scanner that looks for strings shaped like Google API keys and for &lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;api_key=&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; set to a literal value. It reports the file and line but never the key itself. It also exits with an error, so you can drop it into CI:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;python -m step1_keyless_auth.scan_for_keys .&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf7df710&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;python -m step1_keyless_auth.scan_for_keys .&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc1344710&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;Step one: Give each person one login&lt;/span&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Each person on the team runs one command:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud auth application-default login&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f16d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud auth application-default login&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb4590&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;A browser window opens, you sign in with your work account and gcloud stores a short-lived credential on your machine. Every Google Cloud SDK finds it automatically. There is no key to copy, paste or leak.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Then point your tools at the team project:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;export GOOGLE_CLOUD_PROJECT=my-startup-dev&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f3b10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;export GOOGLE_CLOUD_PROJECT=my-startup-dev&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb7e90&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Someone has to grant you access to the project first. Step four shows how.&lt;/span&gt;&lt;/p&gt;
 &lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;Step two: Call any model with that login&lt;/span&gt;&lt;/h3&gt;
@@ -2268,18 +2736,18 @@
 &lt;p&gt;&lt;strong style="vertical-align: baseline;"&gt;Gemini&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;, with the &lt;/span&gt;&lt;a href="https://github.com/googleapis/python-genai" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Google Gen AI SDK&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;. If your prototype builds the client with &lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;api_key=...&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;, this is the only change:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;from google import genai\r\n\r\nclient = genai.Client(enterprise=True, project=&amp;quot;my-startup-dev&amp;quot;, location=&amp;quot;global&amp;quot;)\r\nresp = client.models.generate_content(model=&amp;quot;gemini-4-hydrogen&amp;quot;, contents=&amp;quot;Hi&amp;quot;)\r\nprint(resp.text)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f0710&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;from google import genai\r\n\r\nclient = genai.Client(enterprise=True, project=&amp;quot;my-startup-dev&amp;quot;, location=&amp;quot;global&amp;quot;)\r\nresp = client.models.generate_content(model=&amp;quot;gemini-4-hydrogen&amp;quot;, contents=&amp;quot;Hi&amp;quot;)\r\nprint(resp.text)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb7950&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;enterprise=True&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; sends the call to Gemini Platform instead of AI Studio. Older samples call the same flag &lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;vertexai=True&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;, and current SDK versions accept both.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;strong style="vertical-align: baseline;"&gt;Claude&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;, with &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Anthropic's SDK&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; and the same login:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;from anthropic import AnthropicVertex\r\n\r\nclient = AnthropicVertex(project_id=&amp;quot;my-startup-dev&amp;quot;, region=&amp;quot;global&amp;quot;)\r\nmsg = client.messages.create(\r\n    model=&amp;quot;claude-sonnet-5-5&amp;quot;,\r\n    max_tokens=512,\r\n    messages=[{&amp;quot;role&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;content&amp;quot;: &amp;quot;Hi&amp;quot;}],\r\n)\r\nprint(msg.content[0].text)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f3ad0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;from anthropic import AnthropicVertex\r\n\r\nclient = AnthropicVertex(project_id=&amp;quot;my-startup-dev&amp;quot;, region=&amp;quot;global&amp;quot;)\r\nmsg = client.messages.create(\r\n    model=&amp;quot;claude-sonnet-5-5&amp;quot;,\r\n    max_tokens=512,\r\n    messages=[{&amp;quot;role&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;content&amp;quot;: &amp;quot;Hi&amp;quot;}],\r\n)\r\nprint(msg.content[0].text)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb6b90&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;strong style="vertical-align: baseline;"&gt;Open models&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; such as OpenAI's &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/openai/gpt-oss-120b"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;gpt-oss&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, with the OpenAI SDK pointed at Google Cloud:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;import google.auth, google.auth.transport.requests\r\nfrom openai import OpenAI\r\n\r\ncreds, _ = google.auth.default(scopes=[&amp;quot;https://www.googleapis.com/auth/cloud-platform&amp;quot;])\r\ncreds.refresh(google.auth.transport.requests.Request())\r\n\r\nclient = OpenAI(\r\n    base_url=&amp;quot;https://aiplatform.googleapis.com/v1/projects/my-startup-dev/locations/global/endpoints/openapi&amp;quot;,\r\n    api_key=creds.token,  # a one-hour token from your login, not a stored key\r\n)\r\nresp = client.chat.completions.create(\r\n    model=&amp;quot;openai/gpt-oss-120b-maas&amp;quot;,\r\n    messages=[{&amp;quot;role&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;content&amp;quot;: &amp;quot;Hi&amp;quot;}],\r\n)\r\nprint(resp.choices[0].message.content)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f1d90&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;import google.auth, google.auth.transport.requests\r\nfrom openai import OpenAI\r\n\r\ncreds, _ = google.auth.default(scopes=[&amp;quot;https://www.googleapis.com/auth/cloud-platform&amp;quot;])\r\ncreds.refresh(google.auth.transport.requests.Request())\r\n\r\nclient = OpenAI(\r\n    base_url=&amp;quot;https://aiplatform.googleapis.com/v1/projects/my-startup-dev/locations/global/endpoints/openapi&amp;quot;,\r\n    api_key=creds.token,  # a one-hour token from your login, not a stored key\r\n)\r\nresp = client.chat.completions.create(\r\n    model=&amp;quot;openai/gpt-oss-120b-maas&amp;quot;,\r\n    messages=[{&amp;quot;role&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;content&amp;quot;: &amp;quot;Hi&amp;quot;}],\r\n)\r\nprint(resp.choices[0].message.content)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb46d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Two things to know:&lt;/span&gt;&lt;/p&gt;
 &lt;ul&gt;
@@ -2297,7 +2765,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Create the service account and deploy with it:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud iam service-accounts create agent-runtime \\\r\n  --display-name=&amp;quot;Runtime identity for the app&amp;quot;\r\n\r\ngcloud run deploy my-agent \\\r\n  --image=us-docker.pkg.dev/my-startup-prod/agents/api:v1 \\\r\n  --service-account=agent-runtime@my-startup-prod.iam.gserviceaccount.com \\\r\n  --region=us-central1&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f3e10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud iam service-accounts create agent-runtime \\\r\n  --display-name=&amp;quot;Runtime identity for the app&amp;quot;\r\n\r\ngcloud run deploy my-agent \\\r\n  --image=us-docker.pkg.dev/my-startup-prod/agents/api:v1 \\\r\n  --service-account=agent-runtime@my-startup-prod.iam.gserviceaccount.com \\\r\n  --region=us-central1&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb52d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Keep people and production apart. Developers work in &lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;my-startup-dev&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; under their own logins, and the app runs in &lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;my-startup-prod&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; under its service account. A mistake in one doesn't spend the other's budget.&lt;/span&gt;&lt;/p&gt;
 &lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;Step four: Give each identity only what it needs&lt;/span&gt;&lt;/h3&gt;
@@ -2306,12 +2774,12 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;For people, grant it to a Google group, not to individuals. Onboarding and offboarding then become a group membership change:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud projects add-iam-policy-binding my-startup-dev \\\r\n  --member=&amp;quot;group:ai-builders@my-startup.com&amp;quot; \\\r\n  --role=&amp;quot;roles/aiplatform.user&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f2c10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud projects add-iam-policy-binding my-startup-dev \\\r\n  --member=&amp;quot;group:ai-builders@my-startup.com&amp;quot; \\\r\n  --role=&amp;quot;roles/aiplatform.user&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb6950&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;For the app, grant it to the service account:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud projects add-iam-policy-binding my-startup-prod \\\r\n  --member=&amp;quot;serviceAccount:agent-runtime@my-startup-prod.iam.gserviceaccount.com&amp;quot; \\\r\n  --role=&amp;quot;roles/aiplatform.user&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f26d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud projects add-iam-policy-binding my-startup-prod \\\r\n  --member=&amp;quot;serviceAccount:agent-runtime@my-startup-prod.iam.gserviceaccount.com&amp;quot; \\\r\n  --role=&amp;quot;roles/aiplatform.user&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb42d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;It takes about 30 seconds longer than granting Editor. If anything is compromised later, the attacker gets one narrow role instead of the whole project. When someone leaves, remove them from the group and their access ends everywhere at once.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;In the Cloud Console, the Grant access dialog has a &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Help me choose roles&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; button. You describe the task in plain English and &lt;/span&gt;&lt;a href="https://cloud.google.com/iam/docs/role-picker-gemini"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Gemini suggests predefined roles&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;. By default the suggestions cover common tasks, which usually means a service's broad Admin, Editor or Viewer role. To get the narrow roles, say so:&lt;/span&gt;&lt;/p&gt;
@@ -2333,17 +2801,17 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Test keys go to the developer group:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud secrets create stripe-test-key --data-file=-\r\ngcloud secrets add-iam-policy-binding stripe-test-key \\\r\n  --member=&amp;quot;group:ai-builders@my-startup.com&amp;quot; \\\r\n  --role=&amp;quot;roles/secretmanager.secretAccessor&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f2450&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud secrets create stripe-test-key --data-file=-\r\ngcloud secrets add-iam-policy-binding stripe-test-key \\\r\n  --member=&amp;quot;group:ai-builders@my-startup.com&amp;quot; \\\r\n  --role=&amp;quot;roles/secretmanager.secretAccessor&amp;quot;&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb5910&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Anyone in the group can then fetch the key with their own login:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud secrets versions access latest --secret=stripe-test-key&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f1590&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;gcloud secrets versions access latest --secret=stripe-test-key&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb7ad0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Live keys stay in the production project, readable only by the app's service account. The app reads them at startup:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;from google.cloud import secretmanager\r\n\r\nsm = secretmanager.SecretManagerServiceClient()\r\nresp = sm.access_secret_version(\r\n    name=&amp;quot;projects/my-startup-prod/secrets/stripe-live-key/versions/latest&amp;quot;\r\n)\r\nstripe_key = resp.payload.data.decode(&amp;quot;utf-8&amp;quot;)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f0610&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;from google.cloud import secretmanager\r\n\r\nsm = secretmanager.SecretManagerServiceClient()\r\nresp = sm.access_secret_version(\r\n    name=&amp;quot;projects/my-startup-prod/secrets/stripe-live-key/versions/latest&amp;quot;\r\n)\r\nstripe_key = resp.payload.data.decode(&amp;quot;utf-8&amp;quot;)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb4610&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Reading &lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;--data-file=-&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; from standard input keeps the value out of your shell history. Every read is tied to a named person or service account, and rotating a key means adding one new version. Nothing is redeployed and no file is copied between laptops.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Then finish the job. Go to the &lt;/span&gt;&lt;a href="https://aistudio.google.com/apikey" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;AI Studio API keys page&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; and delete every key, personal or shared, that ever left a laptop. A key you have moved away from is still live until you delete it.&lt;/span&gt;&lt;/p&gt;
@@ -2354,7 +2822,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;You can create one in the console under &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Budgets &amp;amp; alerts&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; by choosing &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Spend cap enforcement&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;, or through the Budget API. The repo wraps the API call and has a dry-run flag so you can inspect the request first:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;python -m bonus_spend_cap.create_spend_cap \\\r\n  --billing-account 012345-6789AB-CDEF01 --amount 500 --dry-run&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f2a50&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;python -m bonus_spend_cap.create_spend_cap \\\r\n  --billing-account 012345-6789AB-CDEF01 --amount 500 --dry-run&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb62d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Know the limits before relying on it. Each cap covers a single project and a single service. Agent Platform, the Gemini API, Cloud Run and Cloud Run functions are eligible today. Enforcement runs on estimated cost and is not instant. Any overage is billed as normal, so set the number below the amount you can actually afford to lose. A cap also pauses usage covered by commitments, and after you lift it the service can take up to an hour to recover.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Set one cap on the dev project and another on prod. An experiment then can't drain the budget your customers depend on. For a second layer, lower your &lt;/span&gt;&lt;a href="https://cloud.google.com/docs/quotas/view-manage"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Agent Platform quotas&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; to what you really need, so a bug or an agent stuck in a loop runs into a ceiling instead of your card limit.&lt;/span&gt;&lt;/p&gt;
@@ -2364,7 +2832,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;If your product lets the model write and run code, for example to analyze a customer's spreadsheet, that code should not run inside your application process. With &lt;/span&gt;&lt;a href="https://cloud.google.com/vertex-ai/generative-ai/docs/code-execution"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;code execution&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, the model runs Python in a Google-managed sandbox and hands back the result:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;config=types.GenerateContentConfig(\r\n    tools=[types.Tool(code_execution=types.ToolCodeExecution())],\r\n)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf4f3bd0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;config=types.GenerateContentConfig(\r\n    tools=[types.Tool(code_execution=types.ToolCodeExecution())],\r\n)&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbbfb6510&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The generated code never sees your environment variables, your files or your database.&lt;/span&gt;&lt;/p&gt;
 &lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Someone watching for unusual behavior&lt;/strong&gt;&lt;/h3&gt;
@@ -2416,7 +2884,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Given these needs, we knew we would want a range of models to build Kult. Fortunately, &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Google’s Gemini models&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; have some of the greatest variety in terms of balancing performance and especially cost, and with &lt;/span&gt;&lt;a href="https://cloud.google.com/model-garden?hl=en&amp;amp;utm_source=google&amp;amp;utm_medium=cpc&amp;amp;utm_campaign=Cloud-SS-DR-GCP-1713658-GCP-DR-NA-US-en-Google-BKWS-BRO-aiml&amp;amp;utm_content=c-Hybrid+%7C+BKWS+-+BRO+%7C+Txt-AIML-AIML-General+AI/ML-1167723914815&amp;amp;utm_term=ai+google+cloud&amp;amp;gclsrc=aw.ds&amp;amp;gad_source=1&amp;amp;gad_campaignid=23749696287&amp;amp;gclid=CjwKCAjwi-zWBhAdEiwAqlRf-PUBsgxqdt11LWay9zljJmcoC6-XXXV4uWITbb_zwj0lbidfiJH9CxoCC8gQAvD_BwE&amp;amp;e=48754805"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;the Model Garden&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; in Gemini platform, we have access to hundreds of models beyond Gemini. Gemini models have became the default family on both sides of the system: the live conversation, and the knowledge behind it, dynamically match the right model for every task.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-aside"&gt;&lt;dl&gt;
     &lt;dt&gt;aside_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;title&amp;#x27;, &amp;#x27;In the Clouds with... Omid Ashtari&amp;#x27;), (&amp;#x27;body&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf55e090&amp;gt;), (&amp;#x27;btn_text&amp;#x27;, &amp;#x27;Read it now.&amp;#x27;), (&amp;#x27;href&amp;#x27;, &amp;#x27;https://cloud.google.com/transform/in-the-clouds-omid-ashtari-kult-gg-interview-ai-companion-for-gamers&amp;#x27;), (&amp;#x27;image&amp;#x27;, &amp;lt;GAEImage: omid-ashtari-kult-gg-in-the-clouds-portrait&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;title&amp;#x27;, &amp;#x27;In the Clouds with... Omid Ashtari&amp;#x27;), (&amp;#x27;body&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc0f47110&amp;gt;), (&amp;#x27;btn_text&amp;#x27;, &amp;#x27;Read it now.&amp;#x27;), (&amp;#x27;href&amp;#x27;, &amp;#x27;https://cloud.google.com/transform/in-the-clouds-omid-ashtari-kult-gg-interview-ai-companion-for-gamers&amp;#x27;), (&amp;#x27;image&amp;#x27;, &amp;lt;GAEImage: omid-ashtari-kult-gg-in-the-clouds-portrait&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The lightest Gemini Flash tier handles high-volume, repetitive work, where we make thousands of small calls for every game we add. Gemini Flash runs every conversational turn. It works out what the player is asking and writes an answer grounded in our knowledge of that game, fast enough to keep up with play. The latest and most advanced Gemini models handle the rare, heavy reasoning we do once per game.&lt;/span&gt;&lt;/p&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Having that range on one API surface matters to a small team. The latest Gemini Flash models in particular sit at a point of price, speed, and quality that we have not found elsewhere, and they are the reason an always-on gaming companion works as a consumer product.&lt;/span&gt;&lt;/p&gt;
@@ -2852,7 +3320,7 @@
 &lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;Gather context and plan\r\n  -&amp;gt; Parallel specialist sessions (concerns + dismissed concerns)\r\n  -&amp;gt; Triage\r\n  -&amp;gt; Per-bug deep checks\r\n  -&amp;gt; Review report&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfaf5ec150&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;Gather context and plan\r\n  -&amp;gt; Parallel specialist sessions (concerns + dismissed concerns)\r\n  -&amp;gt; Triage\r\n  -&amp;gt; Per-bug deep checks\r\n  -&amp;gt; Review report&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddc1190190&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Notes on each step:&lt;/span&gt;&lt;/p&gt;
 &lt;ol&gt;
@@ -3731,7 +4199,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Here’s a quick example showing how you can classify customer feedback directly within a SQL query:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SET google_ml_integration.enable_preview_ai_functions = TRUE;\r\n\r\nCREATE TABLE product_reviews (id INT, review TEXT);\r\n\r\nINSERT INTO product_reviews VALUES\r\n(1, &amp;#x27;Fantastic, would buy again!&amp;#x27;),\r\n(2, &amp;#x27;Broken on arrival.&amp;#x27;),\r\n(3, &amp;#x27;Mediocre, not worth the price.&amp;#x27;);\r\n\r\nSELECT unnest(\r\n  ai.classify(\r\n    inputs =&amp;gt; ARRAY(SELECT review FROM product_reviews ORDER BY id),\r\n    categories =&amp;gt; ARRAY[\r\n      [&amp;#x27;positive&amp;#x27;, &amp;#x27;Good sentiment&amp;#x27;],\r\n      [&amp;#x27;neutral&amp;#x27;, &amp;#x27;Neither good nor bad sentiment&amp;#x27;],\r\n      [&amp;#x27;negative&amp;#x27;, &amp;#x27;Bad sentiment&amp;#x27;]\r\n    ],\r\n    batch_size =&amp;gt; 5\r\n  )\r\n) AS sentiment;\r\n\r\n-- Expected Output:\r\n-- sentiment\r\n-- ---------\r\n-- positive\r\n-- negative\r\n-- negative&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfbcad77d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;quot;SET google_ml_integration.enable_preview_ai_functions = TRUE;\r\n\r\nCREATE TABLE product_reviews (id INT, review TEXT);\r\n\r\nINSERT INTO product_reviews VALUES\r\n(1, &amp;#x27;Fantastic, would buy again!&amp;#x27;),\r\n(2, &amp;#x27;Broken on arrival.&amp;#x27;),\r\n(3, &amp;#x27;Mediocre, not worth the price.&amp;#x27;);\r\n\r\nSELECT unnest(\r\n  ai.classify(\r\n    inputs =&amp;gt; ARRAY(SELECT review FROM product_reviews ORDER BY id),\r\n    categories =&amp;gt; ARRAY[\r\n      [&amp;#x27;positive&amp;#x27;, &amp;#x27;Good sentiment&amp;#x27;],\r\n      [&amp;#x27;neutral&amp;#x27;, &amp;#x27;Neither good nor bad sentiment&amp;#x27;],\r\n      [&amp;#x27;negative&amp;#x27;, &amp;#x27;Bad sentiment&amp;#x27;]\r\n    ],\r\n    batch_size =&amp;gt; 5\r\n  )\r\n) AS sentiment;\r\n\r\n-- Expected Output:\r\n-- sentiment\r\n-- ---------\r\n-- positive\r\n-- negative\r\n-- negative&amp;quot;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb957d90&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Extracting structured JSON with ai.extract&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;ai.extract&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; function transforms unstructured text into structured JSON data matching your target schema — specified as a JSON schema or a text list of fields. It handles system instructions internally, saving you from writing prompt templates or response parsers.&lt;/span&gt;&lt;/p&gt;
@@ -3750,7 +4218,7 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Here’s an example extracting clinical fields from free-form medical notes:&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;div class="block-code"&gt;&lt;dl&gt;
     &lt;dt&gt;code_block&lt;/dt&gt;
-    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;SET google_ml_integration.enable_preview_ai_functions = TRUE;\r\n\r\nSELECT ai.extract( \r\n  input =&amp;gt; \&amp;#x27;Patient Jane Smith, 52 years old, visited the clinic on Oct 25. She is currently experiencing a mild fever, persistent cough, and severe body aches. The doctor prescribed Ibuprofen and Amoxicillin.\&amp;#x27;,\r\n  output_schema =&amp;gt; \&amp;#x27;{\r\n      &amp;quot;patient_name&amp;quot;: {&amp;quot;type&amp;quot;: &amp;quot;string&amp;quot;},\r\n      &amp;quot;age&amp;quot;: {&amp;quot;type&amp;quot;: &amp;quot;integer&amp;quot;},\r\n      &amp;quot;symptoms&amp;quot;: {\r\n        &amp;quot;type&amp;quot;: &amp;quot;array&amp;quot;,\r\n        &amp;quot;items&amp;quot;: {&amp;quot;type&amp;quot;: &amp;quot;string&amp;quot;}\r\n      },\r\n      &amp;quot;prescribed_medications&amp;quot;: {\r\n        &amp;quot;type&amp;quot;: &amp;quot;array&amp;quot;,\r\n        &amp;quot;items&amp;quot;: {&amp;quot;type&amp;quot;: &amp;quot;string&amp;quot;}\r\n      }\r\n    }\&amp;#x27;\r\n);\r\n\r\n--- Expected output    \r\n-- {\r\n--   &amp;quot;patient_name&amp;quot;: &amp;quot;Jane Smith&amp;quot;,\r\n--   &amp;quot;age&amp;quot;: 52,\r\n--   &amp;quot;symptoms&amp;quot;: [\r\n--     &amp;quot;mild fever&amp;quot;,\r\n--     &amp;quot;persistent cough&amp;quot;,\r\n--     &amp;quot;severe body aches&amp;quot;\r\n--   ],\r\n--   &amp;quot;prescribed_medications&amp;quot;: [\r\n--     &amp;quot;Ibuprofen&amp;quot;,\r\n--     &amp;quot;Amoxicillin&amp;quot;\r\n--   ]\r\n-- }&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fbfae25a6d0&amp;gt;)])]&amp;gt;&lt;/dd&gt;
+    &lt;dd&gt;&amp;lt;ListValue: [StructValue([(&amp;#x27;code&amp;#x27;, &amp;#x27;SET google_ml_integration.enable_preview_ai_functions = TRUE;\r\n\r\nSELECT ai.extract( \r\n  input =&amp;gt; \&amp;#x27;Patient Jane Smith, 52 years old, visited the clinic on Oct 25. She is currently experiencing a mild fever, persistent cough, and severe body aches. The doctor prescribed Ibuprofen and Amoxicillin.\&amp;#x27;,\r\n  output_schema =&amp;gt; \&amp;#x27;{\r\n      &amp;quot;patient_name&amp;quot;: {&amp;quot;type&amp;quot;: &amp;quot;string&amp;quot;},\r\n      &amp;quot;age&amp;quot;: {&amp;quot;type&amp;quot;: &amp;quot;integer&amp;quot;},\r\n      &amp;quot;symptoms&amp;quot;: {\r\n        &amp;quot;type&amp;quot;: &amp;quot;array&amp;quot;,\r\n        &amp;quot;items&amp;quot;: {&amp;quot;type&amp;quot;: &amp;quot;string&amp;quot;}\r\n      },\r\n      &amp;quot;prescribed_medications&amp;quot;: {\r\n        &amp;quot;type&amp;quot;: &amp;quot;array&amp;quot;,\r\n        &amp;quot;items&amp;quot;: {&amp;quot;type&amp;quot;: &amp;quot;string&amp;quot;}\r\n      }\r\n    }\&amp;#x27;\r\n);\r\n\r\n--- Expected output    \r\n-- {\r\n--   &amp;quot;patient_name&amp;quot;: &amp;quot;Jane Smith&amp;quot;,\r\n--   &amp;quot;age&amp;quot;: 52,\r\n--   &amp;quot;symptoms&amp;quot;: [\r\n--     &amp;quot;mild fever&amp;quot;,\r\n--     &amp;quot;persistent cough&amp;quot;,\r\n--     &amp;quot;severe body aches&amp;quot;\r\n--   ],\r\n--   &amp;quot;prescribed_medications&amp;quot;: [\r\n--     &amp;quot;Ibuprofen&amp;quot;,\r\n--     &amp;quot;Amoxicillin&amp;quot;\r\n--   ]\r\n-- }&amp;#x27;), (&amp;#x27;language&amp;#x27;, &amp;#x27;&amp;#x27;), (&amp;#x27;caption&amp;#x27;, &amp;lt;wagtail.rich_text.RichText object at 0x7fddbb6d9b10&amp;gt;)])]&amp;gt;&lt;/dd&gt;
 &lt;/dl&gt;&lt;/div&gt;
 &lt;div class="block-paragraph_advanced"&gt;&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Speeding up queries with smart batching&lt;/strong&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Running AI evaluations row-by-row can slow down query execution. AlloyDB addresses this with smart batching for AI functions. When you use &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;ai.classify&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; or &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;ai.extract&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; in SQL &lt;/span&gt;&lt;code style="vertical-align: baseline;"&gt;WHERE&lt;/code&gt;&lt;span style="vertical-align: baseline;"&gt; clause expressions, the database engine automatically groups inputs into optimized micro-batches before sending them to Gemini Enterprise Agent Platform models.&lt;/span&gt;&lt;/p&gt;
@@ -4031,336 +4499,4 @@
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Google is both a frontier AI lab and an enterprise cloud. &lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;Gemini for healthcare runs on Google Cloud’s secure infrastructure and is built to support HIPAA compliance&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt;. Clinical data, prompts, and generated outputs remain within your organization’s governed environment and are never used to train or fine-tune Google’s foundation models. Outputs are grounded in clinical records, plan policies, and your organization’s approved guidelines and evidence, with traceable citations and audit logging that give clinical, compliance, and IT leaders visibility and control. And because we operate the full stack, from infrastructure and models through security and the application layer, we can optimize performance, reliability, and cost together, routing high-volume administrative tasks to fast, low-cost models and reserving high-reasoning models for complex clinical and operational analysis, so organizations can scale AI across the enterprise without scaling spend at the same rate.&lt;/span&gt;&lt;/p&gt;
 &lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;This is just the beginning&lt;/span&gt;&lt;/h3&gt;
 &lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;The launch of Gemini for healthcare marks another step in our commitment to bring the best of Gemini to every professional and every workflow, natively tailored to the way their industry works.&lt;/span&gt;&lt;/p&gt;
-&lt;p&gt;&lt;a href="https://cloud.google.com/gemini/healthcare"&gt;&lt;strong style="text-decoration: underline; vertical-align: baseline;"&gt;Gemini for healthcare&lt;/strong&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; is available in &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;preview&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; in the U.S. today, joining our expanding suite of purpose-built solutions for&lt;/span&gt; &lt;a href="https://cloud.google.com/ai/legal"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;legal&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, &lt;/span&gt;&lt;a href="https://cloud.google.com/ai/financial-services"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;financial services&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, and &lt;/span&gt;&lt;a href="https://cloud.google.com/gemini-enterprise/gov"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;government services&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;.&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; We invite leaders across health systems, medical groups, health plan providers, and payers to explore how Gemini can transform their most critical clinical and operational workflows. &lt;/span&gt;&lt;/p&gt;&lt;/div&gt;</description><pubDate>Tue, 10 Nov 2026 12:00:00 +0000</pubDate><guid>https://cloud.google.com/blog/products/ai-machine-learning/gemini-for-healthcare/</guid><category>Healthcare &amp; Life Sciences</category><category>AI &amp; Machine Learning</category><media:content height="540" url="https://storage.googleapis.com/gweb-cloudblog-publish/images/Industry_headers.max-600x600.png" width="540"></media:content><og xmlns:og="http://ogp.me/ns#"><type>article</type><title>Introducing Gemini for healthcare</title><description></description><image>https://storage.googleapis.com/gweb-cloudblog-publish/images/Industry_headers.max-600x600.png</image><site_name>Google</site_name><url>https://cloud.google.com/blog/products/ai-machine-learning/gemini-for-healthcare/</url></og><author xmlns:author="http://www.w3.org/2005/Atom"><name>Thomas Kurian</name><title>CEO, Google Cloud</title><department></department><company></company></author></item><item><title>New survey finds enterprises trapped between legacy software and AI modernization</title><link>https://cloud.google.com/blog/products/ai-machine-learning/new-survey-finds-enterprises-trapped-between-legacy-software-and-ai-modernization/</link><description>&lt;div class="block-paragraph"&gt;&lt;p data-block-key="0j15w"&gt;Throughout my career in cybersecurity and infrastructure protection — both in government and now at Google Cloud — I have consistently seen that friction between new and existing technology is often a barrier to progress. A new piece of software or service may work wonderfully on its own but then it’s placed within a complex, interconnected IT environment and lost in the operational inertia.&lt;/p&gt;&lt;p data-block-key="2dd6j"&gt;Today, enterprise technology is experiencing a historic transformation. Organizations globally are moving beyond integrating AI and LLMs, and are now utilizing AI to power autonomous, agentic workflows. Nearly 90% of the Fortune 100 are already using Gemini Enterprise to build, scale and govern agents. But as AI systems begin to plan, execute multi-step processes, and work alongside human teams, leaders are confronting this same tension between cutting-edge and legacy technology.&lt;/p&gt;&lt;p data-block-key="k56f"&gt;To understand how existing technology environments shape an organization’s ability to operationalize AI, Google Cloud partnered with Hypothesis Group to survey 1,250 enterprise IT and business decision-makers across the United States. The &lt;a href="https://services.google.com/fh/files/misc/the_innovation_paradox2026.pdf" target="_blank"&gt;findings&lt;/a&gt; reveal a critical paradox: the legacy software systems enterprises rely on to deliver technology to their employees are simultaneously functioning as an innovation tax, actively holding back the AI transformation leaders are trying to achieve.&lt;/p&gt;&lt;/div&gt;
-&lt;div class="block-image_full_width"&gt;
-
-
-
-
-
-
-  
-    &lt;div class="article-module h-c-page"&gt;
-      &lt;div class="h-c-grid"&gt;
-  
-
-    &lt;figure class="article-image--large
-      
-      
-        h-c-grid__col
-        h-c-grid__col--6 h-c-grid__col--offset-3
-        
-        
-      "
-      &gt;
-
-      
-      
-        
-        &lt;img
-            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/image_1_legacy_software_blog_8uCnV8N.max-1000x1000.png"
-        
-          alt="image 1_legacy software blog"&gt;
-        
-        &lt;/a&gt;
-      
-    &lt;/figure&gt;
-
-  
-      &lt;/div&gt;
-    &lt;/div&gt;
-  
-
-
-
-
-&lt;/div&gt;
-&lt;div class="block-paragraph_with_image"&gt;&lt;div class="article-module h-c-page"&gt;
-  &lt;div class="h-c-grid uni-paragraph-wrap"&gt;
-    &lt;div class="uni-paragraph
-      h-c-grid__col h-c-grid__col--8 h-c-grid__col-m--6 h-c-grid__col-l--6
-      h-c-grid__col--offset-2 h-c-grid__col-m--offset-3 h-c-grid__col-l--offset-3"&gt;
-
-      
-
-
-
-
-
-
-  
-
-    &lt;figure class="article-image--wrap-medium
-      
-      "
-      &gt;
-
-      
-      
-        
-        &lt;img
-            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/image2_legacysoftwareblog.max-1000x1000.png"
-        
-          alt="image2_legacysoftwareblog"&gt;
-        
-        &lt;/a&gt;
-      
-    &lt;/figure&gt;
-
-  
-
-
-
-
-
-      &lt;h2 data-block-key="gxxf9"&gt;&lt;b&gt;Legacy IT’s operational toll&lt;/b&gt;&lt;/h2&gt;&lt;p data-block-key="33fbt"&gt;In our study, we defined “legacy” technology as software running locally on computers and servers rather than natively in the cloud. Across industries, decision-makers report that maintaining this footprint exerts a constant friction on their AI ambitions.&lt;/p&gt;&lt;p data-block-key="3bh5m"&gt;The consequences to AI are not theoretical. Nearly half (49%) of respondents report that relying on on-premises software has actively delayed, reduced in scope, paused or canceled AI or other technology initiatives.&lt;/p&gt;&lt;p data-block-key="c0v5b"&gt;Digging deeper, routine patch application and maintenance emerged as a primary operational bottleneck. As AI-enabled vulnerability discovery accelerates, the rate at which flaws are surfaced in legacy codebases has outpaced what human security teams can realistically address.&lt;/p&gt;&lt;p data-block-key="b8m0m"&gt;This creates a zero-sum game between routine maintenance of legacy systems and AI modernization. Instead of directing engineer cycles toward AI modernization, IT teams are spending their time and resources on maintaining legacy systems.&lt;/p&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-&lt;/div&gt;
-
-&lt;/div&gt;
-&lt;div class="block-paragraph_advanced"&gt;&lt;div data-draftjs-conductor-fragment="{&amp;quot;blocks&amp;quot;:[{&amp;quot;key&amp;quot;:&amp;quot;4uskt&amp;quot;,&amp;quot;text&amp;quot;:&amp;quot;Enterprise monoculture&amp;quot;,&amp;quot;type&amp;quot;:&amp;quot;header-two&amp;quot;,&amp;quot;depth&amp;quot;:0,&amp;quot;inlineStyleRanges&amp;quot;:[{&amp;quot;offset&amp;quot;:0,&amp;quot;length&amp;quot;:22,&amp;quot;style&amp;quot;:&amp;quot;BOLD&amp;quot;}],&amp;quot;entityRanges&amp;quot;:[],&amp;quot;data&amp;quot;:{}},{&amp;quot;key&amp;quot;:&amp;quot;ehg19&amp;quot;,&amp;quot;text&amp;quot;:&amp;quot;Why do organizations continue to rely on legacy environments that constrain their modernization? As our research shows, it is not necessarily architectural preference — but the result of vendor lock-in.&amp;quot;,&amp;quot;type&amp;quot;:&amp;quot;unstyled&amp;quot;,&amp;quot;depth&amp;quot;:0,&amp;quot;inlineStyleRanges&amp;quot;:[],&amp;quot;entityRanges&amp;quot;:[],&amp;quot;data&amp;quot;:{}},{&amp;quot;key&amp;quot;:&amp;quot;e3u40&amp;quot;,&amp;quot;text&amp;quot;:&amp;quot;Beyond narrowing technology choice, deep provider dependence introduces commercial constraints. In our study, 39% of decision-makers report that reliance on legacy software and cloud providers forces them to navigate complex licensing rules or contracts, or limited negotiating flexibility.&amp;quot;,&amp;quot;type&amp;quot;:&amp;quot;unstyled&amp;quot;,&amp;quot;depth&amp;quot;:0,&amp;quot;inlineStyleRanges&amp;quot;:[],&amp;quot;entityRanges&amp;quot;:[],&amp;quot;data&amp;quot;:{}},{&amp;quot;key&amp;quot;:&amp;quot;c5p0b&amp;quot;,&amp;quot;text&amp;quot;:&amp;quot;Even more concerning is the systemic operational risk created by single-vendor concentration. Concentrating operating systems, productivity applications, cloud hosting and emerging AI models within a single vendor's monoculture creates an immense single point of failure. An autonomous AI agent is only as secure as the operating system and network it traverses. When that underlying stack is vulnerable, organizations are not deploying resilient intelligence; they are expanding their attack surface.&amp;quot;,&amp;quot;type&amp;quot;:&amp;quot;unstyled&amp;quot;,&amp;quot;depth&amp;quot;:0,&amp;quot;inlineStyleRanges&amp;quot;:[],&amp;quot;entityRanges&amp;quot;:[],&amp;quot;data&amp;quot;:{}}],&amp;quot;entityMap&amp;quot;:{}}"&gt;
-&lt;h2 class="public-DraftStyleDefault-block public-DraftStyleDefault-ltr" data-offset-key="gxxf9-0-0"&gt;&lt;span data-offset-key="gxxf9-0-0"&gt;Enterprise monoculture&lt;/span&gt;&lt;/h2&gt;
-&lt;div class="Draftail-block--unstyled" data-block="true" data-editor="ec792" data-offset-key="d3l9g-0-0"&gt;
-&lt;div class="public-DraftStyleDefault-block public-DraftStyleDefault-ltr" data-offset-key="d3l9g-0-0"&gt;&lt;span data-offset-key="d3l9g-0-0"&gt;Why do organizations continue to rely on legacy environments that constrain their modernization? As our research shows, it is not necessarily architectural preference — but the result of vendor lock-in.&lt;/span&gt;&lt;/div&gt;
-&lt;div class="public-DraftStyleDefault-block public-DraftStyleDefault-ltr" data-offset-key="d3l9g-0-0"&gt; &lt;/div&gt;
-&lt;/div&gt;
-&lt;div class="Draftail-block--unstyled" data-block="true" data-editor="ec792" data-offset-key="d8vqf-0-0"&gt;
-&lt;div class="public-DraftStyleDefault-block public-DraftStyleDefault-ltr" data-offset-key="d8vqf-0-0"&gt;&lt;span data-offset-key="d8vqf-0-0"&gt;Beyond narrowing technology choice, deep provider dependence introduces commercial constraints. In our study, 39% of decision-makers report that reliance on legacy software and cloud providers forces them to navigate complex licensing rules or contracts, or limited negotiating flexibility.&lt;/span&gt;&lt;/div&gt;
-&lt;div class="public-DraftStyleDefault-block public-DraftStyleDefault-ltr" data-offset-key="d8vqf-0-0"&gt; &lt;/div&gt;
-&lt;/div&gt;
-&lt;div class="Draftail-block--unstyled" data-block="true" data-editor="ec792" data-offset-key="atpp5-0-0"&gt;
-&lt;div class="public-DraftStyleDefault-block public-DraftStyleDefault-ltr" data-offset-key="atpp5-0-0"&gt;&lt;span data-offset-key="atpp5-0-0"&gt;Even more concerning is the systemic operational risk created by single-vendor concentration. Concentrating operating systems, productivity applications, cloud hosting and emerging AI models within a single vendor's monoculture creates an immense single point of failure. An autonomous AI agent is only as secure as the operating system and network it traverses. When that underlying stack is vulnerable, organizations are not deploying resilient intelligence; they are expanding their attack surface.&lt;/span&gt;&lt;/div&gt;
-&lt;/div&gt;
-&lt;/div&gt;&lt;/div&gt;
-&lt;div class="block-image_full_width"&gt;
-
-
-
-
-
-
-  
-    &lt;div class="article-module h-c-page"&gt;
-      &lt;div class="h-c-grid"&gt;
-  
-
-    &lt;figure class="article-image--large
-      
-      
-        h-c-grid__col
-        h-c-grid__col--6 h-c-grid__col--offset-3
-        
-        
-      "
-      &gt;
-
-      
-      
-        
-        &lt;img
-            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/The_Innovation_Paradox_10.max-1000x1000.png"
-        
-          alt="The_Innovation_Paradox_10"&gt;
-        
-        &lt;/a&gt;
-      
-    &lt;/figure&gt;
-
-  
-      &lt;/div&gt;
-    &lt;/div&gt;
-  
-
-
-
-
-&lt;/div&gt;
-&lt;div class="block-paragraph"&gt;&lt;h2 data-block-key="u3pmh"&gt;&lt;b&gt;Customer choice&lt;/b&gt;&lt;/h2&gt;&lt;p data-block-key="52is9"&gt;The solution to vendor lock-in is straightforward: enterprise buyers and policymakers must ensure organizations have genuine choice and interoperability in their software, cloud and AI architectures.&lt;/p&gt;&lt;p data-block-key="8bpsg"&gt;Furthermore, 80% of leaders agree that a provider’s installed base should not determine which AI technology an organization uses, while 78% believe that the providers who led the previous era of enterprise technology may not be best positioned to lead the AI era. Organizations want the freedom to choose best-of-breed intelligence on its own merits, rather than accepting bundled defaults tied to legacy desktop software.&lt;/p&gt;&lt;/div&gt;
-&lt;div class="block-image_full_width"&gt;
-
-
-
-
-
-
-  
-    &lt;div class="article-module h-c-page"&gt;
-      &lt;div class="h-c-grid"&gt;
-  
-
-    &lt;figure class="article-image--large
-      
-      
-        h-c-grid__col
-        h-c-grid__col--6 h-c-grid__col--offset-3
-        
-        
-      "
-      &gt;
-
-      
-      
-        
-        &lt;img
-            src="https://storage.googleapis.com/gweb-cloudblog-publish/images/image4_legacysoftwareblog.max-1000x1000.png"
-        
-          alt="image4_legacysoftwareblog"&gt;
-        
-        &lt;/a&gt;
-      
-    &lt;/figure&gt;
-
-  
-      &lt;/div&gt;
-    &lt;/div&gt;
-  
-
-
-
-
-&lt;/div&gt;
-&lt;div class="block-paragraph"&gt;&lt;h2 data-block-key="zlv93"&gt;Accelerate agentic technology&lt;/h2&gt;&lt;p data-block-key="e8jur"&gt;Delivering this level of autonomous agility across the enterprise requires modern technology built to support the agentic era. Here are a few ideas to get there:&lt;/p&gt;&lt;ul&gt;&lt;li data-block-key="etct5"&gt;&lt;b&gt;Demand architectural and provider choice:&lt;/b&gt; AI and cloud must never be held hostage by the legacy software running local servers, email or desktop operating systems. Organizations need the commercial and architectural freedom to select best-of-breed IT on its own merits.&lt;/li&gt;&lt;li data-block-key="f9uee"&gt;&lt;b&gt;Commit to secure-by-design foundations:&lt;/b&gt; The industry must move past the broken cycle of releasing insecure software and patching it after the fact. Software manufacturers must engineer durable, resilient architectures where entire vulnerability classes are eliminated before code ever ships — relieving understaffed IT teams from perpetual applying routine but necessary patches.&lt;/li&gt;&lt;li data-block-key="604u7"&gt;&lt;b&gt;Deploy AI-driven defense to remediate legacy debt:&lt;/b&gt; For the millions of lines of vulnerable legacy software already running in production, organizations must shift from manual triage to proactive, AI-assisted defense. By deploying platforms like Security Command Center and Mandiant threat analytics, teams can use intelligence to continuously surface active exploit paths, prioritize critical exposure and automate remediation across complex, hybrid environments.&lt;/li&gt;&lt;/ul&gt;&lt;p data-block-key="8lnv9"&gt;The promise of agentic AI is to help automate friction away, and accelerate human ingenuity. But that future cannot be built on top of software designed decades ago. As IT leaders plan their roadmaps, it is time to ask: Is your technology foundation accelerating your future, or are you paying a maintenance tax just to keep the past running?&lt;/p&gt;&lt;p data-block-key="8ruvr"&gt;Learn more about the research &lt;a href="https://services.google.com/fh/files/misc/the_innovation_paradox2026.pdf" target="_blank"&gt;here&lt;/a&gt;.&lt;/p&gt;&lt;/div&gt;</description><pubDate>Mon, 09 Nov 2026 17:00:00 +0000</pubDate><guid>https://cloud.google.com/blog/products/ai-machine-learning/new-survey-finds-enterprises-trapped-between-legacy-software-and-ai-modernization/</guid><category>AI &amp; Machine Learning</category><og xmlns:og="http://ogp.me/ns#"><type>article</type><title>New survey finds enterprises trapped between legacy software and AI modernization</title><description></description><site_name>Google</site_name><url>https://cloud.google.com/blog/products/ai-machine-learning/new-survey-finds-enterprises-trapped-between-legacy-software-and-ai-modernization/</url></og><author xmlns:author="http://www.w3.org/2005/Atom"><name>Jeanette Manfra </name><title>VP, Head of Risk &amp; Compliance</title><department></department><company></company></author></item><item><title>GKE dynamic slicing for higher resilience, and efficiency for TPUs</title><link>https://cloud.google.com/blog/products/containers-kubernetes/gke-dynamic-slicing-on-tpus/</link><description>&lt;div class="block-paragraph_advanced"&gt;&lt;p&gt;&lt;span&gt;&lt;span style="vertical-align: baseline;"&gt;Running large-scale AI workloads on TPU and Google Kubernetes Engine (GKE) requires infrastructure that adapts as fast as your models change. To help, dynamic slicing decouples logical TPU slice formation from physical nodepool provisioning. Compared to creating a static nodepool for each TPU slice, dynamic slicing reduces AI workload startup times by up to &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;5x&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; and workload recovery by &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;4.5x &lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;— maximizing TPU goodput, efficiency, and workload resilience at scale. GKE dynamic slicing is generally available.&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;
-&lt;h3&gt;&lt;span style="vertical-align: baseline;"&gt;Beyond one workload, one nodepool &lt;/span&gt;&lt;/h3&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Previously, managing TPU capacity at GKE standard required separate, fixed TPU slice topology nodepools, increasing startup times and complexity while preventing multi-host nodepools from hosting multiple AI workloads. Changing workload needs meant manually deleting and recreating nodepools. Additionally, this tight coupling created large failure domains where a single hardware fault crashed an entire slice, slowing recovery while reprovisioning.&lt;/span&gt;&lt;/p&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;To overcome these challenges, we built GKE dynamic slicing, which decouples physical hardware provisioning from logical slice formation, dynamically stitching together TPU cubes using TPU optical circuit switching (OCS) technology to form various larger slice topologies (super-slicing), or partitioning TPU cubes into smaller slices for multiple workloads to run inside a nodepool (sub-slicing). By enabling workloads to assemble custom TPU slice topologies on demand without having to delete and recreate static nodepools, dynamic slicing reduces job startup latency, limits the blast radius of hardware failures, accelerates recovery of workloads, and improves fleet utilization and efficiency. &lt;/span&gt;&lt;/p&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Dynamic slicing delivers several key improvements for platform teams:&lt;/span&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
-&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Zero-downtime topology agility:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; Completely eliminates the rigid "delete-and-create" nodepool cycle, allowing to dynamically stitch together TPU cubes (16 VMs nodepools) to form large TPU slices, or carve out smaller-slices on the fly as an AI workload is submitted.&lt;/span&gt;&lt;/p&gt;
-&lt;/li&gt;
-&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
-&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Up to 5x faster job startup:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; Slashes job startup times by up to five times by instantly assembling logical slice topologies from pre-provisioned TPU nodepools instead of waiting for a slow, new nodepool deployment.&lt;/span&gt;&lt;/p&gt;
-&lt;/li&gt;
-&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
-&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Improved fleet utilization:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; Improves resource efficiency and eliminates idle capacity by enabling multi-tenant packing of smaller workloads within nodepools. Additionally, it lets you provision partially healthy nodepools. This way, you can utilize healthy hosts that would otherwise be unavailable.&lt;/span&gt;&lt;/p&gt;
-&lt;/li&gt;
-&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
-&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Up to 4.5x faster recovery and fault tolerance:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; Accelerates recovery by isolating large slice failures to a TPU cube (a 16-VM 4x4x4 slice topology) and swapping unhealthy cubes in one to two minutes. &lt;/span&gt;&lt;/p&gt;
-&lt;/li&gt;
-&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
-&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Enhanced visibility and control:&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; Offers comprehensive insight into potential TPU partitions (slices) within each cube, covering real-time health and usage metrics to facilitate proactive, optimized workload scheduling.&lt;/span&gt;&lt;/p&gt;
-&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Dynamic slicing architecture&lt;/strong&gt;&lt;/h3&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;GKE dynamic slicing is offered in two forms: super-slicing, to create larger scale TPU slices that exceed the size of a single TPU cube; and sub-slicing, which provisions smaller, independent slices from a single cube.&lt;/span&gt;&lt;/p&gt;
-&lt;h4&gt;&lt;span style="vertical-align: baseline;"&gt;Dynamic super-slicing&lt;/span&gt;&lt;/h4&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;GKE dynamic super-slicing utilizes TPU optical circuit switching (OCS) technology to dynamically connect TPU cubes (consisting of 16 VMs configured in a 4x4x4 slice topology) at the time of workload scheduling. By altering the OCS network configuration dynamically, larger slice topologies are created and tailored to the workload slice needs outlined in the Kubernetes workload manifest, significantly enhancing operational efficiency.&lt;/span&gt;&lt;/p&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Super-slicing fundamentally relies on a baseline conversion of all available TPU capacity into uniform nodepools composed of 16-VM (4x4x4) TPU cubes. When a TPU slice topology is specified in Kubernetes workload YAML file, the GKE scheduler (or your custom scheduler) identifies the request and instantiates slice creation. This process uses the TPU &lt;/span&gt;&lt;a href="http://cloud.google.com/blog/topics/systems/the-evolution-of-googles-jupiter-data-center-network?e=48754805"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;optical circuit switch&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; to stitch multiple 4x4x4 cubes together, dynamically instantiating the targeted slice topology and scheduling the workload directly onto the newly established super-slice. &lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
-&lt;div class="block-image_full_width"&gt;
-
-
-
-
-
-
-  
-    &lt;div class="article-module h-c-page"&gt;
-      &lt;div class="h-c-grid"&gt;
-  
-
-    &lt;figure class="article-image--large
-      
-      
-        h-c-grid__col
-        h-c-grid__col--6 h-c-grid__col--offset-3
-        
-        
-      "
-      &gt;
-
-      
-      
-        
-        &lt;img
-            src="https://storage.googleapis.com/gweb-cloudblog-publish/original_images/1._SUperSliceVisualizer_compressed.gif"
-        
-          alt="1. SUperSliceVisualizer_compressed"&gt;
-        
-        &lt;/a&gt;
-      
-        &lt;figcaption class="article-image__caption "&gt;&lt;p data-block-key="fwbyo"&gt;How a 4x4x16 super slice (comprising 64 Ironwood VMs and 256 total chips) is formed using four Ironwood cubes (also provisioned as GKE nodepools). At runtime, the slice is created dynamically by stitching together the TPU network across all TPU chips in these four cubes.&lt;/p&gt;&lt;/figcaption&gt;
-      
-    &lt;/figure&gt;
-
-  
-      &lt;/div&gt;
-    &lt;/div&gt;
-  
-
-
-
-
-&lt;/div&gt;
-&lt;div class="block-paragraph_advanced"&gt;&lt;h4&gt;&lt;span style="vertical-align: baseline;"&gt;Dynamic sub-slicing&lt;/span&gt;&lt;/h4&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Dynamic sub-slicing partitions a single, pre-provisioned TPU cube (16 VM nodepool) into smaller, independent sub-slices on demand. You can manage a single pool of uniform TPU cubes and partition them on demand. With this approach, multiple distinct jobs with completely different slice topology requirements can run concurrently and fully isolated inside the same physical TPU cube, boosting overall resource utilization and allowing you to salvage and run workloads on healthy partitions, even if a portion of the cube is unhealthy.&lt;/span&gt;&lt;/p&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;When a workload is scheduled, sub-slicing dynamically parses its specific slice topology requirements from the incoming Kubernetes manifest. It then locates healthy partitions within the cubes, activates the high-speed Inter-Chip Interconnect (ICI) network to form sub-slices, and deploys the workload onto the newly created slice. Upon workload completion, the scheduler automatically deconstructs ("deforms") the slice and returns the partitions to the shared pool, making them immediately available for future workloads without having to recreate the GKE nodepool.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
-&lt;div class="block-image_full_width"&gt;
-
-
-
-
-
-
-  
-    &lt;div class="article-module h-c-page"&gt;
-      &lt;div class="h-c-grid"&gt;
-  
-
-    &lt;figure class="article-image--large
-      
-      
-        h-c-grid__col
-        h-c-grid__col--6 h-c-grid__col--offset-3
-        
-        
-      "
-      &gt;
-
-      
-      
-        
-        &lt;img
-            src="https://storage.googleapis.com/gweb-cloudblog-publish/original_images/2._dynamic_sub_slicing_visualization.gif"
-        
-          alt="2. dynamic_sub_slicing_visualization"&gt;
-        
-        &lt;/a&gt;
-      
-        &lt;figcaption class="article-image__caption "&gt;&lt;p data-block-key="hvrvr"&gt;How GKE sub-slicing dynamically partitions a 16-host TPU cube into smaller, independent slices (e.g., 2x2x4 with 16 chips down to 2x2x2) for optimal utilization of TPU resources.&lt;/p&gt;&lt;/figcaption&gt;
-      
-    &lt;/figure&gt;
-
-  
-      &lt;/div&gt;
-    &lt;/div&gt;
-  
-
-
-
-
-&lt;/div&gt;
-&lt;div class="block-paragraph_advanced"&gt;&lt;h4&gt;&lt;span style="vertical-align: baseline;"&gt;Customer use cases&lt;/span&gt;&lt;/h4&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;You can leverage dynamic slicing to form massive TPU slice topologies to meet large scale training, ranging from large 8,000-chip single slices to multi-slices of multiple thousands of chips, down to single-host four-chip configurations. This supports a wide variety of heterogeneous AI workloads within the same environment. Designed for the demands of largest-scale workloads, &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;dynamic slicing&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; delivers resiliency and operational efficiency for AI workloads running across thousands of accelerators. &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;Sub-slicing&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; offers the versatility to efficiently scale inference workloads ranging from small to large-scale deployments.  &lt;/span&gt;&lt;/p&gt;
-&lt;h4&gt;&lt;span style="vertical-align: baseline;"&gt;Dynamic slicing scheduler for GKE &lt;/span&gt;&lt;/h4&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;GKE provides deployable schedulers optimized for dynamic slicing, or you can use your own custom scheduler to manage workload placement. This flexibility allows for intelligent workload scheduling based on proactive health status monitoring. See more in our &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dynamic-slicing"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;documentation&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;.&lt;/span&gt;&lt;/p&gt;
-&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Getting started&lt;/strong&gt;&lt;/h3&gt;
-&lt;h4&gt;&lt;span style="vertical-align: baseline;"&gt;Pre-provision nodepools&lt;/span&gt;&lt;/h4&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;To get started, you must perform a one-time activity of pre-provisioning TPU capacity into nodepools of 16 VMs each (maps to a TPU cube or sub-block). This baseline conversion allows for dynamic stitching of these units into custom slice topologies on demand. &lt;/span&gt;&lt;/p&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Dynamic slicing introduces a new type of nodepools called an incremental provisioning nodepool. An incremental provisioning nodepool is a fault-tolerant model that supersedes the traditional "all-or-nothing" approach for creating TPU slices. GKE provisions the nodepool using all available healthy hosts even if some hosts in a 4x4x4 (16 VM) slice are faulty. The system continuously reconciles state, automatically adding pending nodes once faulty hosts recover.&lt;/span&gt;&lt;/p&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;This setup is a prerequisite for dynamic sub-slicing, as it allows the high-speed ICI network mesh to be dynamically configured. By using incremental provisioning, you can create nodepools for your entire capacity at once, reducing operational toil and maximizing TPU utilization by enabling sub-slicing on healthy nodes.&lt;/span&gt;&lt;/p&gt;
-&lt;h4&gt;&lt;span style="vertical-align: baseline;"&gt;Workload scheduling on dynamic slicing&lt;/span&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt; &lt;/span&gt;&lt;/h4&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;After enabling the slice controller in the GKE cluster and configuring the GKE scheduler, you can indicate the need for dynamic slices for your workloads using simple workload annotations.&lt;/span&gt;&lt;/p&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Upon detecting these annotations, the scheduler automatically triggers the GKE slice controller to create a Slice &lt;/span&gt;&lt;a href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/" rel="noopener" target="_blank"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;Custom Resource&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; (CR) to form the dynamic slice at runtime. Once the slice is formed, the workload is scheduled on the dynamic slice. Refer to &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-gke-dynamic-slicing"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;documentation&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; for examples.&lt;/span&gt;&lt;/p&gt;
-&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Repair&lt;/strong&gt;&lt;/h3&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;When host or network failures disrupt workloads, the GKE scheduler maintains resilience and continuous operation through targeted recovery strategies:&lt;/span&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
-&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Super-slicing (slices larger than 1 TPU cube): &lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;Hardware failures are isolated to a smaller unit — the TPU "cube" — allowing the scheduler to quickly reform the slice by removing the unhealthy cube and choosing all healthy cubes.&lt;/span&gt;&lt;/p&gt;
-&lt;/li&gt;
-&lt;li aria-level="1" style="list-style-type: disc; vertical-align: baseline;"&gt;
-&lt;p role="presentation"&gt;&lt;strong style="vertical-align: baseline;"&gt;Sub-slicing: &lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt;Slices on faulty infrastructure are dynamically reformed using available healthy partitions.&lt;/span&gt;&lt;/p&gt;
-&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;&lt;strong style="vertical-align: baseline;"&gt;Next steps &lt;/strong&gt;&lt;/h3&gt;
-&lt;p&gt;&lt;span style="vertical-align: baseline;"&gt;Dynamic slicing (super-slice and sub-slice) is available for  TPUs and is offered in all regions where TPUs are available. It is supported exclusively in &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/tpu/docs/all-capacity-overview"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;TPU All Capacity&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; under reservation mode. For  working examples of dynamic slicing, refer to the &lt;/span&gt;&lt;a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dynamic-slicing"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;documentation&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;.&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;</description><pubDate>Mon, 09 Nov 2026 13:00:00 +0000</pubDate><guid>https://cloud.google.com/blog/products/containers-kubernetes/gke-dynamic-slicing-on-tpus/</guid><category>AI &amp; Machine Learning</category><category>GKE</category><category>TPUs</category><category>Containers &amp; Kubernetes</category><og xmlns:og="http://ogp.me/ns#"><type>article</type><title>GKE dynamic slicing for higher resilience, and efficiency for TPUs</title><description></description><site_name>Google</site_name><url>https://cloud.google.com/blog/products/containers-kubernetes/gke-dynamic-slicing-on-tpus/</url></og><author xmlns:author="http://www.w3.org/2005/Atom"><name>Kavitha Gowda</name><title>Product Manager, Google Cloud</title><department></department><company></company></author><author xmlns:author="http://www.w3.org/2005/Atom"><name>Wenzhe Li</name><title>Engineering Manager</title><department></department><company>Cloud AI</company></author></item></channel></rss>
+&lt;p&gt;&lt;a href="https://cloud.google.com/gemini/healthcare"&gt;&lt;strong style="text-decoration: underline; vertical-align: baseline;"&gt;Gemini for healthcare&lt;/strong&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt; is available in &lt;/span&gt;&lt;strong style="vertical-align: baseline;"&gt;preview&lt;/strong&gt;&lt;span style="vertical-align: baseline;"&gt; in the U.S. today, joining our expanding suite of purpose-built solutions for&lt;/span&gt; &lt;a href="https://cloud.google.com/ai/legal"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;legal&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, &lt;/span&gt;&lt;a href="https://cloud.google.com/ai/financial-services"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;financial services&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;, and &lt;/span&gt;&lt;a href="https://cloud.google.com/gemini-enterprise/gov"&gt;&lt;span style="text-decoration: underline; vertical-align: baseline;"&gt;government services&lt;/span&gt;&lt;/a&gt;&lt;span style="vertical-align: baseline;"&gt;.&lt;/span&gt;&lt;span style="vertical-align: baseline;"&gt; We invite leaders across health systems, medical groups, health plan providers, and payers to explore how Gemini can transform their most critical clinical and operational workflows. &lt;/span&gt;&lt;/p&gt;&lt;/div&gt;</description><pubDate>Tue, 10 Nov 2026 12:00:00 +0000</pubDate><guid>https://cloud.google.com/blog/products/ai-machine-learning/gemini-for-healthcare/</guid><category>Healthcare &amp; Life Sciences</category><category>AI &amp; Machine Learning</category><media:content height="540" url="https://storage.googleapis.com/gweb-cloudblog-publish/images/Industry_headers.max-600x600.png" width="540"></media:content><og xmlns:og="http://ogp.me/ns#"><type>article</type><title>Introducing Gemini for healthcare</title><description></description><image>https://storage.googleapis.com/gweb-cloudblog-publish/images/Industry_headers.max-600x600.png</image><site_name>Google</site_name><url>https://cloud.google.com/blog/products/ai-machine-learning/gemini-for-healthcare/</url></og><author xmlns:author="http://www.w3.org/2005/Atom"><name>Thomas Kurian</name><title>CEO, Google Cloud</title><department></department><company></company></author></item></channel></rss>
