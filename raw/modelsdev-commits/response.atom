@@ -4,369 +4,357 @@
   <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commits/dev"/>
   <link type="application/atom+xml" rel="self" href="https://github.com/anomalyco/models.dev/commits/dev.atom"/>
   <title>Recent Commits to models.dev:dev</title>
-  <updated>2026-12-03T22:20:01Z</updated>
+  <updated>2026-12-05T06:35:24Z</updated>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/79de987b24c8e6f330880e3672e2d2c7bc3f2dda</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/79de987b24c8e6f330880e3672e2d2c7bc3f2dda"/>
+    <id>tag:github.com,2008:Grit::Commit/96e6812f5219280f1f2b70b982a2af4bfda631c7</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/96e6812f5219280f1f2b70b982a2af4bfda631c7"/>
     <title>
-        fix(mistral): add image input to GLM-5.4 (zai-glm-5-4) (#15462)
+        chore(sync): update Vercel AI Gateway model catalog (#15602)
     </title>
-    <updated>2026-12-03T22:20:01Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:35:24Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(mistral): add image input to GLM-5.4 (zai-glm-5-4) (#15462)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Vercel AI Gateway model catalog (#15602)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/68ee67d81de777961b4610ceaf61339dec577e04</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/68ee67d81de777961b4610ceaf61339dec577e04"/>
+    <id>tag:github.com,2008:Grit::Commit/3444619669af42916d58690a8b59e9abf3472ca9</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/3444619669af42916d58690a8b59e9abf3472ca9"/>
     <title>
-        ci: run PR reviewer from workflow_run instead of pull_request_target …
+        chore(sync): update SambaNova model catalog (#15601)
     </title>
-    <updated>2026-12-03T21:32:05Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:35:18Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;ci: run PR reviewer from workflow_run instead of pull_request_target (#15456)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update SambaNova model catalog (#15601)
 
-* ci: run PR reviewer from workflow_run instead of pull_request_target
-
-* ci: bind PR review to the commit, drop the artifact, prune stale ready labels
-
-* ci: retry errored reviews, bind statuses to one PR, keep the token off the reviewer&lt;/pre&gt;
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/13ef16dfc8b3e40251435da692bc88255c659d66</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/13ef16dfc8b3e40251435da692bc88255c659d66"/>
+    <id>tag:github.com,2008:Grit::Commit/4eca85e254b52a3109842b4afd996a96275686da</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/4eca85e254b52a3109842b4afd996a96275686da"/>
     <title>
-        ci: only let trusted dev runs trigger the CI fixer (#15460)
+        chore(sync): update OpenRouter model catalog (#15600)
     </title>
-    <updated>2026-12-03T21:31:47Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:35:01Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;ci: only let trusted dev runs trigger the CI fixer (#15460)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update OpenRouter model catalog (#15600)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/f6bc878a4dbb93979cb4a4a371f433f53626c277</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/f6bc878a4dbb93979cb4a4a371f433f53626c277"/>
+    <id>tag:github.com,2008:Grit::Commit/13b00b4754968406136300eda60506fedabdd491</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/13b00b4754968406136300eda60506fedabdd491"/>
     <title>
-        test(sync): expect EmpirioLabs MiniMax-M3 output to inherit the lab&#39;s…
+        chore(sync): update NEAR AI Cloud model catalog (#15598)
     </title>
-    <updated>2026-12-03T21:05:39Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:34:44Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;test(sync): expect EmpirioLabs MiniMax-M3 output to inherit the lab&amp;#39;s 524,288 limit (#15458)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update NEAR AI Cloud model catalog (#15598)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/a9e40ea7ec330d03ebfa19ee14f6bd583d64d499</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/a9e40ea7ec330d03ebfa19ee14f6bd583d64d499"/>
+    <id>tag:github.com,2008:Grit::Commit/0cf1e63ab60b5db23b51787d5204b35c6566e055</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/0cf1e63ab60b5db23b51787d5204b35c6566e055"/>
     <title>
-        fix(sync): ignore ofox/* and Novita glm-5.3-flash-z-ai routing aliase…
+        chore(sync): update DevPass (LLM Gateway) model catalog (#15596)
     </title>
-    <updated>2026-12-03T21:03:55Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:34:40Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(sync): ignore ofox/* and Novita glm-5.3-flash-z-ai routing aliases (#15457)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update DevPass (LLM Gateway) model catalog (#15596)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/6527c496322e39cc76bd3fe56860b1477db61a33</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/6527c496322e39cc76bd3fe56860b1477db61a33"/>
+    <id>tag:github.com,2008:Grit::Commit/1a1b5a99305fb97a6b63eb8979da25cad8dcbcd9</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/1a1b5a99305fb97a6b63eb8979da25cad8dcbcd9"/>
     <title>
-        fix(sync): add OpenRouter models the API key&#39;s account settings hide …
+        chore(sync): update NanoGPT model catalog (#15597)
     </title>
-    <updated>2026-12-03T20:59:41Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:34:35Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(sync): add OpenRouter models the API key&amp;#39;s account settings hide (#15337)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update NanoGPT model catalog (#15597)
 
-* fix(sync): fetch OpenRouter&amp;#39;s public catalog without the API key
-
-* fix(sync): keep OpenRouter&amp;#39;s keyed rows, add models only the unkeyed list shows
-
-* chore: retrigger CI&lt;/pre&gt;
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/2684ecaacc25c0c47a4d0272353056b5c0b3c097</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/2684ecaacc25c0c47a4d0272353056b5c0b3c097"/>
+    <id>tag:github.com,2008:Grit::Commit/73a8453afdc002a644454fef1464cfc53812d174</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/73a8453afdc002a644454fef1464cfc53812d174"/>
     <title>
-        fix(sync): link OpenRouter TEE routes, skip free router aliases, hold…
+        chore(sync): update LLM Gateway model catalog (#15595)
     </title>
-    <updated>2026-12-03T20:59:03Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:34:27Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(sync): link OpenRouter TEE routes, skip free router aliases, hold media without a lab file (#15374)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update LLM Gateway model catalog (#15595)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/600211ad8b81fc7094ad7a4ac30fa8ea5949bb5d</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/600211ad8b81fc7094ad7a4ac30fa8ea5949bb5d"/>
+    <id>tag:github.com,2008:Grit::Commit/4ab474d44d580ec8fe72e4904dbd952cff8edde8</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/4ab474d44d580ec8fe72e4904dbd952cff8edde8"/>
     <title>
-        feat(vercel): add SubQ Savant 1.4 and Snap 1.2, GLM-5.4 image types (…
+        chore(sync): update Kilo model catalog (#15594)
     </title>
-    <updated>2026-12-03T20:58:32Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:34:21Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(vercel): add SubQ Savant 1.4 and Snap 1.2, GLM-5.4 image types (#15335)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Kilo model catalog (#15594)
 
-* feat(vercel): add SubQ Savant 1.4 and Snap 1.2 with Subquadratic lab, GLM-5.4 image types
-
-* chore: retrigger CI&lt;/pre&gt;
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/00d904801380c5c23f10721fcebf632c556b4af6</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/00d904801380c5c23f10721fcebf632c556b4af6"/>
+    <id>tag:github.com,2008:Grit::Commit/41a09c515cdfefaddce47f1e5f692547338054cd</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/41a09c515cdfefaddce47f1e5f692547338054cd"/>
     <title>
-        fix(engy): take engy&#39;s 1M context for kimi-k3, kimi-k3.1-pro and ergo…
+        chore(sync): update Hugging Face model catalog (#15593)
     </title>
-    <updated>2026-12-03T20:58:19Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:34:07Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(engy): take engy&amp;#39;s 1M context for kimi-k3, kimi-k3.1-pro and ergo-1.0 (#15422)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Hugging Face model catalog (#15593)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/4eb9d6e47d16fd781e799a1fc99f8abfb659a83e</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/4eb9d6e47d16fd781e799a1fc99f8abfb659a83e"/>
+    <id>tag:github.com,2008:Grit::Commit/96e80c83627aa9e62b4f64805e68143664a62d8e</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/96e80c83627aa9e62b4f64805e68143664a62d8e"/>
     <title>
-        feat(kimchi): add Ergo 1.0 and map it in the sync (#15372)
+        chore(sync): update EmpirioLabs AI model catalog (#15592)
     </title>
-    <updated>2026-12-03T20:58:13Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:34:01Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(kimchi): add Ergo 1.0 and map it in the sync (#15372)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update EmpirioLabs AI model catalog (#15592)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/22e9240b0c680ea040704db2fa0c06d7718638c4</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/22e9240b0c680ea040704db2fa0c06d7718638c4"/>
+    <id>tag:github.com,2008:Grit::Commit/eae73a6d3b781236cbe86c6a9928abffb8bdd8c7</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/eae73a6d3b781236cbe86c6a9928abffb8bdd8c7"/>
     <title>
-        feat(cortecs): add GLM-5.4 (#15423)
+        chore(sync): update Eden AI model catalog (#15591)
     </title>
-    <updated>2026-12-03T20:57:54Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T06:33:49Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(cortecs): add GLM-5.4 (#15423)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Eden AI model catalog (#15591)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/0ee672177cc3c915a6951f9fca847200e7c590bb</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/0ee672177cc3c915a6951f9fca847200e7c590bb"/>
+    <id>tag:github.com,2008:Grit::Commit/edd999c7dc5d905d329acd6cbeb097945f8a7c77</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/edd999c7dc5d905d329acd6cbeb097945f8a7c77"/>
     <title>
-        feat(cloudflare-ai-gateway): add Recraft 20B SVG (#15373)
+        feat(engy): add Qwen4 35B-A3B (#15583)
     </title>
-    <updated>2026-12-03T20:57:40Z</updated>
+    <updated>2026-12-05T04:25:28Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(cloudflare-ai-gateway): add Recraft 20B SVG (#15373)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(engy): add Qwen4 35B-A3B (#15583)
+
+* feat(engy): add Qwen4 35B-A3B
+
+* fix(engy): Qwen4 35B-A3B effort levels and output cap&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/1eaca848bb438f627bfc7e03a56095edc1785819</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/1eaca848bb438f627bfc7e03a56095edc1785819"/>
+    <id>tag:github.com,2008:Grit::Commit/0d9557ad2ebf4b838e4896d89a0796bf91294e87</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/0d9557ad2ebf4b838e4896d89a0796bf91294e87"/>
     <title>
-        feat(nvidia): add Inkling 2 Small (#15371)
+        feat(cloudflare-ai-gateway): add MiniMax M4 (#15585)
     </title>
-    <updated>2026-12-03T20:57:34Z</updated>
+    <updated>2026-12-05T04:18:28Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(nvidia): add Inkling 2 Small (#15371)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(cloudflare-ai-gateway): add MiniMax M4 (#15585)&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/9c96b9a45f51f3f23441696a69fbd0bf2660aefc</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/9c96b9a45f51f3f23441696a69fbd0bf2660aefc"/>
+    <id>tag:github.com,2008:Grit::Commit/4d6445c3f383ffca41d71d668679ef3427ac260a</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/4d6445c3f383ffca41d71d668679ef3427ac260a"/>
     <title>
-        feat(ollama-cloud): add GLM-5.4 (#15370)
+        feat(cortecs): add Substrate AI Orion Pro and Orion Plus (#15584)
     </title>
-    <updated>2026-12-03T20:57:28Z</updated>
+    <updated>2026-12-05T04:17:03Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(ollama-cloud): add GLM-5.4 (#15370)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(cortecs): add Substrate AI Orion Pro and Orion Plus (#15584)&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/604b6fce5dbbb0f03c87c9c72ff3dfb9487b98c7</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/604b6fce5dbbb0f03c87c9c72ff3dfb9487b98c7"/>
+    <id>tag:github.com,2008:Grit::Commit/6dc627b9db66d3456e390551d34cf11c8657759e</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/6dc627b9db66d3456e390551d34cf11c8657759e"/>
     <title>
-        fix(perplexity-agent): restore four still-served OpenAI models as dep…
+        feat(nearai): add Gemini 4 Carbon (#15582)
     </title>
-    <updated>2026-12-03T20:57:22Z</updated>
+    <updated>2026-12-05T04:13:30Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(perplexity-agent): restore four still-served OpenAI models as deprecated (#15339)
-
-* fix(perplexity-agent): restore four still-served OpenAI models as deprecated
-
-* chore: retrigger CI&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(nearai): add Gemini 4 Carbon (#15582)&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/ee1e6f2507ad5d763583c59b30af61b046305fa5</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/ee1e6f2507ad5d763583c59b30af61b046305fa5"/>
+    <id>tag:github.com,2008:Grit::Commit/6095d48634fcd75d3f40239aebf0d6a2a2368c71</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/6095d48634fcd75d3f40239aebf0d6a2a2368c71"/>
     <title>
-        feat(alibaba): add Qwen-Audio-3.1-TTS Flash and Plus (#15334)
+        fix(chutes): complete GLM 5.2 W4AFP8 TEE (renamed from TEE-H200) (#15…
     </title>
-    <updated>2026-12-03T20:57:16Z</updated>
+    <updated>2026-12-05T04:13:09Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(alibaba): add Qwen-Audio-3.1-TTS Flash and Plus (#15334)
-
-* feat(alibaba): add Qwen-Audio-3.1-TTS Flash and Plus
-
-* chore: retrigger CI&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(chutes): complete GLM 5.2 W4AFP8 TEE (renamed from TEE-H200) (#15581)&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/fc2d9a50e6b697c17937cbd70976568a8f5ea67b</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/fc2d9a50e6b697c17937cbd70976568a8f5ea67b"/>
+    <id>tag:github.com,2008:Grit::Commit/c0e4a9ea72c520035dbe7a9bf619a042c6a53a1b</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/c0e4a9ea72c520035dbe7a9bf619a042c6a53a1b"/>
     <title>
-        fix(google): add missing batch prices (#15333)
+        fix(sync): check OpenRouter endpoints API against served models inste…
     </title>
-    <updated>2026-12-03T20:57:10Z</updated>
+    <updated>2026-12-05T04:10:15Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(google): add missing batch prices (#15333)
-
-* fix(google): batch prices on 2.5 Flash TTS, Embedding 001, 2.5 Pro/Flash and pro-latest; routed search price
-
-* fix(google): drop Flash TTS batch, keep 2.5 Pro/Flash grounding at $35
-
-* chore: retrigger CI&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(sync): check OpenRouter endpoints API against served models instead of a share of public-only ones (#15580)&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/2b3c47d3301776391a8aa7f208135c2bc9bc82c1</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/2b3c47d3301776391a8aa7f208135c2bc9bc82c1"/>
+    <id>tag:github.com,2008:Grit::Commit/86e5a612689093a17928e0ac8c7c8b02642c7751</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/86e5a612689093a17928e0ac8c7c8b02642c7751"/>
     <title>
-        feat(tencent): add GLM-5.4, GLM-5.3-FlashX, Step 5 and Hy-MT3 Pro/Plu…
+        chore(sync): update Vercel AI Gateway model catalog (#15578)
     </title>
-    <updated>2026-12-03T20:57:05Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T04:03:39Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(tencent): add GLM-5.4, GLM-5.3-FlashX, Step 5 and Hy-MT3 Pro/Plus/Lite on TokenHub (#15332)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Vercel AI Gateway model catalog (#15578)
 
-* feat(tencent): add GLM-5.4, GLM-5.3-FlashX, Step 5 and Hy-MT3 Pro/Plus/Lite on TokenHub
-
-* fix(tencent): base Hy-MT3 tiers on the public checkpoint lab files
-
-* chore: retrigger CI&lt;/pre&gt;
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/5de7076b73a84f09296bfb110e7e1f01367dd128</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/5de7076b73a84f09296bfb110e7e1f01367dd128"/>
+    <id>tag:github.com,2008:Grit::Commit/d4e142459d13a35656a0ed313922c0b9439f6d8c</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/d4e142459d13a35656a0ed313922c0b9439f6d8c"/>
     <title>
-        fix(minimax): use documented 524,288 max output for M3 and M3.1 Flash…
+        chore(sync): update Together AI model catalog (#15577)
     </title>
-    <updated>2026-12-03T20:56:58Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T00:44:36Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(minimax): use documented 524,288 max output for M3 and M3.1 Flash (#15329)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Together AI model catalog (#15577)
 
-* fix(minimax): use documented 524,288 max output for M3 and M3.1 Flash
-
-* chore: retrigger CI&lt;/pre&gt;
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/51ec7ce644dfef6aec0d0596e51cde34e6f362d0</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/51ec7ce644dfef6aec0d0596e51cde34e6f362d0"/>
+    <id>tag:github.com,2008:Grit::Commit/3f9438890585b9bb317380ac9b3ce900a6963704</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/3f9438890585b9bb317380ac9b3ce900a6963704"/>
     <title>
-        feat(volcengine): add GLM-5.4 on pay-as-you-go (#15326)
+        chore(sync): update NanoGPT model catalog (#15576)
     </title>
-    <updated>2026-12-03T20:56:52Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
+    <updated>2026-12-05T00:43:55Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
-      <name>rekram1-node</name>
-      <uri>https://github.com/rekram1-node</uri>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(volcengine): add GLM-5.4 on pay-as-you-go (#15326)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update NanoGPT model catalog (#15576)
 
-* feat(volcengine): add GLM-5.4 (glm-5-4-261123)
-
-* chore: retrigger CI&lt;/pre&gt;
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
 </feed>
