@@ -41,12 +41,14 @@
 - [Vision-language function calling](https://docs.together.ai/docs/inference/vision/function-calling.md): Combine image understanding with tool use on Together AI vision-language models.
 - [Transcribe audio](https://docs.together.ai/docs/inference/transcription/overview.md): Transcribe and translate audio into text.
 - [Streaming transcription](https://docs.together.ai/docs/inference/transcription/streaming.md): Use the real-time WebSocket API for low-latency, incremental speech-to-text.
+- [Transcribe over WebRTC](https://docs.together.ai/docs/inference/transcription/webrtc.md): Send microphone audio from a browser over WebRTC and receive transcripts as events in real time.
 - [Audio translation](https://docs.together.ai/docs/inference/transcription/translation.md): Translate speech in any language into English text.
 - [Voice activity detection](https://docs.together.ai/docs/inference/transcription/voice-activity-detection.md): Configure voice activity detection to control how speech segments are detected in real-time transcription.
 - [Advanced transcription options](https://docs.together.ai/docs/inference/transcription/features.md): Speaker diarization, word-level timestamps, response formats, async support, and best practices.
 - [Generate speech](https://docs.together.ai/docs/inference/text-to-speech/overview.md): Generate speech audio from text with Together AI text-to-speech models.
 - [Text-to-speech streaming](https://docs.together.ai/docs/inference/text-to-speech/streaming.md): Stream audio over HTTP for low time-to-first-byte and access raw PCM bytes.
 - [WebSocket API](https://docs.together.ai/docs/inference/text-to-speech/websocket.md): Stream text in and audio out over a single WebSocket connection for the lowest interactive latency.
+- [WebRTC API](https://docs.together.ai/docs/inference/text-to-speech/webrtc.md): Send text from a browser over WebRTC and play the generated speech as a live audio track.
 - [Rerank](https://docs.together.ai/docs/inference/embeddings/rerank.md): Reorder retrieved documents by relevance to a query for sharper search and RAG results.
 - [Overview](https://docs.together.ai/docs/inference/batch/overview.md): Run asynchronous inference workloads from a JSONL file, with a separate rate limit pool.
 - [Run a batch job](https://docs.together.ai/docs/inference/batch/tutorial.md): Prepare a JSONL file, upload it, start a batch job, poll until it finishes, and retrieve results.
