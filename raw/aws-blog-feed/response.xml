@@ -5,7 +5,7 @@
 	<atom:link href="https://aws.amazon.com/blogs/machine-learning/feed/" rel="self" type="application/rss+xml"/>
 	<link>https://aws.amazon.com/blogs/machine-learning/</link>
 	<description>Official Machine Learning Blog of Amazon Web Services</description>
-	<lastBuildDate>Tue, 08 Dec 2026 21:36:23 +0000</lastBuildDate>
+	<lastBuildDate>Wed, 09 Dec 2026 18:16:16 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -13,6 +13,487 @@
 	1	</sy:updateFrequency>
 	
 	<item>
+		<title>Enable safe agentic payments through your agent with AgentCore payments</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/enable-safe-agentic-payments-through-your-agent-with-agentcore-payments/</link>
+		
+		<dc:creator><![CDATA[Madhu Samhitha Vangara]]></dc:creator>
+		<pubDate>Wed, 09 Dec 2026 17:59:42 +0000</pubDate>
+				<category><![CDATA[Advanced (300)]]></category>
+		<category><![CDATA[Amazon Bedrock AgentCore]]></category>
+		<category><![CDATA[Announcements]]></category>
+		<guid isPermaLink="false">129951ed9999fb03ecd3cd7cec838531ebf111fc</guid>
+
+					<description>Amazon Bedrock AgentCore payments brings agentic checkout to your shopping agent. Add payments across Stripe, PayPal, and Amazon Pay through one API, with hosted buyer approval, signed mandates, and built-in observability, so your agent can complete a purchase in the same conversation.</description>
+										<content:encoded>&lt;p&gt;As agentic commerce gains momentum merchants are adding AI agents to their sites and apps to help their customers to look for a flight, a concert ticket, or a pair of running shoes. Many work with consulting partners and ISVs to build them. Today, however, most agentic shopping solutions stop at discovery. Buyers then have to navigate to separate part of the website or app to complete the purchase. Merchants want to close the loop by adding payments directly within the agentic experience to complete the transaction in the same conversation. Adding payment support to these agents requires integrating with payment service providers (PSP) and wallet providers that merchants use, and each integration carries complexity. Agents that can accept payments also need deterministic guardrails, buyer approval and observability. A chargeback due to incorrect agent execution of payments carries cost and loss of customer trust. Payment credentials have to stay out of reach of a model that can be prompt-injected. You also need a record of what the buyer approved before any money moves. Agentic commerce needs trust controls built for agents. Amazon Bedrock AgentCore payments bridges the gap from discovery to checkout, so your shopping agent can complete a purchase right in the conversation. The real breakthrough isn’t just convenience, it’s the comprehensive trust controls that AgentCore payments provides for agentic commerce.&lt;/p&gt; 
+&lt;h2 id="why-we-built-agentcore-payments-for-developers"&gt;Why we built AgentCore payments for developers&lt;/h2&gt; 
+&lt;p&gt;AI agents can hallucinate, which then requires developers to implement explicit buyer authorization mechanisms to obtain consent before executing any charge. In addition, if you build a shopping agent, you must securely store payment provider credentials, implement custom authentication flows (non-OAuth) with key rotation, and configure least-privilege IAM policies to invoke those APIs safely. Developers must also build comprehensive logging, custom monitoring dashboards, and auditability into their APIs to diagnose payment errors, trace agent actions end-to-end, and retrieve historical transaction records for audit purposes. Each PSP and wallet exposes different APIs and offerings that must be individually learned and integrated. Payment flows vary across providers, geographies, and payment methods, requiring bespoke orchestration logic for retries, idempotency, and failure handling. This is critical for different use cases from buyer present at payment and pre-approved deferred agentic use cases (for example, “buy a particular item when it is back in stock”), where the buyer’s approval must be secured upfront and make sure later charge stays within what the buyer agreed to, even when the buyer isn’t present. This workflow is unique to payment provider or wallet.&lt;/p&gt; 
+&lt;p&gt;We extend the provider-agnostic, purpose-built payments infrastructure from &lt;a href="https://aws.amazon.com/blogs/machine-learning/technical-deep-dive-agentcore-payments-and-innovation-in-agentic-commerce/" target="_blank" rel="noopener"&gt;AgentCore payments for agentic micropayments&lt;/a&gt; to agentic commerce. &lt;a href="https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-payments-agentic-e-commerce/" target="_blank" rel="noopener"&gt;Now generally available&lt;/a&gt;, AgentCore payments gives developers a managed solution to support agentic checkout for merchants intending to build agents that can take payments across multiple payment service providers and wallets. AgentCore payments provides a scalable, unified API with plug-and-play credentials of existing payment service providers and wallets, isolated least-privilege access between the merchant agent and the checkout backend, buyer approval widget hosting to capture buyer approval, as well as observability across Amazon Bedrock AgentCore.&lt;/p&gt; 
+&lt;h2 id="introducing-traditional-commerce-with-amazon-bedrock-agentcore-payments"&gt;Introducing traditional commerce with Amazon Bedrock AgentCore payments&lt;/h2&gt; 
+&lt;p&gt;In this post, you’re a merchant building a shopping agent for your own site or app, or a partner building one for merchants. Amazon Bedrock AgentCore payments now extends to agentic commerce and helps you add payments to your AI agent through your payment service provider and wallets in a few lines of code.&lt;/p&gt; 
+&lt;p&gt;With Amazon Bedrock AgentCore payments, you can add checkout to the agent you run. The agent builds the cart. When the buyer is ready to check out, your agent’s checkout tool creates a payment intent from your catalog. A widget hosted by AgentCore shows the buyer the merchant, the total, and the item count. AgentCore payments signs the approval before a payment can start. Your payment provider credentials stay in &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html" target="_blank" rel="noopener"&gt;AgentCore Identity&lt;/a&gt;, a capability of Amazon Bedrock AgentCore, and one API works across Stripe, PayPal, and Amazon Pay. Merchants keep their existing payment relationships and merchant of record arrangements. Buyers can also pre-approve a purchase up to a set amount for later, such as “buy this particular item if the price drops below $150” (at launch, pre-approved purchase works with Stripe). Your backend completes the purchase without the buyer present, and AgentCore payments rejects any charge above the approved amount. The following diagram illustrates the capabilities of AgentCore payments and how it interacts with related AgentCore services.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-1.png" alt="Architecture diagram showing your environment (agent, checkout backend, checkout page) connecting to Amazon Bedrock AgentCore (payments API, Identity, buyer approval widget, telemetry) and your wallet or PSP, with money moving from the provider to you outside AWS" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 1: AgentCore payments architecture and how it interacts with related Amazon Bedrock AgentCore services&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;Let’s look at some of the key features of AgentCore payments for traditional commerce use cases.&lt;/p&gt; 
+&lt;h3 id="payment-intent"&gt;Payment intent&lt;/h3&gt; 
+&lt;p&gt;A &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce-create-intent.html" target="_blank" rel="noopener"&gt;payment intent&lt;/a&gt; is one record for one purchase. When the buyer is ready to check out, your agent’s checkout tool creates the payment intent from the cart, using prices from your catalog. The tool is your code, not the model, and it returns only the intent ID and status to the agent. The intent then tracks the purchase through approval, payment, and capture, whichever payment provider you use. The buyer enters their card or other payment details directly in the payment provider’s own hosted payment form, or signs in to their wallet (such as Amazon Pay) so those details never pass through the agent.&lt;/p&gt; 
+&lt;h3 id="policy-guardrails-on-the-agents-tools"&gt;Policy guardrails on the agent’s tools&lt;/h3&gt; 
+&lt;p&gt;For another layer of defense, put &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html" target="_blank" rel="noopener"&gt;Policy in Amazon Bedrock AgentCore&lt;/a&gt; in front of your agent’s payment tools. These are tools you write for your agent, such as a buy tool that hands the cart to your backend. These tools call AgentCore payments, so your agent doesn’t need its own payment provider integration. Your agent reaches them through AgentCore Gateway, a capability of Amazon Bedrock AgentCore, where a Cedar policy checks each call before it runs. For example, you can cap how many of an item one order can buy.&lt;/p&gt; 
+&lt;p&gt;Policy in Amazon Bedrock AgentCore can &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-natural-language.html" target="_blank" rel="noopener"&gt;draft a rule from a sentence&lt;/a&gt;, and you review the draft before you attach it. For example, “Don’t allow anyone to buy more than 10 of an item in one order” becomes:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-auto"&gt;forbid (
+  principal,
+  action == AgentCore::Action::"store___buy",
+  resource == AgentCore::Gateway::"&amp;lt;your gateway ARN&amp;gt;"
+)
+when { context.input has quantity &amp;amp;&amp;amp; context.input.quantity &amp;gt; 10 };&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;Policy only sees calls that go through the gateway, so give the agent’s role access to the gateway only. Policy sets the rules for the calls, and the buyer’s approval then fixes the amount for each purchase.&lt;/p&gt; 
+&lt;h3 id="buyer-approval-widget"&gt;Buyer approval widget&lt;/h3&gt; 
+&lt;p&gt;Agents are non-deterministic, and trust is one of a merchant’s most important assets. Amazon Bedrock AgentCore payments provides a hosted approval step where the buyer approves what they want to buy. The widget shows the buyer the merchant, the total, and the item count before you charge anything. After your agent’s checkout tool creates the payment intent, the buyer approves it. The approval runs outside the agent’s control, and AgentCore payments signs and stores it as a payment mandate. Your merchant backend, not the agent, requests the approval link and sends it only to the buyer’s page.&lt;/p&gt; 
+&lt;p&gt;The approval link opens a widget hosted by AgentCore, embedded in your checkout page or chat UI in the buyer’s browser. This widget reads the merchant, the total, and the item count from the stored payment intent, so neither the agent nor the merchant’s page can change the details shown inside the widget. The approval ends in one of three fixed outcomes: confirmed, rejected, or expired. The buyer confirms by choosing Approve in the widget. Only a confirmed approval for the current cart lets the payment start.&lt;/p&gt; 
+&lt;p&gt;AgentCore payments also adds guards that make it harder for your agent, or any other automated client, to approve on the buyer’s behalf. Each link works for one payment intent version. It binds to the first page that opens it and expires if the buyer doesn’t open it within 5 minutes. The widget detects and refuses automated browsers, and AWS WAF Bot Control blocks known bots before they reach it. The Approve button waits until the buyer has seen the terms. AWS CloudTrail records each &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt; call, so you can see which IAM principal asked for each link.&lt;/p&gt; 
+&lt;p&gt;These checks make a self-approval much harder, but they don’t prove that a person clicked. Treat the approval as a record of the terms that the link holder accepted.&lt;/p&gt; 
+&lt;h4 id="in-the-implementation-how-the-approval-link-resists-copying-and-replay"&gt;In the implementation: how the approval link resists copying and replay&lt;/h4&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;The approval token sits after the &lt;code&gt;#&lt;/code&gt; in the URL. Browsers don’t send that part to servers, so it stays out of your logs and AgentCore payments keeps only a SHA-256 hash of it.&lt;/li&gt; 
+ &lt;li&gt;The &lt;code&gt;parentOrigin&lt;/code&gt; you pass to &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt; becomes the widget’s &lt;code&gt;frame-ancestors&lt;/code&gt; policy, the browser rule that lists which sites can embed a page. Another site can’t embed the widget, even with a copied link.&lt;/li&gt; 
+ &lt;li&gt;A second Approve on the same session creates no second mandate. If your backend requests a new link for the same intent with a new &lt;code&gt;clientToken&lt;/code&gt;, the old session closes.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-2.png" alt="Screenshot of the AnyCompany shopping assistant with the hosted buyer approval widget showing the merchant, four items, and a $141.52 total before checkout" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 2: The &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-buyer-approval.html" target="_blank" rel="noopener"&gt;hosted buyer approval&lt;/a&gt; widget showing the merchant, item count, and total before the buyer approves checkout&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="signed-mandates-that-gate-every-payment"&gt;Signed mandates that gate every payment&lt;/h3&gt; 
+&lt;p&gt;A mandate is a signed record of what the buyer approved. When the buyer approves, AgentCore payments signs the mandate as an ES256 JSON Web Signature (JWS) from its own stored copy of the payment intent. The mandate binds the merchant, the amount, the payment intent, and a hash of the cart, so any change to the line items breaks the match. AgentCore payments stores the mandate and checks it before any payment starts. Starting the payment (&lt;code&gt;InitiatePaymentIntent&lt;/code&gt;) fails unless a confirmed, unexpired mandate matches the current cart.&lt;/p&gt; 
+&lt;p&gt;Neither the agent nor the checkout backend can create or change a mandate. The mandate does not leave AgentCore payments. The approval expires 15 minutes after the buyer approves, so an old approval can’t start a payment later.&lt;/p&gt; 
+&lt;h4 id="in-the-implementation-mandate-binding"&gt;In the implementation: mandate binding&lt;/h4&gt; 
+&lt;p&gt;The cart hash covers each line item’s SKU, quantity, and amount, plus the total and the merchant. AgentCore payments checks it twice: before &lt;code&gt;InitiatePaymentIntent&lt;/code&gt; starts the provider session, and again before &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt; moves money. If the cart changed or the approval expired in between, the call fails before it reaches your payment provider.&lt;/p&gt; 
+&lt;h2 id="challenges"&gt;Challenges&lt;/h2&gt; 
+&lt;p&gt;To build capabilities that work for agent developers, the team mapped out key challenges and questions merchants face when adding checkout to their own shopping agent.&lt;/p&gt; 
+&lt;h3 id="what-if-a-prompt-injection-changes-the-cart"&gt;What if a prompt injection changes the cart?&lt;/h3&gt; 
+&lt;p&gt;Say a product review on the page tells the agent to add a second item, or to raise the quantity. The agent can put whatever it likes into the cart. But the buyer sees the new total and item count in the widget before you charge anything, and the approval binds to that version of the intent. If a Cedar policy sits in front of the agent’s tools, a forbid rule can also stop the call before the intent exists, for example an order for more than 10 of one item.&lt;/p&gt; 
+&lt;p&gt;This diagram explains how the buyer approval and the payment intent move together. &lt;code&gt;InitiatePaymentIntent&lt;/code&gt; runs only when a signed mandate is confirmed for the current intent version. A rejected or expired approval, a new intent, or a cart change needs a new approval from the buyer.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-3.png" alt="Diagram of buyer approval states (required, in progress, confirmed, rejected or expired) and payment intent states (created, initiated, authorized, captured), with a signed mandate gating the move to initiated" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 3: How buyer approval and the payment intent move together, with a signed mandate gating the start of payment&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="how-does-my-agent-complete-a-buyers-checkout-journey"&gt;How does my agent complete a buyer’s checkout journey?&lt;/h3&gt; 
+&lt;p&gt;The following diagram shows the buyer’s checkout journey and which calls your agent and your merchant backend make. The model only ever talks to your tools. Your checkout tool turns the cart into a payment intent and hands the intent ID to your merchant backend. From there the backend drives steps that touch money, and it runs the deterministic code, with no model in it. The approval link and payment provider’s interface are surfaced on the buyer’s browser.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-4.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-4.png" alt="Sequence diagram of the checkout journey across the buyer, shopping agent, agent tools, checkout backend, checkout page SDK, AgentCore payments, and the wallet or PSP, from the buy request through create, approve, initiate, authorize, and capture" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 4: The buyer checkout journey and which calls the agent and the merchant backend make&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="how-do-i-securely-store-my-credentials"&gt;How do I securely store my credentials?&lt;/h3&gt; 
+&lt;p&gt;You store your payment service provider or wallet credentials once, as a payment credential provider in AgentCore Identity. The token vault keeps them in AWS Secrets Manager, or in your own Secrets Manager secret if you prefer. When the checkout backend calls &lt;code&gt;InitiatePaymentIntent&lt;/code&gt;, &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt;, or &lt;code&gt;CapturePaymentIntent&lt;/code&gt;, AgentCore payments retrieves the credentials for that connector and calls the payment service provider or wallet provider itself. The keys don’t pass through the agent or the buyer’s browser.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-5.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-5.png" alt="Diagram showing PSP and wallet credentials stored in AgentCore Identity, with the shopping agent and checkout code on separate IAM roles and neither the agent nor the buyer approval widget holding PSP keys or card data" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 5: Where payment credentials live and the boundaries that keep PSP keys and card data away from the agent&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="how-do-i-audit-my-agents-actions-and-measure-checkout-success"&gt;How do I audit my agent’s actions and measure checkout success?&lt;/h3&gt; 
+&lt;p&gt;&lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-observability.html" target="_blank" rel="noopener"&gt;AgentCore payments&lt;/a&gt; publishes metrics, logs, and spans to Amazon CloudWatch in your account, so you don’t need to instrument your code. When there is a payment intent or a buyer approval changes status, the service writes one log event and increments &lt;code&gt;PaymentIntentCount&lt;/code&gt; or &lt;code&gt;BuyerApprovalCount&lt;/code&gt;. Both metrics carry the status, the connector, and the capture strategy as dimensions. Together, they give you the checkout funnel. You can see how many intents your agent created, how many buyers approved, rejected, or let the approval expire, and how many payments were captured. &lt;code&gt;TransactionCount&lt;/code&gt; and &lt;code&gt;SpendAmount&lt;/code&gt; cover the calls that moved money, broken down by connector and currency.&lt;/p&gt; 
+&lt;p&gt;To follow a single purchase, turn on &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-payments-metrics.html" target="_blank" rel="noopener"&gt;AgentCore observability&lt;/a&gt; . Each payment intent call then produces a span tagged with the payment intent ID, so you can trace one purchase from &lt;code&gt;CreatePaymentIntent&lt;/code&gt; to the last capture. AWS CloudTrail records each &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt; call as a data event, which shows which principal asked for each approval link.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-6.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-6.png" alt="Diagram linking the signed mandate (consent), the payment intent (record), and telemetry (metrics, logs, and traces) by one payment intent ID, built on Amazon Bedrock AgentCore, Amazon CloudWatch, AWS CloudTrail, and AWS KMS" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 6: How the signed mandate, payment intent, and telemetry connect through one payment intent ID&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="trust-in-depth"&gt;Trust in depth&lt;/h3&gt; 
+&lt;p&gt;Amazon Bedrock AgentCore payments was built with multiple &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-security-best-practices.html" target="_blank" rel="noopener"&gt;layers of defense&lt;/a&gt; in mind to help the agent safely execute with deterministic guardrails. If a model gets past one guardrail, the next one still stops an unsafe or unapproved operation. The layers limit what the agent can do and leave money movement to your deterministic backend.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-7.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-7.png" alt="Diagram dividing responsibilities among the agent’s tools (CreatePaymentIntent, GetPaymentIntent), the merchant backend (CreateBuyerApprovalUrl, InitiatePaymentIntent, AuthorizePaymentIntent, CapturePaymentIntent, CancelPaymentIntent), and AgentCore, which hosts the buyer approval widget and enforces the userId, mandate, and credential rules" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 7: How payment operations divide across the agent’s tools, the merchant backend, and Amazon Bedrock AgentCore&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h4 id="your-payment-provider-or-wallet-credentials-do-not-leave-agentcore"&gt;Your payment provider or wallet credentials do not leave AgentCore&lt;/h4&gt; 
+&lt;p&gt;AgentCore payments reads your keys from AgentCore Identity only when it calls your payment provider. Payment intent API doesn’t return them.&lt;/p&gt; 
+&lt;h4 id="the-buyers-payment-details-do-not-pass-through-the-agent"&gt;The buyer’s payment details do not pass through the agent&lt;/h4&gt; 
+&lt;p&gt;The buyer enters a card, wallet, or other payment method in your payment provider’s own form, or signs in to their wallet on your checkout page. Those details go straight from the buyer’s browser to the payment provider. AgentCore payments stores only the payment provider’s payment reference, and your agent sees only the payment intent ID and its status. If a buyer pastes a card number into the chat anyway, have your chat frontend strip it before the model or any memory store sees it.&lt;/p&gt; 
+&lt;h4 id="the-agent-cant-change-the-amount-or-the-payment-method"&gt;The agent can’t change the amount or the payment method&lt;/h4&gt; 
+&lt;p&gt;The buyer approves a specific merchant and total, and the mandate binds a hash of the cart. You can’t edit a payment intent after you create it. If the cart changes, you create a new intent and get a new approval. &lt;code&gt;InitiatePaymentIntent&lt;/code&gt; fails unless the approval matches the current version. Payment intent calls don’t accept a payment method, so the agent can’t swap in a different card. At capture time, AgentCore payments checks that the captured, pending, and requested amounts together stay within the authorized amount before it calls the payment provider. For a saved payment method, each charge stops at the limit the buyer approved.&lt;/p&gt; 
+&lt;h4 id="every-call-leaves-an-audit-trail"&gt;Every call leaves an audit trail&lt;/h4&gt; 
+&lt;p&gt;The Policy guardrails section earlier covers the checks at the gateway. AWS CloudTrail records every AgentCore payments call with the IAM principal that made it, including each &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt; as a data event. Status-change logs and spans tagged with the payment intent ID let you trace a purchase from the first tool call to the last capture.&lt;/p&gt; 
+&lt;h4 id="what-stops-each-event"&gt;What stops each event&lt;/h4&gt; 
+&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
+ &lt;tbody&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Event&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;What stops it&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;A prompt injection changes the cart&lt;/td&gt; 
+   &lt;td&gt;The buyer sees the merchant and total before approving. The mandate binds a hash of the cart, and the payment won’t start if the cart changed.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;The agent approves its own purchase&lt;/td&gt; 
+   &lt;td&gt;You keep the approval link out of the agent’s tools. The widget refuses automated and headless browsers and self-identified AI agents, and AWS WAF Bot Control blocks known bots.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Someone copies the approval link&lt;/td&gt; 
+   &lt;td&gt;The first page to open it claims the session, and only your page can embed it. An unopened link expires 5 minutes after you create it.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;An old approval is reused&lt;/td&gt; 
+   &lt;td&gt;The approval expires 15 minutes after the buyer approves, and a second Approve creates no second mandate.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;The agent’s credentials leak&lt;/td&gt; 
+   &lt;td&gt;The agent does not hold payment provider keys, and its IAM role can’t start or capture a payment.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;One buyer’s agent acts for another buyer&lt;/td&gt; 
+   &lt;td&gt;Each intent belongs to the &lt;code&gt;userId&lt;/code&gt; that created it. You set &lt;code&gt;userId&lt;/code&gt; from the signed-in session, not from model output.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;A retry charges twice&lt;/td&gt; 
+   &lt;td&gt;Captures are idempotent on &lt;code&gt;clientToken&lt;/code&gt;, and the amount check runs before capture.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;A purchase exceeds your limit&lt;/td&gt; 
+   &lt;td&gt;A Cedar forbid rule at the gateway blocks the call. The buyer’s approved total and the save-and-reuse limit cap the charge.&lt;/td&gt; 
+  &lt;/tr&gt; 
+ &lt;/tbody&gt; 
+&lt;/table&gt; 
+&lt;h3 id="what-your-agent-can-and-cannot-touch"&gt;What your agent can and cannot touch&lt;/h3&gt; 
+&lt;p&gt;&lt;strong&gt;Your agent can:&lt;/strong&gt;&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;Create a payment intent through its checkout tool, from a cart priced by your catalog.&lt;/li&gt; 
+ &lt;li&gt;Read an intent’s status.&lt;/li&gt; 
+ &lt;li&gt;Cancel an intent before the payment starts.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;&lt;strong&gt;Your agent can’t:&lt;/strong&gt;&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;See your payment service provider or wallet keys.&lt;/li&gt; 
+ &lt;li&gt;See the buyer’s payment details.&lt;/li&gt; 
+ &lt;li&gt;Create or change a mandate.&lt;/li&gt; 
+ &lt;li&gt;Start a payment without a confirmed approval for the current cart.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;In this approach, we recommend these practices to enforce these layers of defense:&lt;/p&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;&lt;strong&gt;Give the agent and the checkout &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-iam-roles.html#payments-iam-checkout" target="_blank" rel="noopener"&gt;backend separate IAM roles&lt;/a&gt; –&lt;/strong&gt;&amp;nbsp;The agent’s role allows creating, reading, and canceling intents through its tools. &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt;, &lt;code&gt;InitiatePaymentIntent&lt;/code&gt;, &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt;, and &lt;code&gt;CapturePaymentIntent&lt;/code&gt; belong to the backend. 
+  &lt;ol type="1"&gt; 
+   &lt;li&gt;Your agent’s tools get the operations that set up a purchase and report on it. The agent calls a tool, and the tool code calls AgentCore payments. Run the tools in your own code, for example an AWS Lambda function behind AgentCore Gateway. Don’t give the agent runtime role any payment permissions.&lt;/li&gt; 
+   &lt;li&gt;Your merchant backend gets the operations that get buyer approval, start checkout, and move money. The agent never calls the backend. It hands the buyer off to your checkout page with the payment intent ID, and your checkout page calls the backend.&lt;/li&gt; 
+  &lt;/ol&gt; &lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Tie each agent session to one buyer –&lt;/strong&gt;&amp;nbsp;Each intent belongs to the &lt;code&gt;userId&lt;/code&gt; that created it, and AgentCore payments rejects calls from any other &lt;code&gt;userId&lt;/code&gt;. Pass the signed-in buyer’s ID, not one the model picks, so a hallucinated &lt;code&gt;userId&lt;/code&gt; can’t reach another buyer’s intents.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Keep the approval link away from the agent –&lt;/strong&gt;&amp;nbsp;Your backend sends the link only to the checkout page, not to the agent. Block approval URLs from the agent’s browser and HTTP tools. Apply security best practices and keep approval and money movement in your merchant backend.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Build the cart from your catalog, not from model output –&lt;/strong&gt;&amp;nbsp;AgentCore payments checks that the line items, plus any shipping, tax, and discount, add up to the total. Your catalog is the source of truth for prices.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Put Policy in Amazon Bedrock AgentCore in front of the agent’s payment tools –&lt;/strong&gt;&amp;nbsp;A Cedar forbid rule caps what any single call can request. Let the agent reach its payment tools only through the gateway, and try new rules in &lt;code&gt;LOG_ONLY&lt;/code&gt; mode first.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Check status on your server before you fulfill –&lt;/strong&gt;&amp;nbsp;The SDK result comes from the buyer’s browser, so confirm it on your server. Call &lt;code&gt;GetPaymentIntent&lt;/code&gt; and confirm &lt;code&gt;CAPTURED&lt;/code&gt;, or &lt;code&gt;AUTHORIZED&lt;/code&gt; for a hold, before you ship anything.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Limit your tools to narrowing what the buyer approved –&lt;/strong&gt;&amp;nbsp;A tool can lower a limit or drop an item, but no tool the model calls should raise an amount, add an item, or approve anything. Anything that widens the purchase goes back through a new payment intent and a new approval.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;h2 id="getting-started-with-amazon-bedrock-agentcore-payments"&gt;Getting started with Amazon Bedrock AgentCore payments&lt;/h2&gt; 
+&lt;p&gt;To get started, see the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-prerequisites.html" target="_blank" rel="noopener"&gt;prerequisites&lt;/a&gt; in the developer guide. You can set up and use AgentCore payments through multiple interfaces:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;AWS SDK for Python (Boto3) and other languages.&lt;/li&gt; 
+ &lt;li&gt;AWS Management Console.&lt;/li&gt; 
+ &lt;li&gt;&lt;a href="https://github.com/aws/bedrock-agentcore-sdk-python" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore SDK&lt;/a&gt;.&lt;/li&gt; 
+ &lt;li&gt;AgentCore payments open source GitHub samples for learning.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;The following section highlights code snippets that demonstrate the process of setting up and using Amazon Bedrock AgentCore payments.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-8.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-8.png" alt="Eight-step payment flow: create intent, request approval, buyer approval, approval check, initiate payment, buyer pays, authorize, and capture" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 8: The eight steps of an AgentCore payments checkout, from creating the intent to capturing the funds&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="payment-processing"&gt;Payment processing&lt;/h3&gt; 
+&lt;p&gt;In this example, your agent has a checkout tool that creates the payment intent. Your merchant backend runs the rest of the code samples.&lt;/p&gt; 
+&lt;h3 id="creating-a-payment-intent"&gt;Creating a payment intent&lt;/h3&gt; 
+&lt;p&gt;With credentials and a connector set up, you’re ready to create a payment intent. A payment intent has the following lifecycle.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-9.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-9.png" alt="Payment intent lifecycle across created, buyer approval confirmed, initiated, payment out, authorized, and captured, split into a buyer-approval phase and a payment phase with INSTANT and FUTURE notes" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 9: The payment intent lifecycle, from buyer approval through authorize and capture&lt;/p&gt;
+&lt;/div&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-auto"&gt;# python -m pip install --upgrade bedrock-agentcore boto3
+from bedrock_agentcore.payments import PaymentManager
+ 
+PAYMENT_MANAGER_ARN = "&amp;lt;your payment manager ARN&amp;gt;"
+USER_ID = "&amp;lt;signed-in buyer ID&amp;gt;"  # Resolve from the authenticated session.
+ 
+payments = PaymentManager(
+    payment_manager_arn=PAYMENT_MANAGER_ARN,
+    region_name="us-east-1",
+)
+ 
+# Step 1: Called by your agent's checkout tool using trusted catalog prices.
+# Persist client_token before the first call; reuse it for the same create.
+def create_intent(client_token):
+    intent = payments.create_payment_intent(
+        payment_connector_id="&amp;lt;your payment connector ID&amp;gt;",
+        capture_strategy="FUTURE", # INSTANT | FUTURE | SETUP
+        checkout_details={
+            "merchant": {
+                "name": "Example Store",
+                "website": "https://shop.example.com",
+            },
+            "lineItems": [
+                {
+                    "sku": "TRAIL-SHOE-42",
+                    "quantity": 1,
+                    "amount": {"value": "42.00", "currency": "USD"},
+                },
+            ],
+            "totalAmount": {"value": "42.00", "currency": "USD"},
+            "amountMode": "EXACT", # EXACT | UPTO
+            "returnUrl": "https://shop.example.com/checkout/return",
+        },
+        user_id=USER_ID,
+        client_token=client_token,
+    )
+    return intent["paymentIntentId"]&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;Each intent has a fixed version, and the buyer’s approval binds to that version. If the cart changes, the checkout tool creates a new payment intent, which needs a new approval. This keeps your agent from getting approval for one cart and charging for another.&lt;/p&gt; 
+&lt;h3 id="collect-buyer-approval"&gt;Collect buyer approval&lt;/h3&gt; 
+&lt;p&gt;After your agent has set up a cart and the user is ready to check out, create the approval URL and mount the widget with the Buyer Approval SDK. The buyer approval widget will collect buyer authorization from the buyer.&lt;/p&gt; 
+&lt;p&gt;We provide a Buyer Approval SDK which can be installed with&lt;/p&gt; 
+&lt;p&gt;&lt;code&gt;npm install @aws/buyer-approval-sdk-agentcore-payments&lt;/code&gt;.&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-auto"&gt;# Step 2: Backend only. Send the link to the buyer's page, not the model.
+def request_approval(intent_id, client_token):
+    result = payments.create_buyer_approval_url(
+        payment_intent_id=intent_id,
+        parent_origin="https://shop.example.com",
+        user_id=USER_ID,
+        client_token=client_token,
+    )
+    return result["buyerApprovalUrl"]
+ 
+ 
+# Step 4: Confirm approval on the backend after the browser widget completes.
+def approval_confirmed(intent_id):
+    intent = payments.get_payment_intent(
+        payment_intent_id=intent_id,
+        user_id=USER_ID,
+    )
+    return intent["buyerApprovalStatus"] == "BUYER_APPROVAL_CONFIRMED"&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;You then show this buyer authorization URL to the buyer with the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-buyer-approval.html" target="_blank" rel="noopener"&gt;Buyer Approval SDK&lt;/a&gt;, which mounts the widget so the buyer can approve. The widget refuses browsers that report automation control and headless browsers, and the Approve button waits until the buyer has seen the terms. These checks make it harder for an agent to approve its own purchase, but they don’t prove that a person clicked.&lt;/p&gt; 
+&lt;h3 id="authorize-and-capture-the-payment"&gt;Authorize and capture the payment&lt;/h3&gt; 
+&lt;p&gt;The payment intent has &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce.html#payments-agentic-commerce-capture-strategies" target="_blank" rel="noopener"&gt;three capture strategies&lt;/a&gt; today. For more details, see the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce-authorize-capture.html" target="_blank" rel="noopener"&gt;authorize and capture documentation&lt;/a&gt;:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;code&gt;INSTANT&lt;/code&gt;: The intent will request the buyer to pay now and collect the funds. This is what most agents will use when a buyer is ready to purchase an item.&lt;/li&gt; 
+ &lt;li&gt;&lt;code&gt;FUTURE&lt;/code&gt;: Authorize at checkout, but capture later during a delayed fulfillment. This supports pre-orders that are launching very soon, or charge later when it’s fulfilled.&lt;/li&gt; 
+ &lt;li&gt;&lt;code&gt;SETUP&lt;/code&gt;: Save a payment method for later charging. At launch, this works with Stripe.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;After the buyer completes payment in your payment service provider or wallet form, your checkout backend calls &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt;. With &lt;code&gt;INSTANT&lt;/code&gt;, your payment service provider or wallet captures the funds and the intent moves to &lt;code&gt;CAPTURED&lt;/code&gt;. With &lt;code&gt;FUTURE&lt;/code&gt;, your payment service provider or wallet holds the funds and the intent moves to &lt;code&gt;AUTHORIZED&lt;/code&gt;. Call &lt;code&gt;CapturePaymentIntent&lt;/code&gt; when you fulfill the order. Before you start fulfillment, call &lt;code&gt;GetPaymentIntent&lt;/code&gt;. Confirm that the intent is &lt;code&gt;CAPTURED&lt;/code&gt;, or &lt;code&gt;AUTHORIZED&lt;/code&gt; for a hold you’ll capture later.&lt;/p&gt; 
+&lt;h4 id="in-the-implementation-retries-and-concurrent-captures"&gt;In the implementation: retries and concurrent captures&lt;/h4&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;Before a capture reaches your payment provider, AgentCore payments checks that the captured, pending, and requested amounts together don’t exceed the authorized amount.&lt;/li&gt; 
+ &lt;li&gt;It then reserves the capture with a conditional write. The write succeeds only if nothing else changed the intent since it was read, so a second capture running at the same time fails with a &lt;code&gt;ConflictException&lt;/code&gt; before it reaches the provider.&lt;/li&gt; 
+ &lt;li&gt;&lt;code&gt;InitiatePaymentIntent&lt;/code&gt; and &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt; send your payment provider an idempotency key derived from the payment intent. The provider uses this key to recognize a repeated request. A retry after a timeout returns the stored result instead of making a second provider call.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-10.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-10.png" alt="Eight-step SETUP intent flow with Stripe: SETUP intent, pre-approve, initiate setup, save the card, confirm saved, buyer is away, charge later, and outcome" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 10: How a SETUP intent saves a payment method and charges it later within the approved ceiling, at launch for Stripe&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;The preceding figure shows how a SETUP intent will work in the payment intent lifecycle, at launch for Stripe.&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-auto"&gt;# Step 5: Backend only, after confirmed approval.
+def initiate(intent_id, client_token):
+    result = payments.initiate_payment_intent(
+        payment_intent_id=intent_id,
+        user_id=USER_ID,
+        client_token=client_token,
+    )
+    # Deliver the structured provider data to your checkout UI, not the model.
+    return result["partnerIntentData"]
+ 
+ 
+# Step 7: Backend only, after the buyer completes the provider's checkout.
+# Pass the matching provider callback when required; otherwise leave it None.
+def authorize(intent_id, client_token, partner_callback_result=None):
+    return payments.authorize_payment_intent(
+        payment_intent_id=intent_id,
+        user_id=USER_ID,
+        client_token=client_token,
+        partner_callback_result=partner_callback_result,
+    )
+ 
+ 
+# Step 8: Backend only. For this FUTURE flow, capture at fulfillment.
+# A retry must reuse the same token and request. None requests the remainder.
+def capture(intent_id, client_token, amount=None):
+    return payments.capture_payment_intent(
+        payment_intent_id=intent_id,
+        user_id=USER_ID,
+        client_token=client_token,
+        capture_amount=(
+            {"value": amount, "currency": "USD"} if amount is not None else None
+        ),
+    )&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;Clean up the resources after use, and see &lt;a href="https://aws.amazon.com/bedrock/agentcore/pricing/" target="_blank" rel="noopener"&gt;AgentCore pricing&lt;/a&gt; for more details on cost.&lt;/p&gt; 
+&lt;h2 id="how-partners-and-customers-are-putting-agentcore-payments-to-work"&gt;How partners and customers are putting AgentCore payments to work&lt;/h2&gt; 
+&lt;p&gt;AWS Partners and customers are integrating with AgentCore payments to provide these capabilities to merchants.&lt;/p&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“With the &lt;a href="https://www.aboutamazon.com/news/aws/aws-agentic-shopping-assistant-retailers" target="_blank" rel="noopener"&gt;Agentic Shopping Assistant on AWS,&lt;/a&gt; shoppers can already search by text, image or voice, get personalized recommendations, and build a cart in one conversation. Amazon Bedrock AgentCore payments helps retailers bring checkout into that same conversation. The shopper confirms the order total in a hosted approval step and enters payment details in the payment provider’s secure form, so those details don’t pass through the agent. Retailers get this without building a separate integration for each payment provider. It’s a faster path from an assistant that recommends products to one shoppers can buy from.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Vince Koh, Worldwide Head of Digital Commerce, AWS&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“We are excited to collaborate with AWS as a launch partner for Amazon Bedrock AgentCore payments. This innovation simplifies payment integration through a unified API supporting three payment strategies – INSTANT, FUTURE, and SETUP – while bringing enterprise-grade security through IAM-based credential delegation and secure secrets management. At Quantiphi, we have leveraged this capability as part of our solution suite, thus enabling AI agents to move beyond recommendations to securely execute authorized transactions. Beyond traditional e-commerce, this opens up exciting possibilities for micro-transactions, pay-per-use services, in-agent purchases, and seamless monetization of AI-driven experiences. Together with AWS, we are bringing the future of secure, scalable, and autonomous commerce to our customers.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Sanchit Jain, Global AWS Field Technical Leader, Quantiphi.&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Shoppers shouldn’t have to leave the experience that helped them find the right product just to buy it. By bringing AgentCore payments into the Zoovu Product Discovery Platform, we’re closing that gap for good. For the first time, Zoovu can guide buyers from the first question, through a confident comparison, all the way to a completed purchase in a single, seamless journey. We’re thrilled to work with AWS to make agentic commerce real for the world’s leading brands and retailers.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Jonathan Taylor, CEO, Zoovu&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“The next evolution of agentic commerce isn’t just helping shoppers discover the right products, it’s enabling them to act on those recommendations. An agent is only as good as what it retrieves, and Algolia’s retrieval intelligence puts the most relevant products in front of it, in context and in real time. By pairing that with Amazon Bedrock AgentCore payments, we’re helping retailers bridge the gap between product discovery and purchase, creating a more seamless path to conversion. As a design partner, we’re working with AWS to make these experiences possible while giving retailers the flexibility to use their existing payment providers and maintain control over their customer relationships.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Etienne Martin, VP of Product, Algolia&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Agents represent a growing share of e-commerce and Amazon Bedrock AgentCore payments provides resilient payment infrastructure that builds on existing payment partners like Stripe or PayPal while simultaneously removing complexity around reimplementation or integration. E-commerce leaders are leaning in and our savviest customers are already implementing this.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Randall Hunt, CTO, Caylent&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Supporting more payment methods in AgentCore payments will help buyers and sellers across the ecosystem adopt agentic commerce. In addition, AgentCore payments has natively integrated with AWS SDK, AWS Secrets Manager and Amazon CloudWatch, so organisations can deploy payment-enabled agents securely with readiness for observability from day one.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Dr.&amp;nbsp;Binqi Zhang, Managing Director &amp;amp; AWS Alliance Lead, PwC Australia&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;h2 id="building-with-langchain-and-langgraph"&gt;Building with LangChain and LangGraph&lt;/h2&gt; 
+&lt;p&gt;If you build agents with LangChain or LangGraph, you don’t have to write the payment-intent plumbing yourself. LangChain already ships &lt;code&gt;AgentCorePaymentsMiddleware&lt;/code&gt;, which lets LangChain agents pay for APIs through AgentCore payments, with spending limits enforced by AgentCore rather than by the prompt (&lt;a href="https://www.langchain.com/blog/langchain-agentcore-payments" target="_blank" rel="noopener"&gt;LangChain blog&lt;/a&gt;). LangChain has now added a second middleware, &lt;code&gt;AgentCorePaymentsCheckoutMiddleware&lt;/code&gt; in the &lt;code&gt;langchain-aws package&lt;/code&gt;, which enables accepting payments for agentic commerce with Stripe. You add it to your agent’s middleware list in create_agent, and it takes the agent’s cart through checkout with AgentCore payments and Stripe. The model sends only SKUs and quantities, and your code sets every price. The middleware creates the payment intent and pauses the agent while the buyer approves and pays on your checkout page. After the buyer pays, the payment is authorized with AgentCore, which verifies it with Stripe, and the agent reports the result when your backend resumes it. The agent never holds payment provider keys, card details, or the buyer approval link. The middleware brings its own checkout tools, so your existing tools don’t change; add a checkpointer so the agent can pause during checkout. To get started, see &lt;a href="https://docs.langchain.com/oss/python/integrations/middleware/aws#agentcore-payments-checkout" target="_blank" rel="noopener"&gt;LangChain’s AgentCore payments checkout documentation&lt;/a&gt;.&lt;/p&gt; 
+&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
+&lt;p&gt;Agentic commerce is no longer a glimpse of the future. The agents are ready to reason, discover, and recommend. AgentCore payments bridges the gap to transact with purpose-built infrastructure for payments and takes the payment in the same conversation. With provider-agnostic APIs, credential isolation backed by AgentCore Identity, hosted buyer approval, signed mandates, and built-in observability, you can turn an agent that only &lt;em&gt;recommends&lt;/em&gt; into one that &lt;em&gt;transacts&lt;/em&gt; across Amazon Pay, PayPal, and Stripe, in USD and EUR, keeping existing payment relationships and merchant of record arrangements. Integration effort per payment service provider and wallets can reduce from months to days, so you can scale across merchants and payment providers without rebuilding payments each time.&lt;/p&gt; 
+&lt;p&gt;For merchants, you meet buyers on the new conversational storefront and capture agent-driven demand, while keeping control over disputes, fraud, and chargebacks. For ISVs and consulting partners looking to integrate agentic payments, it’s a purpose-built managed service for agentic checkout in the same conversation, turning payments from a months-long cost center into a differentiator you can take to market in days.&lt;/p&gt; 
+&lt;p&gt;AgentCore payments for traditional commerce is available. Start building agents that can check out within a conversation with an agent that you can trust. Explore the hands-on learning resources from the open source GitHub samples.&lt;/p&gt; 
+&lt;h2 id="resources-to-learn-more"&gt;Resources to learn more&lt;/h2&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/agentcore-payments-now-supports-agentic-commerce-with-stripe-paypal-and-amazon-pay/" target="_blank" rel="noopener"&gt;AgentCore payments launch blog post&lt;/a&gt;.&lt;/li&gt; 
+ &lt;li&gt;&lt;a href="https://github.com/awslabs/agentcore-samples/tree/main/01-features/08-agents-that-transact/agentic-commerce" target="_blank" rel="noopener"&gt;AgentCore payments GitHub samples&lt;/a&gt;.&lt;/li&gt; 
+ &lt;li&gt;&lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce.html" target="_blank" rel="noopener"&gt;AgentCore payments documentation&lt;/a&gt;.&lt;/li&gt; 
+ &lt;li&gt;&lt;a href="https://github.com/aws/bedrock-agentcore-sdk-python" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore SDK&lt;/a&gt;.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;h3 id="acknowledgements"&gt;Acknowledgements&lt;/h3&gt; 
+&lt;p&gt;Amogha Subramanya D A, Bhavya Gupta, Aanchal Arora, Khusbu Mishra from AgentCore payments engineering. Sudhir Gupta, Veena Vasudevan, Kalyani Koppisetti from AWS Partners. Dave Connelly, Anil Nadiminti, Joel Ponukumatla, Madhavi Evana, Samuel KK for Github samples.&lt;/p&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the authors&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-11.png" alt="WenChuan Lee" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;WenChuan Lee&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;WenChuan is a Senior Software Development Engineer at AWS specializing in payments, fraud and massively distributed systems that operate on a global scale. From building CLIs, simplifying agentic development to modernizing monolithic systems, he focuses on building for the customer. With over a decade of experience solving problems at Amazon for retail payments, he is currently engineering foundational AI services that help builders develop agentic applications at scale. Out of work, he enjoys tinkering with DIY, smart home automation, and actively mentors junior engineers growing into their next level.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-12.png" alt="Madhu Samhitha Vangara" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Madhu Samhitha Vangara&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Madhu is a Worldwide Generative AI Specialist Solution Architect at AWS, focusing on agentic AI go-to-market for Amazon Bedrock AgentCore and Strands Agents. She brings a deep understanding of enterprise business value, with previous industry experience at Juniper Networks, VMware, Barclays, and IGCAR. She translates emerging AI capabilities and research into measurable outcomes for customers. She is a speaker at AI conferences such as AWS re:Invent, NVIDIA GTC, and AI Summit, where she specializes in multi-agent systems, agent observability, large language models (LLMs), partner network, and production-grade agentic AI. She holds a master’s in computer science from UMass Amherst. Outside work, she’s a trained Indian classical dancer and an art enthusiast.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-13.png" alt="Anubhav Mangal" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Anubhav Mangal&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Anubhav is a Principal Product Manager at Amazon Web Services with Amazon Bedrock AgentCore, and was formerly Sr.&amp;nbsp;Manager, Product Management at AWS Marketplace. He has spent his career in technology and consulting across India and the US. He has a Masters in Computer Science and a Masters in Business Administration. Outside of work, he enjoys reading fiction, hiking, baking, and follows soccer and Formula One.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>AgentCore payments now supports agentic commerce, with Stripe, PayPal and Amazon Pay</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/agentcore-payments-now-supports-agentic-commerce-with-stripe-paypal-and-amazon-pay/</link>
+		
+		<dc:creator><![CDATA[Preethi C N]]></dc:creator>
+		<pubDate>Wed, 09 Dec 2026 17:59:36 +0000</pubDate>
+				<category><![CDATA[Amazon Bedrock AgentCore]]></category>
+		<category><![CDATA[Announcements]]></category>
+		<category><![CDATA[Intermediate (200)]]></category>
+		<guid isPermaLink="false">47980a944781f144d25d6be462e45e4684d23192</guid>
+
+					<description>AgentCore payments, a capability of Amazon Bedrock AgentCore, now supports agentic commerce. Merchants can build shopping agents that complete a sale inside a chat window, with Stripe, PayPal, and Amazon Pay at launch, while the buyer approves every charge.</description>
+										<content:encoded>&lt;p&gt;Last week at AWS re:Invent, we expanded AgentCore payments, a capability of Amazon Bedrock AgentCore, to support agentic commerce. AgentCore payments has been generally available since August for agents that pay for APIs, Model Context Protocol (MCP) servers and content. Now merchants, software companies and their partners can build shopping agents that complete a sale inside a chat window, with Stripe, PayPal and Amazon Pay at launch. The buyer approves every charge, and AgentCore payments makes sure the agent can’t change it.&lt;/p&gt; 
+&lt;p&gt;Online shopping is becoming a conversation. Instead of searching through the websites, shoppers now describe what they want, such as “a floor lamp under $80” or “two movie tickets for Friday night”, and an agent comes back with the right product or service. Retailers are launching shopping assistants on their own sites and apps, ticketing platforms are letting fans pick seats by chat or voice, and software providers are adding agents to the storefronts they power. &lt;a href="https://www.forrester.com/blogs/predictions-2027-digital-commerce-enters-its-post-click-era/" target="_blank" rel="noopener"&gt;Forrester&lt;/a&gt; expects one in three commerce service providers to launch agentic commerce platforms in 2027.&lt;/p&gt; 
+&lt;p&gt;But most shopping agents today aren’t able to close the sales after recommending the right products. When the buyer is ready to pay, the agent sends them to a separate payment window. The buyer leaves the conversation, re-enters their details, and the experience that felt like talking to a great salesperson turns back into a web form. That handoff happens at the worst possible time. Checkout is already where online stores lose the most sales. About 70 percent of online carts are abandoned before purchase (&lt;a href="https://baymard.com/blog/cart-abandonment-rate" target="_blank" rel="noopener"&gt;Baymard Institute&lt;/a&gt;), and every extra step at checkout gives buyers another reason to leave.&lt;/p&gt; 
+&lt;p&gt;There’s a good reason shopping agents haven’t closed the sale themselves. Letting an agent take payment raises the hardest questions in commerce. How do you know the buyer, not the agent, agreed to the charge? How do you keep payment credentials out of the agent’s reach? How do you stop an agent from spending more than it should? And how do you do all of that across every payment provider your merchants already use, when each integration takes months? Answering them takes payment infrastructure built for agents, where the agent completes the purchase while the buyer stays in control.&lt;/p&gt; 
+&lt;h2 id="from-the-agent-that-finds-the-deal-to-the-agent-that-closes-the-sale"&gt;From the agent that finds the deal to the agent that closes the sale&lt;/h2&gt; 
+&lt;p&gt;With new capabilities in AgentCore payments, the conversation continues through a successful checkout. The merchant’s agent helps the shopper find the product and builds the cart. The shopper reviews that exact cart, approves it, and pays through Stripe, PayPal or Amazon Pay without leaving the conversation. Shoppers get flexible ways to pay, from cards and digital wallets to options like PayPal Pay Later, so merchants can bring the checkout choices their customers already use into the conversation. The agent confirms the order in the same thread.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-1.png" alt="In-chat checkout where a shopping agent builds a cart, the shopper approves it, and pays through Stripe, PayPal, or Amazon Pay without leaving the conversation" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 1: What AgentCore payments handles for agentic commerce, and the AgentCore capabilities it works with.&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;The sale also doesn’t need to happen all at once. Merchants choose when to charge, and AgentCore payments makes sure the total never exceeds what the shopper approved:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;At checkout: The merchant charges as soon as the shopper approves.&lt;/li&gt; 
+ &lt;li&gt;As items ship: The shopper approves the full order once, and the merchant charges when it ships. This works for split shipments, pre-orders, back-ordered items and event tickets.&lt;/li&gt; 
+ &lt;li&gt;Later, within a pre-approved amount: The shopper pre-approves purchases up to a set amount, so the merchant can complete the sale later without asking again, for example when an item drops in price. This option is available with Stripe at launch.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;div style="width: 640px;" class="wp-video"&gt;
+ &lt;video class="wp-video-shortcode" id="video-146714-1" width="640" height="360" preload="metadata" controls="controls"&gt;
+  &lt;source type="video/mp4" src="https://d2908q01vomqb2.cloudfront.net/artifacts/DBSBlogs/ml-22512/Final+AC+payments+workflow.mp4?_=1"&gt;
+ &lt;/video&gt;
+&lt;/div&gt; 
+&lt;p&gt;Figure 2: Agentic checkout with AgentCore payments, from request to confirmed order, without leaving the conversation.&lt;/p&gt; 
+&lt;p&gt;Developers building shopping agents can integrate AgentCore payments into their agent’s workflow on any surface, with the agent and checkout running in their own environment or on AWS. They connect the payment providers they want to support with their own credentials, using the AgentCore Python SDK, CLI, or console. When the shopper is ready to buy, the agent calls a checkout tool that internally creates a payment intent, one record that tracks the purchase from cart to capture. The shopper approves the cart in a hosted approval step, then pays in the payment provider’s own secure form, so card details never touch the agent or the merchant’s systems. You can choose how each payment is captured: immediately, at fulfillment for pre-orders, or by saving the buyer’s payment method for a later charge. Developers use the same AgentCore payments APIs for each supported provider, so adding a provider builds on the integration they already have. With AgentCore policy, merchants can add rules that check each call the agent makes to its tools through AgentCore gateway, a capability of Amazon Bedrock AgentCore, such as blocking checkout for carts above a set amount.&lt;/p&gt; 
+&lt;h2 id="trust-in-depth-enforced-by-the-platform-that-developers-are-already-building-on"&gt;Trust in depth, enforced by the platform that developers are already building on&lt;/h2&gt; 
+&lt;p&gt;Amazon Bedrock AgentCore is the platform to build, connect and optimize agents at scale, with security enforced at the infrastructure layer that agents can’t bypass. AgentCore payments is native to that platform. Every purchase is governed by the same identity, policy and observability controls that govern everything else the agent does. Builders integrate once, and every charge is approved by the shopper, kept within the limits they set, and backed by a signed record of what was agreed.&lt;/p&gt; 
+&lt;p&gt;That gives builders trust at every layer of a transaction:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Know who is acting, and keep secrets out of reach:&lt;/strong&gt; Each agent has its own identity, and it works only with a reference to the purchase. Merchant payment credentials are stored in AgentCore identity, a capability of Amazon Bedrock AgentCore, backed by AWS Secrets Manager, and AgentCore payments calls the payment provider itself, so the keys never pass through the agent or the buyer’s browser. The buyer enters their card or other payment details directly in the payment provider’s own hosted payment form, so those details never pass through the agent.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Bound what the agent can do:&lt;/strong&gt; The agent can suggest a cart, but only the buyer can approve it. If the cart changes, the buyer must approve again. Merchants can also set their own limits, such as a cap on how much any single purchase can be, and AgentCore checks those limits before every payment. With AgentCore policy, merchants add rules checked before every payment action, such as blocking purchases above a set amount.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Observe:&lt;/strong&gt; Metrics, logs and traces flow to AgentCore observability, a capability of Amazon Bedrock AgentCore, with no extra instrumentation, so teams can trace any purchase from cart to close, and see where buyers approve, reject or drop off.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Prove:&lt;/strong&gt; When the buyer approves, AgentCore payments signs a record of exactly what they agreed to: the merchant, item count, and the total. No payment can start without a matching record, and every step is logged, giving merchants an audit trail from approval to capture.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-3.png" alt="AgentCore payments trust layers: agent identity, spending limits, observability, and a signed record of the buyer’s approval" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 3: Every purchase is governed by agent identity, spending limits, observability, and a signed record of the buyer’s approval&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h2 id="built-with-the-leading-payment-providers-that-shoppers-trust"&gt;Built with the leading payment providers that shoppers trust&lt;/h2&gt; 
+&lt;p&gt;We built AgentCore payments in close partnership with the leading payment providers that buyers already trust, starting with Stripe, PayPal and Amazon Pay. Each has been investing in agentic commerce. Stripe developed the Link Wallet for Agents to bring agentic commerce to the 300 million users and more than 1 million businesses on Link, and its optimizations in agentic checkout led to a 42 percent reduction in token consumption. PayPal launched &lt;a href="https://www.paypal.ai/" target="_blank" rel="noopener"&gt;PayPal Agentic Commerce Services&lt;/a&gt; to help AI agents, merchants and consumers interact confidently. Amazon Pay brings a checkout experience millions of shoppers already rely on. Together, we’re working toward one vision: agents that shoppers can trust with their purchases.&lt;/p&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Shopping agents become much more useful when they can actually complete the purchase on your behalf. With Stripe and Amazon Bedrock AgentCore, developers now have a straightforward way to build in-chat checkout that both buyers and merchants can trust.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Kevin Miller, Head of Payments and Risk, Stripe&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Trust is essential to make payments a natural part of what AI agents can do. With PayPal in AgentCore payments, consumers can pay in a way they know and trust with clear authorization and control over every purchase – helping turn AI conversation into completed sales.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Mike Edmonds, VP of Agentic Commerce, PayPal&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Merchants building shopping agents with AgentCore Payments can now offer Amazon Pay at checkout. Customers get a familiar way to pay, backed by the trust and security of Amazon Pay.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Sandeep Gupta, VP, Amazon Pay&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;p&gt;For builders, this partnership replaces months of work with one integration. Shoppers pay the way they already do. Merchants keep their existing payment relationships and merchant of record arrangements and keep their current fraud, refund and dispute processes, adding the signed buyer approval from AgentCore payments as evidence.&lt;/p&gt; 
+&lt;h2 id="agentic-checkout-for-every-merchant"&gt;Agentic checkout for every merchant&lt;/h2&gt; 
+&lt;p&gt;An agent that can close a sale needs a lot of infrastructure behind it: provider integrations, secure credential storage, buyer approval, signed records, spending controls and audit trails. Few merchants have the teams to build that alone. AgentCore payments takes care of it, so commerce software companies, commerce platforms and consulting partners can bring agentic checkout to every brand they serve, from global retailers to small and mid-size brands. Forrester expects &lt;a href="https://www.forrester.com/blogs/predictions-2027-digital-commerce-enters-its-post-click-era/" target="_blank" rel="noopener"&gt;one in three commerce service providers to launch agentic commerce platforms in 2027&lt;/a&gt;, and AgentCore payments gives them the payment foundation to do it.&lt;/p&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Our collaboration with Quantiphi and AWS on AgentCore payments marks an exciting step toward transforming how we deliver intelligent, AI-powered commerce experiences. With Quantiphi as our trusted implementation partner, we are leveraging this innovation to simplify payment orchestration through 1 unified API, 3 payment strategies, and 6 standardized lifecycle stages. The combination of secure credential delegation, automated transaction management, and built-in idempotency brings greater security, reliability, and operational efficiency to our payment workflows. We see the potential to reduce payment integration and operational effort by 30–40 percent, while creating a scalable foundation for autonomous commerce. We look forward to exploring the possibilities this innovation unlocks for Elevate and our customers.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Jim Caruso, CIO, Elevate&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“We built LoanPro so lenders can manage loans with clear rules and a full record of every action. That turns out to be exactly what an AI agent needs to act safely. AgentCore payments added secure payments on top. Now our agent can go from explaining a borrower’s options to acting on them in the same conversation. The borrower approves every payment, card details never reach the agent, and our developers had it running in less than a day. That lets us focus on helping borrowers stay ahead.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Colin Terry, Chief Product Officer, LoanPro&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;h2 id="where-were-headed"&gt;Where we’re headed&lt;/h2&gt; 
+&lt;p&gt;Earlier this year, we gave agents the ability to pay for the tools, data and content they use. Today, agents can sell on behalf of the brands they represent. Next, we’re expanding to more payment providers and regions, and continuing to invest in AgentCore identity, policy and payments capabilities so AgentCore can be the trusted foundation for agents that transact on their own.&lt;/p&gt; 
+&lt;p&gt;Shopping is becoming a conversation. With AgentCore payments, the agent that finds the deal can now close the sale, and every brand can end that conversation with a purchase the shopper trusts and the merchant can prove.&lt;/p&gt; 
+&lt;h2 id="get-started"&gt;Get started&lt;/h2&gt; 
+&lt;p&gt;AgentCore payments for agentic commerce is available today in US East (N. Virginia), US East (Ohio), US West (Oregon), Europe (Ireland) and Europe (Paris). To get started, open the AgentCore console, read the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce.html" target="_blank" rel="noopener"&gt;documentation&lt;/a&gt;, and see the &lt;a href="https://aws.amazon.com/blogs/machine-learning/enable-safe-agentic-payments-through-your-agent-with-agentcore-payments" target="_blank" rel="noopener"&gt;technical deep dive blog&lt;/a&gt; or a step-by-step build of a shopping agent that completes purchases. To connect your payment provider, follow the getting started guide for &lt;span&gt;&lt;a href="https://docs.stripe.com/agentic-commerce" target="_blank" rel="noopener noreferrer"&gt;Stripe&lt;/a&gt;&lt;/span&gt;, &lt;span&gt;&lt;a href="https://www.paypal.ai/" target="_blank" rel="noopener noreferrer"&gt;PayPal&lt;/a&gt;&lt;/span&gt; or &lt;span&gt;&lt;a href="https://pay.amazon.com/" target="_blank" rel="noopener noreferrer"&gt;Amazon Pay&lt;/a&gt;&lt;/span&gt;.&lt;/p&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the authors&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-4.png" alt="Preethi CN" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Preethi CN&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/preethi-cn-a3064460/" target="_blank" rel="noopener"&gt;Preethi&lt;/a&gt; is Director of AgentCore in the Agentic AI organization, with over 20 years of expertise in embedded and cloud software development. In her 14 years at Amazon, she has architected large-scale distributed systems and driven AI innovations across Retail, Alexa, and AWS, delivering breakthroughs in multimodal AI. She led speech recognition for Alexa, Computer Vision services at AWS, and generative AI transformation that revolutionized how organizations extract insights from unstructured content at scale. As a technical advisor to the Agentic AI Organization, she has provided strategic oversight across AWS Quick, Kiro, and AWS Transform. Most recently, she crafted the vision and led the launch of AgentCore, the platform for building, connecting, and optimizing production-ready AI agents at scale.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-5.jpg" alt="Phoebe Do" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Phoebe Do&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/phoebe-do-6710a386/" target="_blank" rel="noopener"&gt;Phoebe&lt;/a&gt; is a Sr. Technical Product Marketing Manager at AWS, focusing on Amazon Bedrock AgentCore. She has led launches for several frontier agent-building capabilities, including AgentCore payments, AWS Agent Registry, AgentCore harness, and temporal policies, helping organizations build, deploy, and govern AI agents at scale. Before AWS, she spent a decade in go-to-market and commercial strategy for AI and technology companies at Gong and Simon-Kucher. She is based in New York.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		<enclosure length="180692" type="video/mp4" url="https://d2908q01vomqb2.cloudfront.net/artifacts/DBSBlogs/ml-22512/Final+AC+payments+workflow.mp4"/>
+
+			</item>
+		<item>
 		<title>Odyssey’s path to real-time world model inference on Amazon EC2 P6-B200</title>
 		<link>https://aws.amazon.com/blogs/machine-learning/odysseys-path-to-real-time-world-model-inference-on-amazon-ec2-p6-b200/</link>
 		
@@ -3793,498 +4274,6 @@ ask_gwas_catalog_agent(query)&lt;/code&gt;&lt;/pre&gt;
   &lt;/div&gt; 
   &lt;h3 class="lb-h4"&gt;Roy Ganz&lt;/h3&gt; 
   &lt;p style="overflow: hidden"&gt;Roy is a Senior Applied Scientist on the AWS Quick team, where he builds interactive agent experiences on Quick’s agentic OS. His work centers on long-context management, agent memory, and evaluating agents on deep research tasks. He is passionate about building agents that help users learn, research, and work through complex problems.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>Foundation first: an agentic approach to foundation model development</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/foundation-first-an-agentic-approach-to-foundation-model-development/</link>
-		
-		<dc:creator><![CDATA[Andy Lapastora]]></dc:creator>
-		<pubDate>Mon, 07 Dec 2026 16:12:16 +0000</pubDate>
-				<category><![CDATA[Best Practices]]></category>
-		<category><![CDATA[Intermediate (200)]]></category>
-		<guid isPermaLink="false">6c8a36f8bf5bd62c61800bcae3847ef85fb08df6</guid>
-
-					<description>Learn an agentic approach to foundation model development that begins with the system around the model instead of the model itself. Combine an existing model with your data, tools, and guardrails, prove business value quickly, and train a custom model only when your evaluations show the system can't close the gap.</description>
-										<content:encoded>&lt;p&gt;In this post, we share a way of thinking about foundation model (FM) development that starts with the system around the model, not the model itself. We call this an agentic approach: you combine an existing model with your data, tools, and guardrails. You only train a model when that system shows you exactly what’s missing. We wrote this for leaders deciding how their organization should invest in FMs, and for the technical teams advising them.&lt;/p&gt; 
-&lt;p&gt;Many enterprises and organizations are excited about developing foundation models with their proprietary data. However, because of a lack of expertise, bandwidth, or resources, some of these organizations don’t know where to begin. They may think that building an FM that is tailor-made to their use case is the first place to start.&lt;/p&gt; 
-&lt;p&gt;From our experience, training a model on large volumes of proprietary data is often a sub-optimal starting point. Using your company’s data to train a model doesn’t guarantee the model can perform a task relevant to your business use case. The raw data may be irrelevant, inconsistent, outdated, or poorly aligned with the desired outcome. It also does not tell the model what actions to take or define what success looks like. Preparing suitable data can require significant effort. It must be high quality, sufficiently varied, and appropriate for both training and evaluation in the target domain.&lt;/p&gt; 
-&lt;p&gt;An agentic approach is often a better starting point because it begins with the business problem. It combines an existing FM with relevant data, tools, clear instructions, guardrails, and human oversight. Teams can test business value quickly and identify specific capability gaps. Model training should be considered when those gaps cannot be addressed at the system level. If training is needed, teams can invest in targeted, high-quality data for a clearly defined purpose.&lt;/p&gt; 
-&lt;p&gt;Rather than hoping a single model will provide a universal solution, address each business problem with a system designed for the task. This creates a solution that is more straightforward to test, improve, govern, and scale.&lt;/p&gt; 
-&lt;h2 id="know-where-youre-headed"&gt;Know where you’re headed&lt;/h2&gt; 
-&lt;p&gt;Models don’t live in a vacuum. They are part of systems that perform specific tasks (for example, customer service chatbots). You need to define what tasks and use cases a large language model (LLM) will perform in your organization. The range of opportunities with these models is vast, and it can be overwhelming to consider all the possibilities. Start by defining where agentic AI can create measurable business value. Agentic systems excel at tasks that follow a repeated process but require judgment at each step, such as automating responses to routine customer questions or processing claims. Think about existing problems that directly support business objectives, strategic priorities, or customer outcomes, and identify which problems are the highest-value with a measurable outcome.&lt;/p&gt; 
-&lt;h2 id="choosing-your-starting-point"&gt;Choosing your starting point&lt;/h2&gt; 
-&lt;p&gt;Once you know which problems you want to solve, the next question is what’s motivating you to customize a model, and where to begin. The right place to start depends on factors specific to your goals. Most organizations start from one of two places. They don’t have a system yet and need to get something up and running, or they already have an agentic system running but are limited by the data they have. To help you determine which starting point may be best for your organization, we have created the decision framework in the following figure. Wherever you start your model customization journey, you are likely to use a combination of approaches over time.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/30/ML-21425-1.png" target="_blank" rel="noopener"&gt;&lt;img title="Choosing your starting point" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/30/ML-21425-1.png" alt="Flowchart for choosing a starting point. Two starting points, no system yet or a system already running, lead to the question ‘Does it meet your success criteria?’ If yes, deploy and keep improving. If no, apply first-level strategies for improvement: prompts, tool descriptions, retrieval, and guardrails. If the system now meets the criteria, deploy. If not, customize a model: supervised fine-tuning when the gap is task behavior such as speed, tool use, or tone, or continued pre-training when the gap is deep domain knowledge and you have large volumes of data. Over time, swap customized models into your agentic system and keep evaluating." width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: Decision framework for choosing where to start customizing a model&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;Every path in the framework starts with an agentic system. Supervised Fine-Tuning (SFT) or Continued Pre-Training (CPT) comes in only when first-level strategies don’t close the gap: SFT when the gap is task behavior, such as speed, tool use, or tone, and CPT when it’s deep domain knowledge and you have large volumes of data.&lt;/p&gt; 
-&lt;p&gt;In the long run, you can combine all three approaches by swapping customized models in for the off-the-shelf models used in your initial agentic system. The rest of this post covers the steps that apply wherever you start: defining success criteria, setting up a baseline, and using what you learn to decide whether and how to customize.&lt;/p&gt; 
-&lt;h2 id="identify-success-criteria"&gt;Identify success criteria&lt;/h2&gt; 
-&lt;p&gt;Once you have the problems defined, start thinking about identifying success criteria for these problems. To do so, define two layers of metrics. Technical metrics measure model behavior directly. Business metrics measure the outcome you were initially aiming to solve.&lt;/p&gt; 
-&lt;p&gt;Take a ticket routing solution, where the model reasons about which team owns an incoming ticket. Classification accuracy, precision, and recall are your technical metrics whereas average time to resolution is your business metric. The same pattern holds elsewhere. For a customer service chatbot, technical metrics might be intent classification accuracy and answer faithfulness. The business metric is the share of cases resolved without escalation. Technical metrics can be evaluated offline against ground truth, before the system is in production. Business metrics usually require a live system and real users, so they arrive weeks or months later.&lt;/p&gt; 
-&lt;p&gt;Pick metrics that are reasonable proxies for the business outcome, then optimize against them with confidence. If your technical metrics are not a good proxy for your business metrics, your system will underperform when it is in production.&lt;/p&gt; 
-&lt;p&gt;With clear success criteria, you can quantify how close you are to achieving your desired outcome. However, you also need a starting point to build from and measure against as you iterate on your solution. That’s where creating a baseline system is required.&lt;/p&gt; 
-&lt;h2 id="create-a-baseline-system"&gt;Create a baseline system&lt;/h2&gt; 
-&lt;p&gt;Once you have your success criteria defined, set up a baseline: the most basic agentic system that can do the task. That’s usually an off-the-shelf model, such as one available on &lt;a href="https://aws.amazon.com/bedrock/" target="_blank" rel="noopener"&gt;Amazon Bedrock&lt;/a&gt;, connected to the data, APIs, and guardrails it needs. If you already have a system in production, that’s your baseline. The goal isn’t to build something new. It’s to have a working starting point you can measure. If you expect to customize later, pick a model you can fine-tune, such as Amazon Nova on Amazon Bedrock.&lt;/p&gt; 
-&lt;p&gt;In our ticket routing example, the baseline could be an off-the-shelf model with a prompt describing each team and what it owns. Run it against past tickets where you already know which team resolved them, and you have your first accuracy number.&lt;/p&gt; 
-&lt;p&gt;When you have your baseline system ready, run your evaluation set and capture your metrics of interest. Investigate any issues that arise:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;The system is too slow. The bottleneck could be the latency of API calls, response generation, or retrieval.&lt;/li&gt; 
- &lt;li&gt;The output is inaccurate. The system could be retrieving the wrong data, or retrieving the right data but still generating a wrong answer.&lt;/li&gt; 
- &lt;li&gt;The output is correct, but the format or tone is wrong.&lt;/li&gt; 
- &lt;li&gt;The model outputs responses that you wouldn’t want sent to a customer (for example, giving financial advice or medical advice).&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Say the system routes most tickets correctly but keeps sending billing questions to the payments team. Looking at the failures shows the model doesn’t know how your internal teams split responsibilities.&lt;/p&gt; 
-&lt;p&gt;If you are unsure how to build your evaluation set, consider the following guidelines:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;If you are replacing a system in production, its historical inputs and outputs are a strong source of evaluation data. Sample across the full distribution of cases, including the rare and awkward ones.&lt;/li&gt; 
- &lt;li&gt;If your evaluation set needs to be annotated, human-labeled data provides higher-quality labels, whereas LLM-as-a-Judge (LLMaJ) labeling is cheaper and scales more readily. A good approach is to create a small human-labeled dataset and use it to validate that your LLMaJ aligns with the labels you expect before scaling further.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;h2 id="customization-and-fm-development"&gt;Customization and FM development&lt;/h2&gt; 
-&lt;p&gt;You will use the results of your baseline system to determine what the next steps are for FM customization and further development. If your system meets your standards, then you already have the solution you need. If not, use the issues you identified to decide what to do next. In each scenario, start with the least expensive fix, and move to training only if that fix doesn’t close the gap:&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Scenario 1&lt;/strong&gt;: Responses are accurate, but LLM Time to First Token (TTFT) is too slow&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Solution&lt;/strong&gt;: Try a smaller off-the-shelf model or prompt caching first. Neither requires any training. If response quality drops too far with a smaller model, use your larger model to generate example responses, then fine-tune a smaller model on them. This technique, called distillation, can mimic the outputs of the larger model with a faster TTFT.&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Scenario 2&lt;/strong&gt;: Model output is inaccurate because it’s calling the wrong tools/APIs&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Solution:&lt;/strong&gt; Improve the tool descriptions and system prompt first, so the model has clearer guidance on when to use each tool. If the model still picks the wrong tools, create a labeled training dataset of inputs paired with the correct tool calls, and use it to fine-tune the model to improve tool selection.&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Scenario 3:&lt;/strong&gt; The model lacks deep domain knowledge for your particular area. As a result, it makes mistakes such as misunderstanding the meaning of certain words in your domain.&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Solution:&lt;/strong&gt; Give the model the knowledge it’s missing at run time first, through retrieval from a knowledge base or a glossary of domain terms in the prompt. If gaps remain, use your organization’s data to continue pre-training a model. The result is a Large Industry Model (LIM): a model that carries your industry’s knowledge in its weights and can be reused across tasks.&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Scenario 4:&lt;/strong&gt; The model provided an output which you would not want to be sent to a customer&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Solution:&lt;/strong&gt; Add guardrails, such as &lt;a href="https://aws.amazon.com/bedrock/guardrails/" target="_blank" rel="noopener"&gt;Amazon Bedrock Guardrails&lt;/a&gt;, to block topics like financial or medical advice. If the issue is tone rather than content, collect pairs of preferred and rejected responses and use them for preference tuning, such as direct preference optimization (DPO).&lt;/p&gt; 
-&lt;p&gt;In our ticket routing example, this means trying clearer team descriptions in the prompt before training anything. If accuracy still falls short, you have a narrow, well-defined case for fine-tuning, and your past tickets become your training data.&lt;/p&gt; 
-&lt;p&gt;Some key considerations once you’re in the realm of model customization:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Data is key. If you don’t have high-quality training data, you will need to make the investment to create a training dataset suitable for your use case. Quality is more important than quantity.&lt;/li&gt; 
- &lt;li&gt;Fix the system before you train the model. Before training, try: prompt changes, then retrieval and tools, then SFT. Only move to CPT or training a model from scratch when the earlier steps can’t close the gap. Each step costs more and needs more data than the one before it.&lt;/li&gt; 
- &lt;li&gt;If you determine you need CPT, you will need a lot of high-quality data. The Amazon Nova Forge documentation treats more than 10 billion tokens of domain data as large-scale CPT. Mixing your data with the pre-training data of Amazon Nova can help preserve the model’s general capabilities. If you have far less high-quality data than that, CPT may not bring the benefits you want. In addition, be aware that once you have done CPT, you will still need to post-train the model (for example, to follow instructions). The model weights you get after CPT are a raw pre-trained model.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;For more information, refer to the following resources:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;a href="https://docs.aws.amazon.com/nova/latest/nova2-userguide/nova-forge-cpt.html" target="_blank" rel="noopener"&gt;Continued Pre-Training and Mid-Training, Amazon Nova Forge Developer Guide&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/customize-amazon-nova-models-with-amazon-bedrock-fine-tuning/" target="_blank" rel="noopener"&gt;Customize Amazon Nova models with Amazon Bedrock fine-tuning&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/advanced-fine-tuning-methods-on-amazon-sagemaker-ai/" target="_blank" rel="noopener"&gt;Advanced fine-tuning methods on Amazon SageMaker AI&lt;/a&gt;.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
-&lt;p&gt;In this post, we’ve discussed some stepping stones to developing generative AI solutions that meaningfully address your organization’s specific challenges. Using the approach we describe, you can begin by identifying your key problems to resolve, formalizing these into tasks that an agentic system can perform. Then create evaluation sets, define metrics, and develop baseline systems.&lt;/p&gt; 
-&lt;p&gt;For more information, refer to the following resources:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/use-custom-metrics-to-evaluate-your-generative-ai-application-with-amazon-bedrock/" target="_blank" rel="noopener"&gt;Use custom metrics to evaluate your generative AI application with Amazon Bedrock&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/build-an-automated-generative-ai-solution-evaluation-pipeline-with-amazon-nova/" target="_blank" rel="noopener"&gt;Build an automated generative AI solution evaluation pipeline with Amazon Nova&lt;/a&gt;.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;If you’re ready to start, AWS Forward Deployed Engineering (FDE) puts the engineers who built AWS AI inside your team. Together, you take a priority business problem to production, starting from the outcome you want to measure, and your team keeps running and extending what’s built. When you do need a custom model, Amazon Nova Forge can help. &lt;a href="https://aws.amazon.com/professional-services/forward-deployed-engineering/" target="_blank" rel="noopener"&gt;Learn more about AWS FDE&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;Useful resources:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/beyond-pilots-a-proven-framework-for-scaling-ai-to-production/" target="_blank" rel="noopener"&gt;Beyond pilots: A proven framework for scaling AI to production&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/custom-intelligence-building-ai-that-matches-your-business-dna/" target="_blank" rel="noopener"&gt;Custom Intelligence: Building AI that matches your business DNA&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/operationalizing-agentic-ai-part-1-a-stakeholders-guide/" target="_blank" rel="noopener"&gt;Operationalizing Agentic AI Part 1: A Stakeholder’s Guide&lt;/a&gt;.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;h2 id="key-considerations-between-cpt-sft-and-agentic-systems"&gt;Key considerations between CPT, SFT, and agentic systems&lt;/h2&gt; 
-&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
- &lt;tbody&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Factor&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;CPT&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;SFT&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Agentic System&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Data requirement&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;High&lt;/strong&gt; — needs billions tokens from varied sources, plus thousands of labeled samples for fine-tuning&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Medium&lt;/strong&gt; – thousands of labeled samples of high-quality, domain-specific data&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Low&lt;/strong&gt; — data can be gathered gradually using existing production systems&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Maintenance&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Medium&lt;/strong&gt; – requires periodic retraining as domain knowledge evolves or drifts&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Medium&lt;/strong&gt; – periodic retraining on new domains/data&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;High&lt;/strong&gt; – requires ongoing management of prompts, tools, orchestration logic&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Upfront cost&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;High&lt;/strong&gt; — large compute/cluster needs and training data collection&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Low/Medium&lt;/strong&gt; – depending on model size, fine-tuning is relatively quick and requires far less compute than CPT&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Low&lt;/strong&gt; — mainly API/token costs and tool setup&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Evaluation complexity&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Medium&lt;/strong&gt; — harder to evaluate at first (since each training stage isn’t straightforward to assess), but becomes easier to manage over time&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Low&lt;/strong&gt; – evaluation is focused on the task that you’re fine-tuning the model for&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;High&lt;/strong&gt; — testing both individual components and the full end-to-end system gets increasingly difficult as the solution grows&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Latency&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Medium&lt;/strong&gt; — similar to an off-the-shelf model of the same size, and slower than a smaller fine-tuned model. Can be reduced through distillation.&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Low&lt;/strong&gt; – with SFT, you can use a smaller model for your task, which lowers latency&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Medium&lt;/strong&gt;— reasoning and tool calls add delay. Can be reduced with multi-agent or query routing based on complexity and fine-tuning models for tool calling.&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Unique value&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;A custom-trained model with deep domain expertise that can be reused across multiple tasks&lt;/td&gt; 
-   &lt;td&gt;A custom-trained model with specific domain expertise&lt;/td&gt; 
-   &lt;td&gt;Quick to launch a first version. Modular design means you can build piece by piece, tackling the biggest challenges first. Highly flexible&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Scalability / iteration speed&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Hard to scale&lt;/strong&gt; – each new domain or language may need a separate training run&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Medium scaling difficulty&lt;/strong&gt; – requires new training data and a potentially a new model for each domain&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Easy to scale&lt;/strong&gt; – add new tools, APIs, or knowledge sources without retraining&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Traceability&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Low&lt;/strong&gt; – model reasoning is hard to trace&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Low&lt;/strong&gt; – model reasoning is hard to trace&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;High&lt;/strong&gt; – tools/sub-models called can be traced, as can the data sources retrieved for a given response&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Where domain knowledge resides&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;Inside the model weights (learned during training)&lt;/td&gt; 
-   &lt;td&gt;Inside the model weights (learned during training)&lt;/td&gt; 
-   &lt;td&gt;In external sources retrieved on demand (for example, knowledge bases)&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Best for&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;Teams with deep expertise, a clear understanding of current blockers, and large amounts of domain-specific data&lt;/td&gt; 
-   &lt;td&gt;Teams with moderate expertise, a clear understanding of current blockers, and labeled domain-specific data&lt;/td&gt; 
-   &lt;td&gt;Teams that want to start building without committing to large upfront costs&lt;/td&gt; 
-  &lt;/tr&gt; 
- &lt;/tbody&gt; 
-&lt;/table&gt; 
-&lt;p&gt;&amp;nbsp;&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/30/ML-21425-2.jpg" alt="Andy Lapastora" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Andy Lapastora&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Andy is a Senior Machine Learning Engineer on the AWS Frontier AI Science &amp;amp; Engineering team. On the model customization team, he works directly with customers to fine-tune and optimize generative AI models for their production use cases. His work spans model training, inference optimization, and enabling custom models across AWS’s ML infrastructure.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/30/ML-21425-3.jpg" alt="Ellis Gooden" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Ellis Gooden&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Ellis is a Data Scientist on the AWS Frontier AI Science &amp;amp; Engineering team where he specializes in model customization and optimization. In his role, he works on fine-tuning, benchmarking, and optimizing models by using generative AI. He holds a master’s degree in Data Science &amp;amp; Machine Learning from University College London (UCL).&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/30/ML-21425-4.jpg" alt="Sharlina Keshava" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Sharlina Keshava&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Sharlina is a Science Manager on the AWS Frontier AI Science &amp;amp; Engineering team.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>Build a governed generative AI inference solution on Amazon Bedrock</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/build-a-governed-generative-ai-inference-solution-on-amazon-bedrock/</link>
-		
-		<dc:creator><![CDATA[Jorge Segura Muñoz]]></dc:creator>
-		<pubDate>Mon, 07 Dec 2026 16:10:22 +0000</pubDate>
-				<category><![CDATA[Advanced (300)]]></category>
-		<category><![CDATA[Amazon Bedrock]]></category>
-		<category><![CDATA[Technical How-to]]></category>
-		<guid isPermaLink="false">ebdb3fedba68fcd7dd763dc9dea6576f1263f151</guid>
-
-					<description>Platform and IT teams rolling out Claude, OpenAI, and open-weight models on Amazon Bedrock rebuild sign-in, model and Region policy, and usage tracking for every client. This post deploys a governed inference sample so supported clients share one sign-in, one IAM policy, and optional per-user quotas, enforced in IAM and AWS STS.</description>
-										<content:encoded>&lt;p&gt;In our work with customers, IT administrators who roll out &lt;a href="https://aws.amazon.com/bedrock/anthropic/" target="_blank" rel="noopener"&gt;Anthropic’s Claude models&lt;/a&gt;, OpenAI models, and open-weight models on &lt;a href="https://aws.amazon.com/bedrock/" target="_blank" rel="noopener"&gt;Amazon Bedrock&lt;/a&gt; support several clients. Developers want coding agents such as &lt;a href="https://claude.com/product/claude-code" target="_blank" rel="noopener"&gt;Claude Code&lt;/a&gt;, OpenCode, Codex CLI, Pi, and Aider. Business teams want a desktop assistant such as &lt;a href="https://claude.com/download" target="_blank" rel="noopener"&gt;Claude Desktop&lt;/a&gt; or ChatGPT Work, and internal applications call models through the AWS SDKs. Each use case shares the same governance needs: who is calling, which models and AWS Regions a caller can use, and what it costs. Without a shared control point, each team builds its own sign-in, model policy, and usage tracking for every client. No one has a single view of usage and cost across clients.&lt;/p&gt; 
-&lt;p&gt;The &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock" target="_blank" rel="noopener"&gt;Governed generative AI inference solution on Amazon Bedrock&lt;/a&gt; sample shows how to deploy a shared set of controls for supported clients that invoke models in Amazon Bedrock. Users sign in with your &lt;a href="https://openid.net/developers/how-connect-works/" target="_blank" rel="noopener"&gt;OpenID Connect&lt;/a&gt; (OIDC) identity provider (IdP). AWS Security Token Service (AWS STS) then issues temporary credentials that &lt;a href="https://aws.amazon.com/iam/" target="_blank" rel="noopener"&gt;AWS Identity and Access Management&lt;/a&gt; (IAM) scopes to approved models and Regions. Clients that get AWS credentials from the AWS profile that the sample installs use the same sign-in, IAM policy, and optional quota check. Claude Desktop gets the same controls through its credential helper setting.&lt;/p&gt; 
-&lt;p&gt;The IAM policy allows only Anthropic models by default. You can allow OpenAI models, including the open-weight gpt-oss models, when you deploy. A best practice later in this post shows how to allow other models, including other open-weight models.&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;Note:&lt;/strong&gt; This is sample code, for non-production usage. Work with your security and legal teams to meet your organizational security, regulatory, and compliance requirements before deployment. Refer to &lt;a href="https://aws.amazon.com/compliance/shared-responsibility-model/" target="_blank" rel="noopener"&gt;Shared Responsibility Model&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;In this post, we deploy the authentication core, connect a coding agent for developers and Claude Desktop for business users, and validate the identity, model, Region, and optional quota controls. We also show which controls the sample configures by default, where their enforcement boundaries end, and which practices address those limits.&lt;/p&gt; 
-&lt;h2 id="solution-overview"&gt;Solution overview&lt;/h2&gt; 
-&lt;p&gt;With OIDC sign-in, which this post uses, the solution has two required components and several optional modules:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Authentication core (required):&lt;/strong&gt; An &lt;a href="https://aws.amazon.com/cloudformation/" target="_blank" rel="noopener"&gt;AWS CloudFormation&lt;/a&gt; template creates an IAM OIDC identity provider that trusts your IdP, plus a federated IAM role. The role’s policy denies the &lt;code&gt;bedrock-mantle&lt;/code&gt; endpoint and, by default, allows only Anthropic models, with Regional calls limited to your allowed Regions. With the default Direct STS federation, the role’s maximum session duration matches the &lt;strong&gt;Max session duration&lt;/strong&gt; you set in &lt;code&gt;gip init&lt;/code&gt;, 12 hours by default.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Credential helper (required, installed by the package):&lt;/strong&gt; A Go binary named credential-process runs on each user’s machine as an external credential process. Clients that support &lt;code&gt;credential_process&lt;/code&gt; in an AWS profile, such as the &lt;a href="https://aws.amazon.com/cli/" target="_blank" rel="noopener"&gt;AWS Command Line Interface&lt;/a&gt; (AWS CLI), need no sign-in code. For details, refer to &lt;a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sourcing-external.html" target="_blank" rel="noopener"&gt;Sourcing credentials with an external process in the AWS CLI&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Optional modules:&lt;/strong&gt; Separate stacks add four optional modules. Server-side metering and guardrails are service-side and apply per account and Region. Per-user quotas and client telemetry are client-side. For production deployments, we recommend turning on the guardrails module.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Figure 1 shows the core and the direct invocation path, with no sample component between the client and Amazon Bedrock.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-1.png" alt="Architecture of the authentication core in one AWS account, with five numbered steps. On the user machine, the local credential-process helper signs the user in at your OIDC identity provider and exchanges the ID token with AWS STS. In the authentication core, AWS STS issues temporary credentials, the IAM OIDC identity provider trusts your IdP, and the federated IAM role allows Anthropic models in allowed Regions by default. The coding agent gets the temporary credentials, and Claude Desktop gets a short-term Amazon Bedrock API key generated from them. The client then invokes Anthropic Claude models in Amazon Bedrock directly, and AWS CloudTrail records each call under the role session name. A dashed box for optional governance modules refers to Figure 2." width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: The required authentication core and the direct invocation path&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;The numbered arrows show the following sequence:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;The coding agent or Claude Desktop asks credential-process for credentials.&lt;/li&gt; 
- &lt;li&gt;Without valid cached credentials, credential-process needs an ID token. It reuses a cached one or gets a new one from your OIDC identity provider through a token refresh or a browser sign-in with Proof Key for Code Exchange (PKCE).&lt;/li&gt; 
- &lt;li&gt;The credential-process helper exchanges the ID token with AWS STS, which checks it against the IAM OIDC identity provider and the role trust policy, then returns temporary credentials.&lt;/li&gt; 
- &lt;li&gt;The client invokes Anthropic Claude models in Amazon Bedrock directly with those credentials. Claude Desktop uses a short-term Amazon Bedrock API key that credential-process generates from them.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/cloudtrail/" target="_blank" rel="noopener"&gt;AWS CloudTrail&lt;/a&gt; records each Amazon Bedrock call under the role session name, including the calls that Claude Desktop makes with its short-term API key.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;h3 id="who-uses-the-solution"&gt;Who uses the solution&lt;/h3&gt; 
-&lt;p&gt;Your central IT team runs one deployment, which serves three groups:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Developers&lt;/strong&gt; use a coding agent, and the sample generates configurations for Claude Code, OpenCode, Codex CLI, Pi, and Aider.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Business users&lt;/strong&gt; run Claude Desktop with managed configuration on each user’s machine.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Internal applications&lt;/strong&gt; call Amazon Bedrock through the AWS SDKs with the signed-in user’s temporary credentials. Sign-in needs a person at a browser, so the sample’s sign-in and federated role don’t cover unattended workloads such as continuous integration jobs. Give those workloads their own IAM role with the same model and Region scoping.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Developers and business users are both limited to the models that the IAM policy allows. Developers can choose a model that their coding agent supports, unless you restrict Claude Code’s model selection, as the walkthrough describes. The Claude Desktop settings control which of them appear in the app.&lt;/p&gt; 
-&lt;h3 id="where-each-control-is-enforced"&gt;Where each control is enforced&lt;/h3&gt; 
-&lt;p&gt;AWS services enforce four of the following controls within the stated scope, so they don’t depend on the client. Two depend on the user’s machine. This walkthrough keeps the &lt;code&gt;gip init&lt;/code&gt; module defaults, which turn on the quota and telemetry modules. Metering and guardrails stay off because each changes a setting for the whole account in each allowed Region. For production deployments, we recommend turning on the guardrails module, so that &lt;a href="https://aws.amazon.com/bedrock/guardrails/" target="_blank" rel="noopener"&gt;Amazon Bedrock Guardrails&lt;/a&gt; helps enforce content safeguards as a production control. A modified client can bypass both deployed modules, so the Best practices and limitations section shows how to pair them with server-side metering.&lt;/p&gt; 
-&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
- &lt;tbody&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Control&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Where it’s enforced&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Deployed with&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Bypassed by a modified client?&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;IdP sign-in&lt;/td&gt; 
-   &lt;td&gt;AWS STS checks the token against the IAM OIDC identity provider and role trust policy&lt;/td&gt; 
-   &lt;td&gt;Core&lt;/td&gt; 
-   &lt;td&gt;No&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Model scoping&lt;/td&gt; 
-   &lt;td&gt;IAM policy that allows Anthropic models by default, other models when you opt in, and denies the &lt;code&gt;bedrock-mantle&lt;/code&gt; endpoint&lt;/td&gt; 
-   &lt;td&gt;Core&lt;/td&gt; 
-   &lt;td&gt;No&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Region scoping&lt;/td&gt; 
-   &lt;td&gt;IAM condition on the list of allowed Regions&lt;/td&gt; 
-   &lt;td&gt;Core&lt;/td&gt; 
-   &lt;td&gt;No, for Regional calls&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Content guardrails&lt;/td&gt; 
-   &lt;td&gt;&lt;a href="https://aws.amazon.com/bedrock/guardrails/" target="_blank" rel="noopener"&gt;Amazon Bedrock Guardrails&lt;/a&gt; enforced configuration, per account and Region&lt;/td&gt; 
-   &lt;td&gt;Optional module&lt;/td&gt; 
-   &lt;td&gt;No, for messages (unverified for OpenAI Responses API calls)&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Per-user budget&lt;/td&gt; 
-   &lt;td&gt;credential-process asks a quota API before it calls AWS STS, for clients that use credential-process, including Claude Desktop. By default, only Claude Code usage counts toward the budget.&lt;/td&gt; 
-   &lt;td&gt;Optional module&lt;/td&gt; 
-   &lt;td&gt;Yes&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Client telemetry&lt;/td&gt; 
-   &lt;td&gt;Claude Code sends OpenTelemetry metrics with identity headers&lt;/td&gt; 
-   &lt;td&gt;Optional module&lt;/td&gt; 
-   &lt;td&gt;Yes&lt;/td&gt; 
-  &lt;/tr&gt; 
- &lt;/tbody&gt; 
-&lt;/table&gt; 
-&lt;p&gt;Figure 2 groups the optional modules by the same boundaries. Server-side metering reads metadata-only model invocation logs from &lt;a href="https://aws.amazon.com/cloudwatch/" target="_blank" rel="noopener"&gt;Amazon CloudWatch&lt;/a&gt; Logs, and the quota check runs on &lt;a href="https://aws.amazon.com/api-gateway/" target="_blank" rel="noopener"&gt;Amazon API Gateway&lt;/a&gt;, &lt;a href="https://aws.amazon.com/dynamodb/" target="_blank" rel="noopener"&gt;Amazon DynamoDB&lt;/a&gt;, and &lt;a href="https://aws.amazon.com/lambda/" target="_blank" rel="noopener"&gt;AWS Lambda&lt;/a&gt;.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-2.png" alt="Optional governance modules in two groups. Service-side: Amazon Bedrock Guardrails enforcement, and server-side metering in which an AWS Lambda function reads metadata-only model invocation logs from Amazon CloudWatch Logs. Client-side: the quota check, in which credential-process calls an Amazon API Gateway API backed by AWS Lambda and Amazon DynamoDB, and client telemetry that Claude Code sends to Amazon CloudWatch. Client usage totals reach DynamoDB every 15 minutes. Server usage totals also reach DynamoDB, and quota decisions use them only in max mode, which enforces the higher of the two totals." width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 2: Optional governance modules, grouped by where they’re enforced or recorded&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;For Claude Code and Claude Desktop alone, the repository recommends the &lt;a href="https://code.claude.com/docs/en/claude-apps-gateway" target="_blank" rel="noopener"&gt;Claude apps gateway&lt;/a&gt; from Anthropic. This sample fits when you also need OpenAI or open-weight models, other coding agents, internal applications, or &lt;a href="https://aws.amazon.com/iam/identity-center/" target="_blank" rel="noopener"&gt;AWS IAM Identity Center&lt;/a&gt;. Claude apps gateway and this sample can run in the same account, with separate identity, telemetry, and spend controls.&lt;/p&gt; 
-&lt;h2 id="prerequisites"&gt;Prerequisites&lt;/h2&gt; 
-&lt;p&gt;You need the following prerequisites:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;An AWS account and administrator credentials that can create CloudFormation stacks and their resources.&lt;/li&gt; 
- &lt;li&gt;Access to Anthropic Claude models in Amazon Bedrock, including Anthropic’s one-time use case form. For model availability by Region, refer to &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/models-regions.html" target="_blank" rel="noopener"&gt;Model support by AWS Region in Amazon Bedrock&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;An OIDC identity provider, such as Okta or &lt;a href="https://aws.amazon.com/cognito/" target="_blank" rel="noopener"&gt;Amazon Cognito&lt;/a&gt;&lt;/li&gt; 
- &lt;li&gt;An administrator machine (macOS with Apple build tools if users run macOS)&lt;/li&gt; 
- &lt;li&gt;Python 3.10–3.13, Poetry, Git, Go 1.24+, and AWS CLI v2 on that machine.&lt;/li&gt; 
- &lt;li&gt;The clients your users run, such as Claude Code and Claude Desktop.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;To plan least-privilege permissions for the administrator role, refer to &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/RESOURCE_INVENTORY.md" target="_blank" rel="noopener"&gt;AWS Resource Inventory Per Stack&lt;/a&gt;. You’re responsible for the cost of the services you use, which you can estimate with &lt;a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener"&gt;Amazon Bedrock pricing&lt;/a&gt; and &lt;a href="https://calculator.aws/" target="_blank" rel="noopener"&gt;AWS Pricing Calculator&lt;/a&gt;.&lt;/p&gt; 
-&lt;h2 id="deploy-the-authentication-core"&gt;Deploy the authentication core&lt;/h2&gt; 
-&lt;p&gt;To deploy the core with the quota and telemetry modules, complete the following steps:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;In your identity provider, register an OIDC application with the redirect URI &lt;code&gt;http://localhost:8400/callback&lt;/code&gt;, PKCE, and the email claim. Note its provider domain and client ID. For each provider, refer to &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/providers/README.md" target="_blank" rel="noopener"&gt;Identity Provider Setup Guides and Requirements Contract&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;On the administrator machine, clone the repository and install the &lt;code&gt;gip&lt;/code&gt; CLI: 
-  &lt;div class="hide-language"&gt; 
-   &lt;pre&gt;&lt;code class="language-bash"&gt;git clone https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock.git
-cd sample-governed-generative-ai-inference-solution-on-amazon-bedrock/source
-poetry install&lt;/code&gt;&lt;/pre&gt; 
-  &lt;/div&gt; &lt;/li&gt; 
- &lt;li&gt;Run &lt;code&gt;poetry run gip init&lt;/code&gt;, answer the following prompts, and accept the defaults for the rest: 
-  &lt;ul&gt; 
-   &lt;li&gt;&lt;strong&gt;Profile name:&lt;/strong&gt; Enter a name, such as &lt;code&gt;gip-pilot&lt;/code&gt;. The installer later creates an AWS profile with the same name, which the following steps call &lt;code&gt;&amp;lt;profile&amp;gt;&lt;/code&gt;.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Identity provider:&lt;/strong&gt; Enter the provider domain and client ID, plus the user pool ID for Amazon Cognito.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Credential storage:&lt;/strong&gt; Choose &lt;strong&gt;Keyring&lt;/strong&gt;, which the repository recommends for Claude Desktop.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Federation type:&lt;/strong&gt; Keep the default &lt;strong&gt;Direct STS&lt;/strong&gt;.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Session name binding:&lt;/strong&gt; Choose &lt;strong&gt;Email claim&lt;/strong&gt;, so that AWS STS rejects a session name that differs from the token’s email claim.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Monitoring and quotas:&lt;/strong&gt; Keep the defaults, which are &lt;strong&gt;Sidecar collector&lt;/strong&gt; monitoring and a monthly budget per user with &lt;strong&gt;block&lt;/strong&gt; enforcement. To deploy only the core, answer &lt;strong&gt;No&lt;/strong&gt; at the &lt;strong&gt;Enable monitoring?&lt;/strong&gt; prompt.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Claude Desktop support:&lt;/strong&gt; Keep &lt;strong&gt;Yes&lt;/strong&gt;, so that the package includes Claude Desktop settings.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Settings deployment target:&lt;/strong&gt; Keep &lt;strong&gt;User scope&lt;/strong&gt; for this walkthrough. For a production rollout, choose &lt;strong&gt;Managed&lt;/strong&gt;, so that the installer writes &lt;code&gt;managed-settings.json&lt;/code&gt; to the system directory with administrator rights, and Claude Code applies it ahead of user settings. If your devices already receive managed settings, add the sample’s keys to that policy instead, as &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/DEPLOYMENT.md#organization-wide-enforcement-optional" target="_blank" rel="noopener"&gt;Deployment&lt;/a&gt; describes. The installer won’t replace a managed settings file that it didn’t write. By default, Claude Code also applies only the highest-ranked managed source, such as a mobile device management (MDM) profile, apart from a few keys such as &lt;code&gt;env&lt;/code&gt;.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Distribution method:&lt;/strong&gt; Keep &lt;strong&gt;Disabled&lt;/strong&gt;, because this walkthrough copies the package by hand.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;Model:&lt;/strong&gt; Choose a Claude model and a geographic cross-Region inference profile, such as &lt;strong&gt;US&lt;/strong&gt;. The profile sets the allowed Regions, and Claude Code starts on the newest model of the chosen family that the sample lists for that profile. A &lt;strong&gt;Global&lt;/strong&gt; profile allows every commercial Region in the sample’s model catalog.&lt;/li&gt; 
-   &lt;li&gt;&lt;strong&gt;OpenAI models:&lt;/strong&gt; At the &lt;strong&gt;Admit OpenAI models on bedrock-runtime&lt;/strong&gt; prompt, answer &lt;strong&gt;Yes&lt;/strong&gt; if developers use Codex CLI. The IAM policy then also allows OpenAI models, including the open-weight gpt-oss models.&lt;/li&gt; 
-  &lt;/ul&gt; &lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;p&gt;If you choose &lt;strong&gt;Managed&lt;/strong&gt;, answer &lt;strong&gt;Yes&lt;/strong&gt; when &lt;code&gt;gip init&lt;/code&gt; asks whether to set the default model for all users. Otherwise the managed settings carry no model or Region-prefixed pins, and Claude Code uses its built-in Amazon Bedrock defaults. Users can still pick another model with &lt;code&gt;/model&lt;/code&gt; or &lt;code&gt;--model&lt;/code&gt;. To restrict Claude Code to the model you choose at the &lt;strong&gt;Model&lt;/strong&gt; prompt, also answer &lt;strong&gt;Yes&lt;/strong&gt; to the follow-up question about the restriction. Claude Code then starts on that model rather than the newest one in its family. Version 2.1.175 or later lets users select only that model, later versions whose IDs extend it, and the Haiku model that background tasks use.&lt;/p&gt; 
-&lt;ol&gt; 
- &lt;li&gt;Run &lt;code&gt;poetry run gip deploy&lt;/code&gt;. It creates the authentication stack and, with the step 3 answers, the dashboard, Lambda artifacts bucket, and quota stacks.&lt;/li&gt; 
- &lt;li&gt;Run &lt;code&gt;poetry run gip package&lt;/code&gt; to build the client package in &lt;code&gt;dist/&amp;lt;profile&amp;gt;/&amp;lt;timestamp&amp;gt;/&lt;/code&gt;.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;p&gt;Make each model’s first call in your account with an identity that has &lt;a href="https://aws.amazon.com/marketplace/" target="_blank" rel="noopener"&gt;AWS Marketplace&lt;/a&gt; permissions, because the federated role has none (refer to &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html" target="_blank" rel="noopener"&gt;Request access to models&lt;/a&gt;).&lt;/p&gt; 
-&lt;h2 id="connect-your-users"&gt;Connect your users&lt;/h2&gt; 
-&lt;p&gt;Both worked examples are Claude apps. Other coding agents and AWS SDK applications use the same AWS profile, so they share the same IAM policy and identity in CloudTrail. The package contains credential-process, an installer, and client settings. The installer needs Python 3 on macOS and Linux.&lt;/p&gt; 
-&lt;h3 id="connect-a-coding-agent-for-developers"&gt;Connect a coding agent for developers&lt;/h3&gt; 
-&lt;p&gt;To connect a coding agent on a developer machine, complete the following steps:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;Copy the package from the administrator machine to the developer machine.&lt;/li&gt; 
- &lt;li&gt;Run &lt;code&gt;./install.sh&lt;/code&gt; on macOS or Linux, or &lt;code&gt;install.bat&lt;/code&gt; on Windows. The installer adds an AWS profile for credential-process and writes Claude Code settings. The installer keeps an existing &lt;code&gt;~/.claude/settings.json&lt;/code&gt;. In that case, rename the file, run the installer again, and copy your own settings into the new file.&lt;/li&gt; 
- &lt;li&gt;Start Claude Code with &lt;code&gt;claude&lt;/code&gt;. On first use, credential-process opens your identity provider’s sign-in page in the browser.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;p&gt;For Codex CLI, OpenCode, Pi, or Aider, run the following command on the administrator machine. It builds a package with a configuration for each agent on the same AWS profile:&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-bash"&gt;poetry run gip package --harnesses codex,opencode,pi,aider&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;For Codex CLI, install that package as in steps 1 and 2, then merge &lt;code&gt;~/gip/harnesses/codex/config.toml&lt;/code&gt; into &lt;code&gt;~/.codex/config.toml&lt;/code&gt; and keep &lt;code&gt;AWS_BEARER_TOKEN_BEDROCK&lt;/code&gt; unset. If you answered &lt;strong&gt;No&lt;/strong&gt; at the OpenAI prompt, set &lt;code&gt;allow_openai_models&lt;/code&gt; to &lt;code&gt;true&lt;/code&gt; in &lt;code&gt;~/.gip/profiles/&amp;lt;profile&amp;gt;.json&lt;/code&gt; and run &lt;code&gt;poetry run gip deploy auth&lt;/code&gt; before you start Codex CLI. Start &lt;code&gt;codex&lt;/code&gt;, confirm that &lt;code&gt;/status&lt;/code&gt; shows the &lt;code&gt;amazon-bedrock-runtime&lt;/code&gt; provider, and send &lt;code&gt;Reply with exactly: bedrock-ok&lt;/code&gt;. We tested this from eu-central-1, where the configuration uses a global profile. From US source Regions, it uses the US Geo profile, which we haven’t tested.&lt;/p&gt; 
-&lt;p&gt;That provider uses the installed AWS profile, so the same sign-in, IAM policy, and quota check apply. Don’t switch to the &lt;code&gt;amazon-bedrock&lt;/code&gt; provider, because it calls the &lt;code&gt;bedrock-mantle&lt;/code&gt; endpoint, which the policy denies. Codex CLI usage counts toward budgets only with server-side metering in &lt;code&gt;max&lt;/code&gt; mode.&lt;/p&gt; 
-&lt;p&gt;For setup steps and validated versions, refer to &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/HARNESSES.md" target="_blank" rel="noopener"&gt;Coding harnesses on Amazon Bedrock with the credential-process plug&lt;/a&gt;. The sample covers another coding agent only when it resolves credentials through the installed AWS profile. The guide also describes setup for the ChatGPT desktop app and the Codex IDE extension. We tested only Codex CLI with this OpenAI configuration, so test the desktop app, the IDE extension, and other clients against OpenAI models before you roll them out.&lt;/p&gt; 
-&lt;p&gt;Figure 3 shows what happens when a coding agent needs credentials.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-3.png" alt="Credential flow in six numbered steps. A request from the developer reaches the coding agent. Then credential-process gets an ID token from your OIDC identity provider, optionally checks the quota API, and exchanges the token with AWS STS for temporary credentials. The coding agent then invokes Anthropic Claude models in Amazon Bedrock with SigV4-signed requests." width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 3: Credential flow for a coding agent with Direct STS federation&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;In steps 1 and 2, the developer’s request makes the agent’s AWS SDK run the credential-process binary. The binary returns cached credentials, or it gets an ID token through a token refresh or a browser sign-in with PKCE. In step 3, the optional quota check can stop credential issuance. In steps 4 and 5, the binary calls &lt;a href="https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html" target="_blank" rel="noopener"&gt;AssumeRoleWithWebIdentity&lt;/a&gt; with a session name from the &lt;code&gt;email&lt;/code&gt; or bound &lt;code&gt;sub&lt;/code&gt; claim. In step 6, the agent signs each request with Signature Version 4 (SigV4) and calls Amazon Bedrock directly. The workflow does not require distributing long-lived AWS access keys to developers.&lt;/p&gt; 
-&lt;h3 id="connect-claude-desktop-for-business-users"&gt;Connect Claude Desktop for business users&lt;/h3&gt; 
-&lt;p&gt;For an introduction, refer to &lt;a href="https://aws.amazon.com/blogs/machine-learning/from-developer-desks-to-the-whole-organization-running-claude-cowork-in-amazon-bedrock/" target="_blank" rel="noopener"&gt;From developer desks to the whole organization: Running Claude Desktop on Amazon Bedrock&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;To connect Claude Desktop for business users, complete the following steps:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;Ask each user to run the package installer before opening Claude Desktop. It writes Claude Desktop settings to &lt;code&gt;~/gip/&lt;/code&gt; (&lt;code&gt;%USERPROFILE%\gip&lt;/code&gt; on Windows).&lt;/li&gt; 
- &lt;li&gt;Apply the settings. On macOS, the user opens &lt;code&gt;cowork-3p.mobileconfig&lt;/code&gt; from that folder and approves the profile in &lt;strong&gt;System Settings&lt;/strong&gt;. On Windows, the user imports &lt;code&gt;cowork-3p.reg&lt;/code&gt; from that folder in an elevated session of their own account, because a standard user can’t write the policy key.&lt;/li&gt; 
- &lt;li&gt;Ask a test user to open Claude Desktop, sign in through your identity provider when the browser opens, and send a message. Figure 4 shows the sign-in page and the reply.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-4.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-4.png" alt="Two screenshots from the test. Left: the Amazon Cognito sign-in page with username and password fields. Right: Claude Desktop showing the message “reply with OK” and the reply “OK”." width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 4: Sign-in through the identity provider and a reply in Claude Desktop&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;To push the package’s settings files through device management instead of step 2, first replace their &lt;code&gt;__GIP_HOME__&lt;/code&gt; placeholder with each user’s absolute home directory. Claude Desktop calls Amazon Bedrock through its credential helper and the same federated role, so model and Region scoping apply. The quota check runs each time credential-process issues new AWS credentials.&lt;/p&gt; 
-&lt;h2 id="validate-the-controls"&gt;Validate the controls&lt;/h2&gt; 
-&lt;p&gt;Before a pilot, run &lt;code&gt;poetry run gip test&lt;/code&gt; on the administrator machine to check sign-in, role assumption, and Amazon Bedrock access. Run steps 1–4 and 6 on a macOS or Linux test machine with the installed package, Claude Code, and AWS CLI v2. Replace &lt;code&gt;&amp;lt;profile&amp;gt;&lt;/code&gt;, &lt;code&gt;&amp;lt;email&amp;gt;&lt;/code&gt;, &lt;code&gt;&amp;lt;allowed-region&amp;gt;&lt;/code&gt;, and &lt;code&gt;&amp;lt;disallowed-model-id&amp;gt;&lt;/code&gt; with your values.&lt;/p&gt; 
-&lt;p&gt;To validate each control, complete the following steps:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;Confirm the identity that AWS STS returns:&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-bash"&gt;aws sts get-caller-identity --profile &amp;lt;profile&amp;gt;&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-json"&gt;{
-    "UserId": "AROA123456789EXAMPLE:user@example.com",
-    "Account": "111122223333",
-    "Arn": "arn:aws:sts::111122223333:assumed-role/BedrockCognitoFederatedRole/user@example.com"
-}&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;The &lt;code&gt;Arn&lt;/code&gt; has the form &lt;code&gt;arn:aws:sts::&amp;lt;account-id&amp;gt;:assumed-role/&amp;lt;role-name&amp;gt;/&amp;lt;email&amp;gt;&lt;/code&gt;. AWS CloudTrail records Amazon Bedrock calls under this principal.&lt;/p&gt; 
-&lt;ol start="2" type="1"&gt; 
- &lt;li&gt;Send a request from the coding agent, for example &lt;code&gt;claude -p "Reply with OK"&lt;/code&gt;. To confirm that the agent used the federated role, find the request’s &lt;code&gt;InvokeModel&lt;/code&gt; or &lt;code&gt;InvokeModelWithResponseStream&lt;/code&gt; event for the step 1 principal. The event is in the CloudTrail event history of the Region in the Claude Code settings (refer to &lt;a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html" target="_blank" rel="noopener"&gt;Working with CloudTrail event history&lt;/a&gt;).&lt;/li&gt; 
- &lt;li&gt;Call a model outside the allow list, such as an Amazon Nova model, with the AWS CLI &lt;a href="https://docs.aws.amazon.com/cli/latest/reference/bedrock-runtime/converse.html" target="_blank" rel="noopener"&gt;converse&lt;/a&gt; command:&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-bash"&gt;aws bedrock-runtime converse --profile &amp;lt;profile&amp;gt; --region &amp;lt;allowed-region&amp;gt; \
-  --model-id &amp;lt;disallowed-model-id&amp;gt; \
-  --messages '[{"role":"user","content":[{"text":"Hello"}]}]'&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-bash"&gt;aws: [ERROR]: An error occurred (AccessDeniedException) when calling the Converse operation: User: arn:aws:sts::111122223333:assumed-role/BedrockCognitoFederatedRole/user@example.com is not authorized to perform: bedrock:InvokeModel on resource: arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0 because no identity-based policy allows the bedrock:InvokeModel action&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;The call fails with &lt;code&gt;AccessDeniedException&lt;/code&gt;, because IAM denies it before a model runs.&lt;/p&gt; 
-&lt;ol start="4" type="1"&gt; 
- &lt;li&gt;Repeat step 3 in a Region outside the allowed Regions, with an Anthropic Claude inference profile ID that Region supports. IAM denies the call with &lt;code&gt;AccessDeniedException&lt;/code&gt;. 
-  &lt;div class="hide-language"&gt; 
-   &lt;pre&gt;&lt;code class="language-bash"&gt;aws: [ERROR]: An error occurred (AccessDeniedException) when calling the Converse operation: User: arn:aws:sts::111122223333:assumed-role/BedrockCognitoFederatedRole/user@example.com is not authorized to perform: bedrock:InvokeModel on resource: arn:aws:bedrock:eu-west-1:111122223333:inference-profile/eu.anthropic.claude-sonnet-4-5-20250929-v1:0 because no identity-based policy allows the bedrock:InvokeModel action&lt;/code&gt;&lt;/pre&gt; 
-  &lt;/div&gt; &lt;/li&gt; 
- &lt;li&gt;(Optional) On the administrator machine, set &lt;code&gt;enable_finegrained_quotas&lt;/code&gt; to &lt;code&gt;true&lt;/code&gt; in &lt;code&gt;~/.gip/profiles/&amp;lt;profile&amp;gt;.json&lt;/code&gt; and run &lt;code&gt;poetry run gip deploy quota&lt;/code&gt;. Then set a low monthly token limit for the test user:&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-bash"&gt;poetry run gip quota set-user &amp;lt;email&amp;gt; --monthly-limit 1K --enforcement block&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;This token limit replaces the default budget for that user only. The default budget is an estimate in USD from published on-demand rates.&lt;/p&gt; 
-&lt;ol start="6" type="1"&gt; 
- &lt;li&gt;(Optional) On the test machine, run prompts in Claude Code until &lt;code&gt;poetry run gip quota usage &amp;lt;email&amp;gt;&lt;/code&gt; on the administrator machine shows usage above the limit. Client usage totals update every 15 minutes. Then clear the cached credentials and request new ones:&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-bash"&gt;~/gip/credential-process --profile &amp;lt;profile&amp;gt; --clear-cache
-~/gip/credential-process --profile &amp;lt;profile&amp;gt;&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-yaml"&gt;Cleared cached credentials for profile 'gip-pilot'
-
-============================================================
-ACCESS BLOCKED - QUOTA EXCEEDED
-============================================================
-
-Monthly quota exceeded: 218,472 / 1,000 tokens (21847.2%). Contact your administrator for assistance.
-
-Current Usage:
-  Monthly: 218,472 / 1,000 tokens (21847.2%)
-
-Policy: user:user@example.com
-
-To request an unblock, contact your administrator.
-============================================================&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;The second command asks you to sign in again, then prints &lt;code&gt;ACCESS BLOCKED - QUOTA EXCEEDED&lt;/code&gt; and returns no credentials. To remove the test limit, run &lt;code&gt;poetry run gip quota delete user &amp;lt;email&amp;gt;&lt;/code&gt; on the administrator machine.&lt;/p&gt; 
-&lt;h2 id="best-practices-and-limitations"&gt;Best practices and limitations&lt;/h2&gt; 
-&lt;p&gt;Each practice that follows addresses a limit of the sample’s controls.&lt;/p&gt; 
-&lt;h3 id="pair-the-quota-check-with-server-side-metering"&gt;Pair the quota check with server-side metering&lt;/h3&gt; 
-&lt;p&gt;A modified client that exchanges a valid token directly with AWS STS skips the quota check. Quota totals come only from Claude Code telemetry by default, so usage from other clients, such as Codex CLI, doesn’t count toward a user’s budget. With sidecar monitoring, the client also asserts the user identity in that telemetry, so a user could report usage under a colleague’s email. Central monitoring takes it from the validated token. Server-side metering counts other clients’ tokens from model invocation logs. It records a modified client’s usage under its role session name but doesn’t stop it.&lt;/p&gt; 
-&lt;p&gt;To turn on server-side metering, set &lt;code&gt;metering_enabled&lt;/code&gt; to &lt;code&gt;true&lt;/code&gt; in &lt;code&gt;~/.gip/profiles/&amp;lt;profile&amp;gt;.json&lt;/code&gt; and run &lt;code&gt;poetry run gip deploy metering&lt;/code&gt;. In a Region with a model invocation logging configuration that the metering stack doesn’t own, the deploy stops instead of overwriting it. If that configuration is metadata-only and delivers to CloudWatch Logs, set &lt;code&gt;metering_adopt_existing_config&lt;/code&gt; to &lt;code&gt;true&lt;/code&gt; in the same file, and the stack uses it instead. Otherwise, run the sample in a dedicated inference account, or see the other options in &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/QUOTA_MONITORING.md#server-side-metering-tamper-proof-usage" target="_blank" rel="noopener"&gt;Server-side metering&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;In the default &lt;code&gt;shadow&lt;/code&gt; mode, enforcement doesn’t change. Every 15 minutes, a Lambda function publishes each user’s gap between the client and server totals as a CloudWatch metric. It sends an alert when the gap passes 25% for a user with more than 1 million server-side tokens this month. To enforce on the higher total, set &lt;code&gt;metering_mode&lt;/code&gt; to &lt;code&gt;"max"&lt;/code&gt; and redeploy the quota and metering stacks.&lt;/p&gt; 
-&lt;p&gt;Because issued credentials last up to the &lt;strong&gt;Max session duration&lt;/strong&gt; (12 hours by default), a quota block does not end a running session. To shorten that window, lower it in &lt;code&gt;gip init&lt;/code&gt;, then rebuild and reinstall the package and run &lt;code&gt;poetry run gip deploy auth&lt;/code&gt; again. That lowers the role’s maximum session duration to the same value for new sessions, so the role also caps the session length that a modified client can request. Shorter sessions mean more frequent credential renewals. If the quota API fails, credential-process withholds new credentials by default, whereas issued ones stay valid until they expire.&lt;/p&gt; 
-&lt;p&gt;To cut off one user before their credentials expire, disable them in your IdP and deny their role session on the federated role with an &lt;code&gt;aws:userid&lt;/code&gt; condition, as the &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/RUNBOOKS.md#8-user-offboarding" target="_blank" rel="noopener"&gt;offboarding runbook&lt;/a&gt; shows. With session name binding, as in this walkthrough, the deny also applies to the user’s new sessions. It stops Claude Desktop’s short-term API key too, because the key carries the permissions of the session that generated it.&lt;/p&gt; 
-&lt;h3 id="bind-the-session-name-before-you-report-cost-per-user"&gt;Bind the session name before you report cost per user&lt;/h3&gt; 
-&lt;p&gt;With the default &lt;strong&gt;None&lt;/strong&gt; binding, AWS STS accepts the session name that the client sends without checking it against the token’s email claim. After binding, create a &lt;strong&gt;Standard data export&lt;/strong&gt; of Cost and Usage Report 2.0 (CUR 2.0) for per-user cost allocation. Select &lt;strong&gt;Include caller identity (IAM principal) allocation data&lt;/strong&gt;, as described in &lt;a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/iam-principal-cost-allocation.html" target="_blank" rel="noopener"&gt;Using IAM principal for cost allocation&lt;/a&gt;. The export’s &lt;code&gt;line_item_iam_principal&lt;/code&gt; column then holds each federated user’s role session ARN, which you can query with a tool such as &lt;a href="https://aws.amazon.com/athena/" target="_blank" rel="noopener"&gt;Amazon Athena&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;With &lt;strong&gt;Email claim&lt;/strong&gt;, CloudTrail events and these records include each user’s email address, so limit who can read them. The wizard also offers a pseudonymous &lt;strong&gt;Sub claim&lt;/strong&gt;, except for Auth0. With it, server-side metering records usage under the role instead of each user, because it reads the user from an email-style session name.&lt;/p&gt; 
-&lt;h3 id="set-the-region-boundary-at-the-organization-level"&gt;Set the Region boundary at the organization level&lt;/h3&gt; 
-&lt;p&gt;The Region condition applies to the Region where a request is made. For a &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/geographic-cross-region-inference.html" target="_blank" rel="noopener"&gt;geographic cross-Region inference&lt;/a&gt; profile, it also applies to each destination Region, and the wizard adds those Regions to the allowed list. The role’s policy also allows &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html" target="_blank" rel="noopener"&gt;global cross-Region inference&lt;/a&gt; profiles from allowed Regions, because the policy statement for global model ARNs has no Region condition. In an &lt;a href="https://aws.amazon.com/organizations/" target="_blank" rel="noopener"&gt;AWS Organizations&lt;/a&gt; member account, you can deny those profiles with a service control policy, such as the example in &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/MULTI_ACCOUNT.md" target="_blank" rel="noopener"&gt;Multi-Account Deployment&lt;/a&gt;. Test the policy on a sandbox organizational unit first.&lt;/p&gt; 
-&lt;p&gt;From commercial source Regions outside the US, the generated Codex CLI configuration uses a global cross-Region inference profile, which can route requests to supported commercial AWS Regions worldwide. Check that against your data residency requirements. A service control policy that denies global profiles also blocks this configuration.&lt;/p&gt; 
-&lt;h3 id="remove-provider-scoping-only-when-your-model-policy-permits-it"&gt;Remove provider scoping only when your model policy permits it&lt;/h3&gt; 
-&lt;p&gt;To allow open-weight models beyond gpt-oss, set &lt;code&gt;restrict_to_anthropic_models&lt;/code&gt; to &lt;code&gt;false&lt;/code&gt; in &lt;code&gt;~/.gip/profiles/&amp;lt;profile&amp;gt;.json&lt;/code&gt; and run &lt;code&gt;poetry run gip deploy auth&lt;/code&gt; again. This removes provider scoping for foundation models and inference profiles, including application inference profiles, so access isn’t limited to open-weight models. The Region conditions and the &lt;code&gt;bedrock-mantle&lt;/code&gt; deny stay in place. OpenCode and AWS SDK applications then reach open-weight models through the same AWS profile after you set the model ID.&lt;/p&gt; 
-&lt;p&gt;When you turn on server-side metering, it records the tokens of these calls. It prices non-OpenAI model IDs that are missing from its rate table at Claude Sonnet rates, without a warning. It prices unlisted OpenAI IDs, such as gpt-oss, at the GPT-6 Astra US Geo rate and logs a warning. It records zero estimated cost for application inference profiles. For billed cost per user, use the CUR 2.0 data export that “Bind the session name before you report cost per user” describes.&lt;/p&gt; 
-&lt;h3 id="scope-the-guardrail-to-the-models-this-deployment-governs"&gt;Scope the guardrail to the models this deployment governs&lt;/h3&gt; 
-&lt;p&gt;With the optional guardrails module, Amazon Bedrock applies one guardrail to in-scope &lt;code&gt;bedrock-runtime&lt;/code&gt; model invocations in the account and Region, including calls from a modified client. By default every model is in scope, so the guardrail also applies to workloads outside the sample. Use a dedicated inference account, or list the governed models in &lt;code&gt;guardrails_model_include_list&lt;/code&gt; in &lt;code&gt;~/.gip/profiles/&amp;lt;profile&amp;gt;.json&lt;/code&gt;. To deploy, set &lt;code&gt;guardrails_enabled&lt;/code&gt; to &lt;code&gt;true&lt;/code&gt; there and run &lt;code&gt;poetry run gip deploy guardrails&lt;/code&gt;. For in-scope invocations, the guardrail evaluates message content, and it evaluates system prompts only where the caller tags them. We haven’t verified the guardrail’s enforcement for the OpenAI Responses API calls that Codex CLI makes.&lt;/p&gt; 
-&lt;p&gt;A coding agent sends the conversation so far with each request, and the guardrail evaluates its messages, so each turn bills the earlier text again. That usage also counts toward the Guardrails quotas of the account that makes the call (refer to &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html" target="_blank" rel="noopener"&gt;Apply cross-account safeguards with Amazon Bedrock Guardrails enforcements&lt;/a&gt;). Before a broad rollout, check those quotas for each Region in Service Quotas, then pilot a long session and watch the stack’s &lt;code&gt;TextUnitCount&lt;/code&gt; metric. For prices, refer to &lt;a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener"&gt;Amazon Bedrock pricing&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;The default guardrail leaves out the prompt attack filter. To use the prompt attack filter with agentic workflows, tag user input as described in &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html" target="_blank" rel="noopener"&gt;Detect prompt attacks with Amazon Bedrock Guardrails&lt;/a&gt;. Validate the guardrail configuration before you enforce it, as &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/FAILURE_POSTURE.md" target="_blank" rel="noopener"&gt;Failure Posture&lt;/a&gt; describes.&lt;/p&gt; 
-&lt;p&gt;The guardrail uses the Classic safeguard tier by default. The Standard tier supports more languages and handles code-related prompts better. To use it, set &lt;code&gt;guardrails_safeguard_tier&lt;/code&gt; to &lt;code&gt;"STANDARD"&lt;/code&gt; and redeploy the authentication and guardrails stacks. The Standard tier can evaluate prompts and responses in other Regions of its geography, as described in &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-cross-region.html" target="_blank" rel="noopener"&gt;Distribute guardrail inference across AWS Regions&lt;/a&gt;. Check that against your data residency requirements.&lt;/p&gt; 
-&lt;p&gt;&lt;code&gt;poetry run gip deploy guardrails&lt;/code&gt; decides the tier for each Region and lists it before it deploys. A Region keeps the Classic tier when it has no guardrail profile. It also keeps Classic if you chose the &lt;strong&gt;AU&lt;/strong&gt;, &lt;strong&gt;EU&lt;/strong&gt; or &lt;strong&gt;JP&lt;/strong&gt; cross-Region inference profile to keep inference within that geography and the Region’s guardrail profile evaluates content outside that geography. If no Region can use the Standard tier, the deploy stops and tells you to use Classic. Other roles that call in-scope models also need &lt;code&gt;bedrock:ApplyGuardrail&lt;/code&gt; on &lt;code&gt;guardrail-profile/*&lt;/code&gt;, so grant it to them or scope the guardrail with the include list.&lt;/p&gt; 
-&lt;h3 id="with-iam-identity-center-scope-the-permission-set"&gt;With IAM Identity Center, scope the permission set&lt;/h3&gt; 
-&lt;p&gt;In IAM Identity Center mode, credential-process returns credentials for the permission set’s role, which does not inherit the sample’s model and Region policy. Configure that scoping, including the &lt;code&gt;bedrock-mantle&lt;/code&gt; deny, on the permission set. The &lt;strong&gt;OpenAI models&lt;/strong&gt; answer and the &lt;code&gt;restrict_to_anthropic_models&lt;/code&gt; setting don’t change that role, so allow OpenAI or open-weight models on the permission set too.&lt;/p&gt; 
-&lt;h2 id="clean-up"&gt;Clean up&lt;/h2&gt; 
-&lt;p&gt;To avoid ongoing charges, complete the following steps:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;On each user’s machine, stop the sidecar collector process, whose ID is in &lt;code&gt;~/gip/collector.pid&lt;/code&gt;. Then clear the cached credentials with &lt;code&gt;~/gip/credential-process --profile &amp;lt;profile&amp;gt; --clear-cache&lt;/code&gt;, and delete the &lt;code&gt;governed-inference-platform&lt;/code&gt; keyring items that remain.&lt;/li&gt; 
- &lt;li&gt;Remove the &lt;code&gt;~/gip/&lt;/code&gt; and &lt;code&gt;~/.gip-session/&lt;/code&gt; directories, the &lt;code&gt;[profile &amp;lt;profile&amp;gt;]&lt;/code&gt; and &lt;code&gt;[profile &amp;lt;profile&amp;gt;-collector]&lt;/code&gt; entries in &lt;code&gt;~/.aws/config&lt;/code&gt;, and the settings that the installer added to &lt;code&gt;~/.claude/settings.json&lt;/code&gt;. If you configured Codex CLI, also remove the settings that you merged into &lt;code&gt;~/.codex/&lt;/code&gt;. For Claude Desktop, remove the configuration profile in System Settings on macOS. On Windows, from an elevated session of the same account, delete only the values that &lt;code&gt;cowork-3p.reg&lt;/code&gt; added under &lt;code&gt;HKEY_CURRENT_USER\SOFTWARE\Policies\Claude&lt;/code&gt;.&lt;/li&gt; 
- &lt;li&gt;On the administrator machine, remove the &lt;code&gt;gip test&lt;/code&gt; installation and delete the stacks:&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-bash"&gt;poetry run gip cleanup
-poetry run gip destroy&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;The &lt;code&gt;gip destroy&lt;/code&gt; command deletes each stack and the resources it created, such as the IAM OIDC identity provider, IAM roles, and quota tables. Then delete any &lt;code&gt;[profile gip-test-&amp;lt;id&amp;gt;]&lt;/code&gt; entries in &lt;code&gt;~/.aws/config&lt;/code&gt; and any &lt;code&gt;governed-inference-platform&lt;/code&gt; keyring items that &lt;code&gt;gip test&lt;/code&gt; left.&lt;/p&gt; 
-&lt;ol start="4" type="1"&gt; 
- &lt;li&gt;Delete the CloudWatch Logs log groups that start with &lt;code&gt;/aws/lambda/gip-&lt;/code&gt;, plus any test data export and the &lt;a href="https://aws.amazon.com/s3/" target="_blank" rel="noopener"&gt;Amazon Simple Storage Service&lt;/a&gt; (Amazon S3) bucket that receives it. Then delete the test OIDC application.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
-&lt;p&gt;In this post, we showed how to deploy the sample’s authentication core and connect a coding agent for developers and Claude Desktop for business users. Supported clients now share one sign-in path and one IAM policy, which you can extend from Anthropic models to OpenAI and open-weight models. We then showed how to verify that AWS STS and IAM enforce sign-in, model, and Region restrictions, and how the quota module withholds credentials. We also shared practices that address the limits of each control.&lt;/p&gt; 
-&lt;p&gt;To get started, clone the &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock" target="_blank" rel="noopener"&gt;GitHub repository&lt;/a&gt; and follow the &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/QUICK_START.md" target="_blank" rel="noopener"&gt;Quick Start Guide&lt;/a&gt;. For other deployment paths, refer to &lt;a href="https://github.com/aws-samples/sample-governed-generative-ai-inference-solution-on-amazon-bedrock/blob/main/assets/docs/DEPLOYMENT_PATHS.md" target="_blank" rel="noopener"&gt;Choosing a Deployment Path&lt;/a&gt;. For Claude apps alone, refer to &lt;a href="https://aws.amazon.com/blogs/machine-learning/introducing-claude-apps-gateway-for-aws/" target="_blank" rel="noopener"&gt;Introducing Claude apps gateway for AWS&lt;/a&gt; and &lt;a href="https://aws.amazon.com/blogs/machine-learning/deploying-anthropic-claude-apps-gateway-for-aws-for-enterprise-workloads/" target="_blank" rel="noopener"&gt;Deploying Anthropic Claude apps gateway for AWS for enterprise workloads&lt;/a&gt;. For deployment planning, contact your AWS account team.&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-5.jpg" alt="Jorge Segura Munoz" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Jorge Segura Munoz&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/jorgeseguram/" target="_blank" rel="noopener"&gt;Jorge&lt;/a&gt; is a Senior AI Go-To-Market Manager at AWS. He helps customers across EMEA test frontier generative AI use cases, such as the Agentic OS mindset, digital dark factories, and organizational memory systems as part of wider AI strategy work on AWS.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/24/ML-22004-6.jpg" alt="Jaime Lecocq" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Jaime Lecocq&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/jaime-lecocq/" target="_blank" rel="noopener"&gt;Jaime&lt;/a&gt; is a Senior Partner Territory Manager at AWS covering the UK region. He specializes in helping mid-market customers adopt cloud and AI solutions to accelerate their growth and innovation.&lt;/p&gt; 
  &lt;/div&gt; 
 &lt;/footer&gt;</content:encoded>
 					
