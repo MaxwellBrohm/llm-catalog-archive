@@ -12,7 +12,7 @@
 	<atom:link href="https://pytorch.org/blog/feed/" rel="self" type="application/rss+xml" />
 	<link>https://pytorch.org/blog/</link>
 	<description></description>
-	<lastBuildDate>Fri, 04 Dec 2026 13:51:17 +0000</lastBuildDate>
+	<lastBuildDate>Thu, 10 Dec 2026 10:15:58 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -28,6 +28,74 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>PyTorch Profiler Integration with Spyre</title>
+		<link>https://pytorch.org/blog/pytorch-profiler-integration-with-spyre/</link>
+		
+		<dc:creator><![CDATA[Kavya Govindarajan (IBM), Divyansh Khanna (ex-Meta), Priyanka Naik (IBM), Seep Goel (IBM), Raghu Kiran Ganti (IBM), Scott Schneider (Meta), IBM Spyre Team]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 13:50:28 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=218256</guid>
+
+					<description><![CDATA[<p>TL;DR Earlier PyTorch Profiler supported accelerator profiling by requiring accelerator backends to check in backend specific profiling code into PyTorch Kineto. With the new REGISTER_PRIVATEUSE1_PROFILER macro, any out-of-tree backend can...</p>
+<p>The post <a href="https://pytorch.org/blog/pytorch-profiler-integration-with-spyre/">PyTorch Profiler Integration with Spyre</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<h2>TL;DR</h2>
+<p>Earlier PyTorch Profiler supported accelerator profiling by requiring accelerator backends to check in backend specific profiling code into PyTorch Kineto. With the new <code>REGISTER_PRIVATEUSE1_PROFILER</code> macro, any out-of-tree backend can register a Kineto profiler in as little as 7 lines of code, moving accelerator-specific code out of PyTorch&#8217;s dependency tree and decoupling accelerator development from Kineto. Spyre is the first data-flow accelerator to implement and use this macro, allowing us to now profile a Spyre model with the same <code>torch.profiler.profile()</code> call used for CUDA.</p>
+<p>The PyTorch Profiler (<code>torch.profiler</code>) is PyTorch&#8217;s built-in tool for analysing where a model actually spends its time and memory. Training or inference code is wrapped in a <code>torch.profiler.profile()</code> context manager, which then records every operator that runs, from high-level calls like <code>aten::matmul</code> and <code>aten::conv2d</code> down to the device kernels they launch, with start and end times, call counts and input shapes. It can trace activity on the CPU and on accelerators (for example, <code>ProfilerActivity.CPU</code> and <code>ProfilerActivity.CUDA</code>), which shows how host-side work lines up with device execution and where the gaps are. The results come out in several forms: <code>key_averages().table()</code> prints a sorted summary of the most expensive ops, <code>export_chrome_trace()</code> writes a timeline you can open in Chrome&#8217;s trace viewer or Perfetto, and TensorBoard integration gives you an interactive dashboard. Under the hood it&#8217;s built on Kineto, a library that collects device activity (which is <a href="https://github.com/pytorch/kineto/issues/1478">now upstreamed</a> in PyTorch via <a href="https://github.com/pytorch/pytorch/pull/198648">PR #198648</a>), so backends beyond CUDA can feed their own events into the same timeline. Together these features show you whether your model is compute-bound, memory-bound or stalled on data loading, which tells you where optimization will pay off.</p>
+<h2>How does PyTorch Profiling work?</h2>
+<p>PyTorch profiling has a control plane in PyTorch, an interface through Kineto and an accelerator/backend specific layer.</p>
+<p><code><img fetchpriority="high" decoding="async" class="alignnone wp-image-218335 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/figure1-profiler-layers.png" alt="" width="2120" height="1148" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure1-profiler-layers.png 2120w, https://pytorch.org/wp-content/uploads/2026/12/figure1-profiler-layers-300x162.png 300w, https://pytorch.org/wp-content/uploads/2026/12/figure1-profiler-layers-1024x555.png 1024w" sizes="(max-width: 2120px) 100vw, 2120px" /></code></p>
+<ol>
+<li><code>torch.profiler</code> is the Python API to profiler. It captures CPU-side events, converting raw activities into Python objects.</li>
+<li>PyTorch does not know the accelerator specific details, so it uses Kineto as the interface to the accelerator. <code>libkineto</code> is the C++ library which serves as an abstraction layer between the application and the backend tracing library.</li>
+<li>Backend is the device support. CUPTI for NVIDIA, ROCtracer/rocprofiler-sdk for AMD, XPUPTI for Intel GPUs and AIUPTI for Spyre which all had their implementations in Kineto. These plugins supply the activity records from the backends.</li>
+</ol>
+<p>Traditionally, in-built support of PyTorch Profiler existed only for accelerators like NVIDIA GPUs. Integration for new accelerators had to be done with an in-tree <code>aiupti</code> plugin which then had to be built into a custom Kineto.</p>
+<p>IBM Spyre is a PCIe-attached AI accelerator card built for running AI inference in enterprise systems, with as little data traffic to and from the host CPU as possible. It grew out of IBM Research&#8217;s RaPiD (Reduced Precision Dataflow) architecture. Software support for Spyre comes through <a href="https://github.com/torch-spyre/torch-spyre">torch-spyre</a>, which registers Spyre as a native PyTorch device and compiler backend, and through a vLLM plugin for serving large language models. Developers can target Spyre with familiar PyTorch and vLLM tools while the compiler maps their models onto the hardware.</p>
+<p>PyTorch didn&#8217;t always have a clean way to support new hardware like Spyre. In its early years, each new accelerator either needed its own entry hard-coded into PyTorch&#8217;s core <code>DeviceType</code> and dispatch-key enums, which is how XLA, HPU, MLC, VE and others arrived, or the vendor had to maintain a fork of PyTorch and rebase it with every release. Neither approach scaled. Upstream maintainers had to review and own code for hardware they couldn&#8217;t test, and vendors carried a heavy maintenance burden. The <code>PrivateUse1</code> dispatch key (along with <code>PrivateUse2</code> and <code>PrivateUse3</code>) first appeared in the dispatcher as a reserved placeholder. For a long time it was little more than an empty slot: it showed up in error messages as <code>privateuseone</code>, had no Python-level integration, and lacked support across much of the framework. That started to change around the PyTorch 2.0 cycle in 2023. <code>torch.utils.rename_privateuse1_backend()</code> and <code>generate_methods_for_privateuse1_backend()</code> arrived, along with device-module registration, AMP, serialization, random number generator (RNG) and storage hooks. Later came the C++ <code>PrivateUse1HooksInterface</code> and a reference &#8220;open registration&#8221; extension in PyTorch&#8217;s own test suite. Kineto, the library behind <code>torch.profiler</code>, could however only natively trace CUDA (via CUPTI), ROCm (via roctracer) and later Intel XPU. Every other vendor had to add an in-tree plugin to Kineto or ship a separate profiler of its own, such as the <code>torch_npu</code> profiler, whose traces didn&#8217;t line up with PyTorch&#8217;s CPU timeline.</p>
+<p>This gap in profiling support for <code>PrivateUse1</code> has now been bridged with the new <code>REGISTER_PRIVATEUSE1_PROFILER</code> macro.</p>
+<p><a href="https://www.google.com/url?q=https://github.com/pytorch/pytorch/pull/172154&amp;sa=D&amp;source=docs&amp;ust=1796822026227398&amp;usg=AOvVaw2RUCz9jCv3PVi1xDPKKnU_">PR #172154</a> has introduced a way for out-of-tree backends to have a supported hook into Kineto, allowing full integration for third-party accelerators through <code>PrivateUse1</code>. The <code>REGISTER_PRIVATEUSE1_PROFILER</code> macro will allow the backend-specific code to move out of Kineto and into a backend-specific repo, integrating through this macro. Accelerators no longer need to tie their release cadence with Kineto&#8217;s and PyTorch maintainers no longer carry hardware code they cannot test.</p>
+<p>The macro registers the profiler with the <code>PrivateUse1ProfilerRegistry</code> when the library loads and is used by Kineto when tracing begins. The registry handles initialization order in both directions: if the backend library loads before Kineto initializes, the factory is held and forwarded at <code>onKinetoInit()</code> and if Kineto is already up, it&#8217;s forwarded immediately.</p>
+<pre><code class="language-cpp">class MyActivityProfiler : public libkineto::IActivityProfiler {
+  const std::string&amp; name() const override;
+  const std::set&lt;libkineto::ActivityType&gt;&amp; availableActivities() const override;
+  std::unique_ptr&lt;libkineto::IActivityProfilerSession&gt; configure(
+      const std::set&lt;libkineto::ActivityType&gt;&amp; types,
+      const libkineto::Config&amp; config) override;
+  // ...
+};
+REGISTER_PRIVATEUSE1_PROFILER(MyActivityProfiler);</code></pre>
+<p>torch-spyre (<a href="https://github.com/torch-spyre/torch-spyre">https://github.com/torch-spyre/torch-spyre</a>), the PyTorch backend for IBM&#8217;s Spyre AIU, uses the above integration. Its profiler used to live in a separate kineto-spyre plugin and is now built into torch-spyre under <code>torch_spyre/csrc/profiler/</code>. There, <code>AIUActivityProfiler</code> implements <code>IActivityProfiler</code> on top of <code>libaiupti</code>, Spyre&#8217;s low-level tracing library, which reads hardware counters and runtime control-block timestamps. <code>SpyreActivityProfiler.cpp</code> registers it with <code>REGISTER_PRIVATEUSE1_PROFILER(AIUActivityProfiler)</code>. torch-spyre also adds <code>RECORD_FUNCTION</code> markers on every kernel launch path, so the trace shows both host-side launch overhead and on-device kernel execution. When a profiling window opens, the profiler turns on <a href="https://github.com/torch-spyre/torch-spyre/blob/main/torch_spyre/csrc/profiler/AiuptiActivityApi.cpp">AIUPTI tracing</a> for the requested activity types: compute kernels, host<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/2194.png" alt="↔" class="wp-smiley" style="height: 1em; max-height: 1em;" />device copies and synchronization, memory and memset events, and runtime and thread activity. AIUPTI writes these records into buffers that the profiler manages. When the window closes, the profiler flushes the buffers and processes the trace in two passes. The first pass links each device activity back to the CPU-side PyTorch op that launched it, using correlation IDs that Kineto passes down through the Spyre runtime. The second pass turns every record into a Kineto trace event. The profiler also tells Kineto about the device and its streams, so the trace shows each Spyre stream as its own lane next to the CPU threads. Profiling a Spyre workload looks like profiling any other device:</p>
+<pre><code class="language-python">import torch
+from torch.profiler import profile, ProfilerActivity
+
+model = MyModel().to("spyre")
+x = torch.randn(8, 1024, device="spyre")
+
+with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.PrivateUse1]) as prof:
+    model(x)
+
+print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=10))
+prof.export_chrome_trace("spyre_trace.json")  # open in Perfetto</code></pre>
+<p><img decoding="async" class="alignnone wp-image-218336 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/image-23-scaled.png" alt="" width="2560" height="884" srcset="https://pytorch.org/wp-content/uploads/2026/12/image-23-scaled.png 2560w, https://pytorch.org/wp-content/uploads/2026/12/image-23-300x104.png 300w, https://pytorch.org/wp-content/uploads/2026/12/image-23-1024x354.png 1024w" sizes="(max-width: 2560px) 100vw, 2560px" /></p>
+<p>Spyre is the first out-of-tree backend to implement this integration with <strong>~1480</strong> lines of IBM-specific code moved out of PyTorch&#8217;s dependency tree (Kineto <a href="https://github.com/pytorch/kineto/pull/1366">PR #1366</a>) into <a href="https://github.com/torch-spyre/torch-spyre/blob/main/torch_spyre/csrc/profiler/AiuptiActivityApi.cpp">torch-spyre</a> and replaced with the following glue on the backend:</p>
+<pre><code class="language-cpp">#include &lt;torch/csrc/profiler/standalone/privateuse1_profiler.h&gt;
+#include "AiuptiActivityProfiler.h"
+
+#if defined(HAS_AIUPTI) &amp;&amp; defined(USE_KINETO)
+namespace KINETO_NAMESPACE {
+REGISTER_PRIVATEUSE1_PROFILER(AIUActivityProfiler);
+}
+#endif</code></pre>
+<h2>Conclusion</h2>
+<p>IBM Spyre is the first data flow accelerator to fully integrate with the out-of-tree profiling support in PyTorch. Compared to other PrivateUse1 backends we have support to expose device memcpy, memset and runtime activities as well. We hope this blog and our code serves as a guide on how other accelerators can integrate with the PyTorch profiler.</p>
+<p>The post <a href="https://pytorch.org/blog/pytorch-profiler-integration-with-spyre/">PyTorch Profiler Integration with Spyre</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>Building the Open Intelligence Layer: Quarterly Progress Across PyTorch Foundation Projects</title>
 		<link>https://pytorch.org/blog/building-the-open-intelligence-layer-quarterly-progress-across-pytorch-foundation-projects/</link>
 		
@@ -1088,110 +1156,7 @@ void run_policy(Module&amp; policy, cudaStream_t stream) {
 		<enclosure url="https://pytorch.org/wp-content/uploads/2026/11/et-trt.mp4" length="6264777" type="video/mp4" />
 
 			</item>
-		<item>
-		<title>Celebrating the 2026 PyTorch Foundation Contributor Award Winners and Nominees</title>
-		<link>https://pytorch.org/blog/2026-pytorch-foundation-contributor-awards/</link>
-		
-		<dc:creator><![CDATA[PyTorch Foundation]]></dc:creator>
-		<pubDate>Mon, 16 Nov 2026 20:16:55 +0000</pubDate>
-				<category><![CDATA[Announcements]]></category>
-		<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=211820</guid>
-
-					<description><![CDATA[<p>The PyTorch Foundation is proud to celebrate the winners and nominees of the fourth annual PyTorch Foundation Contributor Awards! Presented on the keynote stage at PyTorch Conference 2026 in San...</p>
-<p>The post <a href="https://pytorch.org/blog/2026-pytorch-foundation-contributor-awards/">Celebrating the 2026 PyTorch Foundation Contributor Award Winners and Nominees</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<p><img decoding="async" class="aligncenter wp-image-211821 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/contributor-award-featured-image.png" alt="" width="1280" height="720" srcset="https://pytorch.org/wp-content/uploads/2026/11/contributor-award-featured-image.png 1280w, https://pytorch.org/wp-content/uploads/2026/11/contributor-award-featured-image-300x169.png 300w, https://pytorch.org/wp-content/uploads/2026/11/contributor-award-featured-image-1024x576.png 1024w" sizes="(max-width: 1280px) 100vw, 1280px" /></p>
-<p><span style="font-weight: 400;">The PyTorch Foundation is proud to celebrate the winners and nominees of the fourth annual</span><a href="https://pytorch.org/contributor-awards/"> <span style="font-weight: 400;">PyTorch Foundation Contributor Awards</span></a><span style="font-weight: 400;">!</span></p>
-<p><span style="font-weight: 400;">Presented on the keynote stage at PyTorch Conference 2026 in San Jose, California, these awards recognize the individuals whose dedication, innovation, and contributions help advance open source projects and strengthen the communities around them.</span></p>
-<h3><span style="font-weight: 400;">2026 Awards at a Glance</span></h3>
-<p><span style="font-weight: 400;">15 Award Winners | 11 Nominees | 9 Award Categories | 3 New Categories</span></p>
-<p><img decoding="async" class="aligncenter wp-image-211822 size-full" src="https://pytorch.org/wp-content/uploads/2026/11/2.jpg" alt="" width="1306" height="800" srcset="https://pytorch.org/wp-content/uploads/2026/11/2.jpg 1306w, https://pytorch.org/wp-content/uploads/2026/11/2-300x184.jpg 300w, https://pytorch.org/wp-content/uploads/2026/11/2-1024x627.jpg 1024w" sizes="(max-width: 1306px) 100vw, 1306px" /></p>
-<p><span style="font-weight: 400;">This year marks another milestone for the program, with 15 award winners, up from 11 in 2025, recognizing outstanding contributions across PyTorch Foundation-hosted projects, including PyTorch, vLLM, Ray, and DeepSpeed.</span></p>
-<h2><b>Expanding Recognition Across the PyTorch Ecosystem</b></h2>
-<p><span style="font-weight: 400;">As the PyTorch Foundation&#8217;s community continues to grow, the Contributor Awards have evolved to reflect the diverse ways individuals contribute to its projects.</span></p>
-<p><span style="font-weight: 400;">In 2026, three new award categories were introduced:</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Knowledge Enhancer: Celebrating contributors who make knowledge more accessible through documentation, tutorials, and educational resources.</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Bug Buster: Recognizing those who identify, report, and resolve bugs that improve project quality and reliability.</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Catalyst: Honoring contributions that improve developer workflows, automation, infrastructure, and AI-supported development.</span></li>
-</ul>
-<p><span style="font-weight: 400;">These additions complement the existing categories recognizing technical innovation, mentorship, community leadership, and ecosystem development.</span></p>
-<h2><b>Meet the 2026 Contributor Award Winners</b></h2>
-<p><span style="font-weight: 400;">Congratulations to our 15 award winners across nine categories!</span></p>
-<p><b>Superhero</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Thomas Ortner — PyTorch</span></li>
-</ul>
-<p><b>Ecosystem Champion</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Guangye Yu — PyTorch</span></li>
-</ul>
-<p><b>Knowledge Enhancer</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Abdulsalam Yazid Bande — PyTorch</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Suman Debnath — Ray</span></li>
-</ul>
-<p><b>Bug Buster</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Guilherme Vieira Leobas — PyTorch</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Vishal Goyal — PyTorch</span></li>
-</ul>
-<p><b>Newcomer</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Johannes Lennart Zeiser — PyTorch</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Jiangyun Zhu — vLLM</span></li>
-</ul>
-<p><b>Review Powerhouse</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Wentao Ye — vLLM</span></li>
-</ul>
-<p><b>Innovator</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Elfie Guo — PyTorch</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Masahiro Tanaka — DeepSpeed</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Xinan Lin — PyTorch</span></li>
-</ul>
-<p><b>Catalyst</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Harry Mellor — vLLM</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Jiahao Tan — PyTorch</span></li>
-</ul>
-<p><b>Outstanding Ambassador</b></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Jiho Kim — PyTorch</span></li>
-</ul>
-<h2><b>Recognizing Our 2026 Award Nominees</b></h2>
-<p><span style="font-weight: 400;">We also celebrate the 11 award nominees whose contributions and dedication continue to make a difference across the PyTorch ecosystem.</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Chandra Mohan Singh Negi</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Arun Bhandari</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Masahiro Hiramori</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Luka Govedič</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Irakli Salia</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Jiahao Chen</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Kunshang Ji</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Rohit Kumar Tiwari</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Subin George</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Aaron Gokaslan</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Xunzhuo Liu</span></li>
-</ul>
-<p><span style="font-weight: 400;">Congratulations to all our winners and nominees! Your work helps make the PyTorch ecosystem stronger, more collaborative, and more accessible to developers around the world.</span></p>
-<p><a href="https://pytorch.org/contributor-awards/"><b>Explore the 2026 Contributor Awards and view the honorees</b></a></p>
-<h2><b>Award Ceremony</b></h2>
-<p><span style="font-weight: 400;">Watch the award ceremony at PyTorch Conference North America. </span></p>
-<p><iframe title="YouTube video player" src="https://www.youtube.com/embed/Q9b-fUg1fj4?si=lnSZCpJwuc3ScDSC" width="560" height="315" frameborder="0" allowfullscreen="allowfullscreen"></iframe></p>
-<h2><b>Thank You to Our Community and Sponsor</b></h2>
-<p><span style="font-weight: 400;">A special thank you to the Contributor Awards Program Committee for the time, care, and thoughtful consideration invested in reviewing nominations and supporting this year&#8217;s awards.</span></p>
-<p><span style="font-weight: 400;">We also extend our appreciation to Red Hat, sponsor of the 2026 PyTorch Foundation Contributor Awards, for supporting this important community recognition program.</span></p>
-<p><span style="font-weight: 400;">And most importantly, thank you to the contributors who continue to build, maintain, document, improve, and champion projects across the PyTorch Foundation ecosystem.</span></p>
-<p>The post <a href="https://pytorch.org/blog/2026-pytorch-foundation-contributor-awards/">Celebrating the 2026 PyTorch Foundation Contributor Award Winners and Nominees</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
 	</channel>
 </rss>
 
-<!-- plugin=object-cache-pro client=phpredis metric#hits=4874 metric#misses=65 metric#hit-ratio=98.7 metric#bytes=1588663 metric#prefetches=282 metric#store-reads=46 metric#store-writes=8 metric#store-hits=307 metric#store-misses=49 metric#sql-queries=20 metric#ms-total=974.21 metric#ms-cache=82.23 metric#ms-cache-avg=1.5516 metric#ms-cache-ratio=8.4 -->
+<!-- plugin=object-cache-pro client=phpredis metric#hits=4863 metric#misses=67 metric#hit-ratio=98.6 metric#bytes=1601186 metric#prefetches=274 metric#store-reads=47 metric#store-writes=11 metric#store-hits=291 metric#store-misses=51 metric#sql-queries=23 metric#ms-total=504.74 metric#ms-cache=27.88 metric#ms-cache-avg=0.4892 metric#ms-cache-ratio=5.5 -->
