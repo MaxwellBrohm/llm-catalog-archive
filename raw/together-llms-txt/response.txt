@@ -160,7 +160,7 @@
 - [Code sandbox](https://docs.together.ai/docs/together-code-sandbox.md): Run commands and code in isolated runtime environments built from Docker-image snapshots.
 - [Code sandbox legacy SDK](https://docs.together.ai/docs/together-code-sandbox-legacy.md): Reference for the earlier code sandbox offering built on the CodeSandbox SDK.
 - [Manage your account](https://docs.together.ai/docs/account-management.md): Sign up for Together AI, get your API key, and manage your account settings.
-- [Authentication](https://docs.together.ai/docs/api-keys-authentication.md): Create, manage, and authenticate with project-scoped API keys.
+- [Key-based authentication](https://docs.together.ai/docs/api-keys-authentication.md): Create, manage, and authenticate with project and organization API keys.
 - [IAM model](https://docs.together.ai/docs/identity-access-management.md): Understand how users, credentials, and resources are organized across the Together platform.
 - [Organizations](https://docs.together.ai/docs/organizations.md): Create and manage your Together organization, invite members, and configure billing.
 - [Projects](https://docs.together.ai/docs/projects.md): Create isolated workspaces to organize resources, manage team access, and scope API keys.
@@ -345,7 +345,7 @@
 - [Cancel a queued job](https://docs.together.ai/reference/queue-cancel.md): Cancel a pending job. Only jobs in pending status can be canceled. Running jobs cannot be stopped. Returns the job status after the attempt. If the job is not pending, returns 409 with the current status unchanged.
 - [Clear a model's pending jobs](https://docs.together.ai/reference/queue-clear.md): Cancel all pending jobs for the given model. Running jobs are left untouched. Returns the number of jobs that were canceled.
 - [Get queue metrics](https://docs.together.ai/reference/queue-metrics.md): Get the current queue statistics for a model, including pending and running job counts.
-- [Identify the caller](https://docs.together.ai/reference/whoami.md): Returns identity information for the authenticated caller. Accepts project API keys and user session JWTs. The response `type` indicates which fields are present. For project-scoped credentials, `project.slug` can be used with an endpoint slug as `<project_slug>/<endpoint_slug>` to form the `model`…
+- [Identify the caller](https://docs.together.ai/reference/whoami.md): Returns identity information for the authenticated caller. Accepts project API keys, organization API keys, and user session JWTs. The response `type` indicates which fields are present. For project-scoped credentials, `project.slug` can be used with an endpoint slug as `<project_slug>/<endpoint_slu…
 - [List projects](https://docs.together.ai/reference/projects-list.md): Retrieve a list of accessible projects.
 - [Get billing usage](https://docs.together.ai/reference/billing-usage.md): Returns billing usage for the project associated with the authentication token. Finalized usage is grouped into line items through the end of yesterday at daily granularity or the last completed hour at hourly granularity (UTC).
 - [List endpoints](https://docs.together.ai/reference/dmi/endpoints-list.md): Lists the dedicated inference endpoints owned by the specified project.
