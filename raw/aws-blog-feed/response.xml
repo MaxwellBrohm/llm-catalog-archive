@@ -5,7 +5,7 @@
 	<atom:link href="https://aws.amazon.com/blogs/machine-learning/feed/" rel="self" type="application/rss+xml"/>
 	<link>https://aws.amazon.com/blogs/machine-learning/</link>
 	<description>Official Machine Learning Blog of Amazon Web Services</description>
-	<lastBuildDate>Thu, 10 Dec 2026 22:35:54 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 11 Dec 2026 17:55:47 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -13,6 +13,300 @@
 	1	</sy:updateFrequency>
 	
 	<item>
+		<title>Introducing Claude Managed Agents for Amazon Bedrock (preview)</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/introducing-claude-managed-agents-for-amazon-bedrock-preview/</link>
+		
+		<dc:creator><![CDATA[Dani Mitchell]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:12:47 +0000</pubDate>
+				<category><![CDATA[Amazon Bedrock]]></category>
+		<category><![CDATA[Announcements]]></category>
+		<category><![CDATA[Intermediate (200)]]></category>
+		<guid isPermaLink="false">4183c18dd958b3ac19109fa4bc1ac709ee30d22c</guid>
+
+					<description>Claude Managed Agents for Amazon Bedrock is now in preview. Anthropic's managed agent loop runs as an AWS service: model calls run under an IAM role in your account, tools run in an environment you control, and private systems are reached through AgentCore Gateway. We explain how it works and walk through building your first agent.</description>
+										<content:encoded>&lt;p&gt;On December 1st we announced the preview of &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html" target="_blank" rel="noopener"&gt;Claude Managed Agents for Amazon Bedrock&lt;/a&gt;. Amazon Bedrock customers can now build and run long-running autonomous agents, with AWS operating the service and processing the data.&lt;/p&gt; 
+&lt;p&gt;Teams that build agents write and run the agent loop, sandboxing infrastructure, and the session state management around them. Claude Managed Agents for Amazon Bedrock provides that loop and infrastructure as a managed service on AWS, with tools running in an environment you control, and with the AWS controls and services you already use.&lt;/p&gt; 
+&lt;p&gt;In this post, we explain what an agent is, show how Claude Managed Agents for Amazon Bedrock works and walk through setting up your first agent.&lt;/p&gt; 
+&lt;h2 id="what-an-agent-is"&gt;What an agent is&lt;/h2&gt; 
+&lt;p&gt;A single model call answers a single message. An agent works through a task in steps, using tools such as running a command, reading a file, or calling an API. The model keeps no memory between calls, so each call sends the whole conversation so far: the task, every tool request, and every tool result. The cycle the agent repeats until the task is done is called the agent loop, shown in Figure 1.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-1.png" alt="Agent loop: the application sends a task, the model requests a tool, the tool runner returns a result, and the model answers" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 1: The agent loop&lt;/p&gt;
+&lt;/div&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;Your application sends the Claude model a task.&lt;/li&gt; 
+ &lt;li&gt;The model decides the next step and asks for a tool.&lt;/li&gt; 
+ &lt;li&gt;The tool runs and returns its result to the model. Steps 2 and 3 repeat as many times as the task needs.&lt;/li&gt; 
+ &lt;li&gt;The model returns the answer to your application.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;h2 id="why-build-agents-on-managed-infrastructure"&gt;Why build agents on managed infrastructure&lt;/h2&gt; 
+&lt;p&gt;Running the agent loop yourself means writing code to call the model, executing the tools it asks for in a safe environment, keeping the conversation between steps, and streaming progress back to the user. Every team building an agent writes much of this same code, none of it specific to what the agent does for the business, and it needs upkeep as models and tool needs change. A prototype often works fine. Running it reliably in production is where this work grows.&lt;/p&gt; 
+&lt;p&gt;Anthropic built Claude Managed Agents to take over this layer, and tunes it for Claude. Now, with Claude Managed Agents for Amazon Bedrock, AWS operates the service and processes the data. The service runs the loop and keeps each session’s state, so your code sends messages and reads the agent’s progress. You can steer or interrupt an agent while it runs, and prompt caching is built in. The agent runs inside your AWS account’s controls: Tools run in an environment you control. AWS operates the agent loop and stores session history and memory until you delete them. &lt;a href="https://aws.amazon.com/iam/" target="_blank" rel="noopener"&gt;AWS Identity and Access Management (IAM)&lt;/a&gt; decides who can use them. Tool runners can connect through &lt;a href="https://aws.amazon.com/privatelink/" target="_blank" rel="noopener"&gt;AWS PrivateLink&lt;/a&gt;, and model usage is billed through your AWS account. What’s left for your team is what the agent should do, which tools it gets, and what good looks like.&lt;/p&gt; 
+&lt;h2 id="how-claude-managed-agents-for-amazon-bedrock-works"&gt;How Claude Managed Agents for Amazon Bedrock works&lt;/h2&gt; 
+&lt;p&gt;Claude Managed Agents for Amazon Bedrock runs in two places, which match the two zones in Figure 2. A managed service on AWS runs the agent loop, calls the Claude model, and keeps each conversation. Your side, which is your AWS account or a machine you run, holds your application and the tool runner that runs the agent’s tools. Your application calls the service through an API that follows the &lt;a href="https://platform.claude.com/docs/en/api/overview" target="_blank" rel="noopener"&gt;Claude API&lt;/a&gt;, and signs its requests with your AWS credentials instead of an API key.&lt;/p&gt; 
+&lt;p&gt;You work with four building blocks:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Agent –&lt;/strong&gt;&amp;nbsp;The definition of the agent: the Claude model, its instructions (the system prompt), and the tools it can use. You create an agent once, and configuration changes create new versions.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Environment –&lt;/strong&gt;&amp;nbsp;Where the agent’s tools run. This is your &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore runtime&lt;/a&gt;, or your own compute if you run the tool runner yourself. You name it when you start a session.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Session –&lt;/strong&gt;&amp;nbsp;One conversation with one agent. A session keeps its history across messages, so you can ask follow-up questions. You start a session for each task.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Events –&lt;/strong&gt;&amp;nbsp;The messages between you and a session. You send a message as an event, and the session reports its progress as events, such as each tool call and the agent’s replies. You can stream events as they happen or list them afterward.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;Two more parts do the work for each session:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Tool runner –&lt;/strong&gt;&amp;nbsp;The process in the environment that runs the agent’s tools, such as shell commands and file edits. You open no network ports for it. On Amazon Bedrock AgentCore runtime, the service starts the container, and the tool runner then connects out to the service and receives tool calls over that connection, as it does on compute you run.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Agent role –&lt;/strong&gt;&amp;nbsp;An IAM role in your account that you give the agent. Sessions run as this role by default: the service uses it to call the Claude model on Amazon Bedrock and to start the tool runner. The role must carry the tag &lt;code&gt;ManagedAgentsExecutionRole&lt;/code&gt; with the value &lt;code&gt;enabled&lt;/code&gt;. You set it when you create the agent and can change it when you edit the agent. A session can name a different role with the same tag if the caller has &lt;code&gt;iam:PassRole&lt;/code&gt; on it. A session’s role can’t be changed after the session is created.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;Agents can also use tools and skills, call other agents, and keep a memory store across sessions. The following sections cover each, followed by security, data control, and observability.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-2.png" alt="Architecture: the managed service runs the agent loop and calls Claude; your tool runner runs tools in your environment" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 2: Architecture of Claude Managed Agents for Amazon Bedrock&lt;/p&gt;
+&lt;/div&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;Your application sends a message to a session.&lt;/li&gt; 
+ &lt;li&gt;The service calls the Claude model on Amazon Bedrock using the agent’s role.&lt;/li&gt; 
+ &lt;li&gt;The model decides the next step and, when it needs a tool, returns a tool call.&lt;/li&gt; 
+ &lt;li&gt;The service sends the tool call to the tool runner.&lt;/li&gt; 
+ &lt;li&gt;The tool runner runs the tool in your environment and returns the result. Steps 2–5 repeat until the task is done.&lt;/li&gt; 
+ &lt;li&gt;The service streams the agent’s progress and final answer back to your application.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;h2 id="choosing-where-the-tool-runner-lives"&gt;Choosing where the tool runner lives&lt;/h2&gt; 
+&lt;p&gt;You choose where the tool runner runs when you start a session. In both options, every command runs as the tool runner’s user, and the tool runner does not restrict what a command can do. Give it only the files, network access, and credentials the agent’s task needs.&lt;/p&gt; 
+&lt;h3 id="amazon-bedrock-agentcore-runtime"&gt;Amazon Bedrock AgentCore runtime&lt;/h3&gt; 
+&lt;p&gt;The service runs the tool runner for you. When a session gets its first message, the service uses the session’s role to start a fresh container on your Amazon Bedrock AgentCore runtime. The service then sends the session’s tool calls to the tool runner inside the container through AgentCore runtime. Each session gets its own container in your AWS account, so sessions stay isolated and you run no servers. Commands in the container can use the runtime’s AWS Identity and Access Management (IAM) role, network, and storage.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-3.png" alt="Tool runner running in a per-session container on Amazon Bedrock AgentCore runtime in your AWS account" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 3: Tool runner on Amazon Bedrock AgentCore runtime&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="compute-you-run"&gt;Compute you run&lt;/h3&gt; 
+&lt;p&gt;You can also run the tool runner yourself, on any compute that can run its container image or binary, such as &lt;a href="https://aws.amazon.com/ec2/" target="_blank" rel="noopener"&gt;Amazon Elastic Compute Cloud (Amazon EC2)&lt;/a&gt;, &lt;a href="https://aws.amazon.com/ecs/" target="_blank" rel="noopener"&gt;Amazon Elastic Container Service (Amazon ECS)&lt;/a&gt;, &lt;a href="https://aws.amazon.com/eks/" target="_blank" rel="noopener"&gt;Amazon Elastic Kubernetes Service (Amazon EKS)&lt;/a&gt;, &lt;a href="https://aws.amazon.com/lambda/lambda-microvms/" target="_blank" rel="noopener"&gt;AWS Lambda MicroVMs&lt;/a&gt;, or your laptop.&lt;/p&gt; 
+&lt;p&gt;Your application requests an activation for the session and starts the tool runner with it. The tool runner then connects out to the service, signed with an AWS IAM role whose only permission is &lt;code&gt;bedrock:CreateAnthropicSessionConnection&lt;/code&gt;, so it can connect to the session and nothing else. You start one tool runner for each session, before you send the first message. Choose this option when the agent needs files or tools that exist only on that machine or environment, and keep anything the task doesn’t need out of its reach.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-4.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-4.png" alt="Tool runner running on your own compute, connecting out to the managed service for each session" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 4: Tool runner on compute you run&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h2 id="what-agents-can-use"&gt;What agents can use&lt;/h2&gt; 
+&lt;p&gt;An agent does its work through tools. Claude Managed Agents for Amazon Bedrock supports three kinds of tools: built-in tools, custom tools, and Model Context Protocol (MCP) tools. They differ in who runs them. For built-in and MCP tools, you choose each tool’s access control. Auto, the default, has a Claude model check calls before they run. You can also choose &lt;strong&gt;Always ask&lt;/strong&gt;, &lt;strong&gt;Always allow&lt;/strong&gt;, or &lt;strong&gt;Always deny&lt;/strong&gt;.&lt;/p&gt; 
+&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
+ &lt;tbody&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Tool type&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;What it does&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;Who runs it&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Built-in tools&lt;/td&gt; 
+   &lt;td&gt;Run shell commands, and read, write, edit, and search files&lt;/td&gt; 
+   &lt;td&gt;The tool runner&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Custom tools&lt;/td&gt; 
+   &lt;td&gt;Call code you write, such as a lookup in your own database&lt;/td&gt; 
+   &lt;td&gt;Your application. The session waits until you send the result back&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;MCP tools&lt;/td&gt; 
+   &lt;td&gt;Use tools from MCP servers placed behind &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore Gateway&lt;/a&gt;&lt;/td&gt; 
+   &lt;td&gt;The MCP server. The service calls the gateway using the agent’s role&lt;/td&gt; 
+  &lt;/tr&gt; 
+ &lt;/tbody&gt; 
+&lt;/table&gt; 
+&lt;p&gt;MCP tools reach the agent through &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore Gateway&lt;/a&gt;, a capability of Amazon Bedrock AgentCore, in your AWS account. The service calls the gateway instead of the tool runner and signs each call with the agent’s role, so there are no client secrets to manage. Each target behind the gateway, such as an MCP server, an AWS Lambda function, or a managed connector, shows up to the agent as a tool. Amazon Bedrock AgentCore Gateway can also enforce its own policies on every call it receives.&lt;/p&gt; 
+&lt;p&gt;Agents can also use skills. A skill is a folder of instructions, and optionally scripts, that teaches the agent a specific task, such as writing release notes from a git log. Skills live in the tool runner, or in an &lt;a href="https://aws.amazon.com/s3/" target="_blank" rel="noopener"&gt;Amazon Simple Storage Service (Amazon S3)&lt;/a&gt; folder that you name in the agent’s configuration, and the agent reads them when a task needs them.&lt;/p&gt; 
+&lt;h2 id="working-with-multiple-agents"&gt;Working with multiple agents&lt;/h2&gt; 
+&lt;p&gt;Some tasks work better when agents with different jobs share them, such as one agent that writes a draft and another that reviews it. For these, you make one agent a coordinator and list the agents it can call. The coordinator sends each agent its part of the task, and each agent works with its own instructions and tools in the same session and the same tool runner, as Figure 5 shows. A coordinator can call up to 20 agents, and those agents cannot call agents of their own.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-5.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-5.png" alt="A coordinator agent delegating parts of a task to several agents in one session and tool runner" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 5: A coordinator agent and the agents it calls in one session&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h2 id="remembering-across-sessions"&gt;Remembering across sessions&lt;/h2&gt; 
+&lt;p&gt;A session keeps its own history, but a new session starts empty. A memory store holds text files that agents carry from one session to the next, such as a user’s preferences or what an earlier run learned. You create a memory store once, add the memory tools to the agent, and attach the store to a session. The agent then reads and writes memories during the session, and any later session with the same store can read them. Claude Managed Agents for Amazon Bedrock runs the memory tools itself, so they work with either runtime option.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-6.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-6.png" alt="A memory store of text files shared across multiple sessions of an agent" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 6: A memory store shared across sessions&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;The agent decides when to save a memory. You can also seed its memories with your own bespoke content.&lt;/p&gt; 
+&lt;h2 id="security-data-control-and-observability"&gt;Security, data control, and observability&lt;/h2&gt; 
+&lt;p&gt;Claude Managed Agents for Amazon Bedrock works with the AWS controls you already use:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Identity –&lt;/strong&gt; Only IAM roles can call the API, and requests are signed with AWS Signature Version 4, so there is no separate API key to manage. AWS IAM policies decide who can create agents, start sessions, or read events, down to a single agent or session.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Model calls –&lt;/strong&gt;&amp;nbsp;Model calls run as the session’s role, which is the agent’s role by default, so they appear in &lt;a href="https://aws.amazon.com/cloudtrail/" target="_blank" rel="noopener"&gt;AWS CloudTrail&lt;/a&gt; in your account, and Amazon Bedrock model invocation logging can record each call with its session ID.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Observability –&lt;/strong&gt;&amp;nbsp;Every tool call and every reply from the agent is recorded as a session event, so you can review what an agent did. On AgentCore runtime, the tool runner’s logs go to &lt;a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html" target="_blank" rel="noopener"&gt;Amazon CloudWatch Logs&lt;/a&gt; in your account.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Data –&lt;/strong&gt;&amp;nbsp;AWS is the data processor for Claude Managed Agents for Amazon Bedrock. By design, session transcripts, events, and memory stores persist until you delete them. This lets agents maintain context as they work. Your existing &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html" target="_blank" rel="noopener"&gt;Amazon Bedrock data retention settings&lt;/a&gt; apply to model inputs and outputs.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Encryption –&lt;/strong&gt;&amp;nbsp;The content the service stores is encrypted at rest. To use your own &lt;a href="https://aws.amazon.com/kms/" target="_blank" rel="noopener"&gt;AWS Key Management Service (AWS KMS)&lt;/a&gt; key for a project’s stored content, set it on the project before its first agent, session, or memory store.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;h2 id="getting-started-with-claude-managed-agents-for-amazon-bedrock"&gt;Getting started with Claude Managed Agents for Amazon Bedrock&lt;/h2&gt; 
+&lt;p&gt;You can create your first agent and session in the Amazon Bedrock console with a guided setup of three steps: configure the agent, configure its session, and review and create. This walkthrough creates a technical writing agent from a starter template and starts a session that runs two shell commands, so you can see the agent loop at work.&lt;/p&gt; 
+&lt;h3 id="prerequisites"&gt;Prerequisites&lt;/h3&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;An AWS account in an AWS Region where the preview is available.&lt;/li&gt; 
+ &lt;li&gt;An IAM role with permissions to use Claude Managed Agents. The &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" target="_blank" rel="noopener"&gt;documentation&lt;/a&gt; lists the permissions you need.&lt;/li&gt; 
+ &lt;li&gt;A tool runner container image in a private &lt;a href="https://aws.amazon.com/ecr/" target="_blank" rel="noopener"&gt;Amazon Elastic Container Registry (Amazon ECR)&lt;/a&gt; repository in the same Region. To build one, see &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html#claude-managed-agents-bedrock-account-setup-step-3-create-the-repository-and-push-the-image" target="_blank" rel="noopener"&gt;Create the repository and push the image&lt;/a&gt;. Step 3 uses this image to create an Amazon Bedrock AgentCore runtime with Quick create runtime, or you can use an existing runtime.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;h3 id="step-1-open-claude-managed-agents"&gt;Step 1: Open Claude Managed Agents&lt;/h3&gt; 
+&lt;p&gt;In the Amazon Bedrock console, choose &lt;strong&gt;Agent solutions&lt;/strong&gt; &amp;gt; &lt;strong&gt;Claude Managed Agents&lt;/strong&gt;. The page lists your agents, sessions, and memory stores. Choose &lt;strong&gt;Create agent and session&lt;/strong&gt;.&lt;/p&gt; 
+&lt;h3 id="step-2-configure-the-agent"&gt;Step 2: Configure the agent&lt;/h3&gt; 
+&lt;p&gt;Pick a starter template first, because a template fills in the agent’s name, model, system prompt, and description. This walkthrough uses Technical writer. Then name the agent &lt;code&gt;getting-started-demo&lt;/code&gt;. Choose the model from the model picker. The template sets Claude Sonnet 5.5. Edit the system prompt if you want the agent to behave differently.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-7.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-7.png" alt="Amazon Bedrock console configuring the agent with the Technical writer template, name, and model" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 7: Configuring the agent with a starter template, name, and model in the Amazon Bedrock console&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;Then set the agent’s tools and permission:&lt;/p&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;Under &lt;strong&gt;Tools&lt;/strong&gt;, leave &lt;strong&gt;Claude built-in tools&lt;/strong&gt; turned on. This setting gives the agent 13 tools. The six tools for commands and files (bash, read, write, edit, glob, grep) are set to &lt;strong&gt;Auto&lt;/strong&gt;, where a Claude model reviews each call before it runs. The seven memory tools are set to &lt;strong&gt;Always allow&lt;/strong&gt;. To approve a tool’s calls yourself, change its access control to &lt;strong&gt;Always ask&lt;/strong&gt;. Leave &lt;strong&gt;AgentCore Gateway&lt;/strong&gt; off; this agent needs no tools outside the tool runner.&lt;/li&gt; 
+ &lt;li&gt;Keep &lt;strong&gt;Multiagent&lt;/strong&gt; empty. You can add subagents later.&lt;/li&gt; 
+ &lt;li&gt;Under &lt;strong&gt;Permission&lt;/strong&gt;, choose the IAM role that this agent’s sessions run as by default:&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
+ &lt;tbody&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Option&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;When to use it&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Create default role&lt;/td&gt; 
+   &lt;td&gt;You have no role yet. The console creates one with the permissions the service needs.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Use another role&lt;/td&gt; 
+   &lt;td&gt;You already have a role. It must trust Amazon Bedrock and carry the tag &lt;code&gt;ManagedAgentsExecutionRole&lt;/code&gt; with the value &lt;code&gt;enabled&lt;/code&gt;.&lt;/td&gt; 
+  &lt;/tr&gt; 
+ &lt;/tbody&gt; 
+&lt;/table&gt; 
+&lt;p&gt;Choose &lt;strong&gt;Next&lt;/strong&gt;.&lt;/p&gt; 
+&lt;h3 id="step-3-configure-the-session"&gt;Step 3: Configure the session&lt;/h3&gt; 
+&lt;p&gt;Give the session a name and an initial message, so the agent starts working as soon as the session is created. Here the message asks the agent to run &lt;code&gt;uname -a&lt;/code&gt; and &lt;code&gt;df -h&lt;/code&gt; and describe the machine.&lt;/p&gt; 
+&lt;p&gt;Under &lt;strong&gt;Environment&lt;/strong&gt;, choose &lt;strong&gt;AgentCore Runtime&lt;/strong&gt; and select an existing runtime, or choose &lt;strong&gt;Quick create runtime&lt;/strong&gt; to create a new one. Choose &lt;strong&gt;Next&lt;/strong&gt;.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-8.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-8.png" alt="Amazon Bedrock console configuring the session name, initial message, and runtime environment" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 8: Configuring the session name, initial message, and environment in the Amazon Bedrock console&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="step-4-review-and-create"&gt;Step 4: Review and create&lt;/h3&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;Check the agent and session settings, then choose &lt;strong&gt;Create agent and session&lt;/strong&gt;.&lt;/li&gt; 
+ &lt;li&gt;The console opens the new session. Its status shows &lt;strong&gt;Running&lt;/strong&gt; while the agent works through the initial message, and &lt;strong&gt;Idle&lt;/strong&gt; when it finishes and waits for the next message.&lt;/li&gt; 
+ &lt;li&gt;Open the agent from the session’s &lt;strong&gt;Agent name&lt;/strong&gt; link. The agent’s page shows its configuration, its sessions, and a &lt;strong&gt;Versions&lt;/strong&gt; list. Each edit saves a new version.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;p&gt;&lt;strong&gt;View invocation code&lt;/strong&gt; on the agent’s page gives a ready-to-run snippet in Python, TypeScript, or Java that starts a session and streams the agent’s replies with the Anthropic SDK and your AWS credentials.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-9.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-9.png" alt="Agent page in the Amazon Bedrock console showing View invocation code with a ready-to-run snippet" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 9: The agent page showing View invocation code with a ready-to-run snippet&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="step-5-send-the-agent-a-task-from-code"&gt;Step 5: Send the agent a task from code&lt;/h3&gt; 
+&lt;p&gt;The console creates agents and sessions, but it doesn’t show the agent’s replies. To see the whole flow, send the agent a task from code and print its reply. This Python snippet uses the Anthropic SDK with its Amazon Bedrock client, which signs requests with your AWS credentials. It opens a new session for the agent you created, sends one task, asks you to approve any tool call that Auto pauses, and prints the agent’s reply when it finishes:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-python"&gt;# pip install "anthropic[bedrock]"
+from anthropic import AnthropicBedrock
+
+client = AnthropicBedrock(aws_region="us-west-2")
+
+# The session runs as the agent's IAM role by default.
+session = client.beta.sessions.create(
+    agent="&amp;lt;agent ID from the agent's page&amp;gt;",
+    environment_id="&amp;lt;your AgentCore Runtime ARN&amp;gt;",
+)
+
+with client.beta.sessions.events.stream(session.id) as stream:
+    client.beta.sessions.events.send(
+        session.id,
+        events=[{"type": "user.message", "content": [
+            {"type": "text", "text": "Run uname -a and df -h and describe this machine."}]}],
+    )
+    for event in stream:
+        if event.type == "agent.message":
+            for block in event.content:
+                if block.type == "text":
+                    print(block.text, end="")
+        elif event.type == "agent.tool_use" and event.evaluated_permission == "ask":
+            # Auto paused this call for your approval
+            answer = input(f"\nAllow {event.name}? [y/N] ")
+            client.beta.sessions.events.send(
+                session.id,
+                events=[{
+                    "type": "user.tool_confirmation",
+                    "tool_use_id": event.id,
+                    "result": "allow" if answer.lower() == "y" else "deny",
+                }],
+            )
+        elif event.type == "session.status_idle":
+            if event.stop_reason.type != "requires_action":
+                break
+        elif event.type == "session.status_terminated":
+            break&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;The agent runs both commands in the tool runner and replies. Its answer, trimmed:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-text"&gt;This machine is an ARM64 (aarch64) Linux container. It looks like a lightweight sandbox or microVM, not a full host.
+
+System (uname -a)
+- Kernel: Linux 6.1.161, built Feb 13 2026 (SMP).
+- Distro: the kernel string says amzn2023, so the host is Amazon Linux 2023.
+- Architecture: aarch64, for example AWS Graviton.
+
+Disk (df -h)
+- Root (/): an overlay filesystem of 8.8 GB, with 117 MB used (2%) and 8.2 GB free.
+[...]
+
+Disk usage is minimal and there is plenty of free space.&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;The Claude Managed Agents for Amazon Bedrock &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html" target="_blank" rel="noopener"&gt;documentation&lt;/a&gt; covers the full API and SDK, and the &lt;a href="https://github.com/aws-samples/anthropic-on-aws/tree/main/claude-managed-agents-for-amazon-bedrock" target="_blank" rel="noopener"&gt;sample repository&lt;/a&gt; has worked examples, starting with the quickstart. From there, try adding a memory store, custom tools, or an AgentCore Gateway to your agent.&lt;/p&gt; 
+&lt;h2 id="preview-availability"&gt;Preview availability&lt;/h2&gt; 
+&lt;p&gt;The preview is available in select AWS Regions. For the full list, see &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html#claude-managed-agents-bedrock-endpoints" target="_blank" rel="noopener"&gt;supported Regions in the Amazon Bedrock User Guide&lt;/a&gt;. Set the agent’s model to an Amazon Bedrock inference profile ID for the Region: &lt;code&gt;us.&lt;/code&gt; IDs such as &lt;code&gt;us.anthropic.claude-sonnet-5-5&lt;/code&gt; in the US Regions, &lt;code&gt;eu.&lt;/code&gt; IDs such as &lt;code&gt;eu.anthropic.claude-sonnet-5-5&lt;/code&gt; in the EU Regions, or a &lt;code&gt;global.&lt;/code&gt; ID such as &lt;code&gt;global.anthropic.claude-sonnet-5-5&lt;/code&gt;.&lt;/p&gt; 
+&lt;h2 id="pricing"&gt;Pricing&lt;/h2&gt; 
+&lt;p&gt;There is no separate charge for Claude Managed Agents for Amazon Bedrock. Your agents’ use of Claude models is charged at existing &lt;a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener"&gt;Amazon Bedrock pricing&lt;/a&gt;. The AWS resources they create or use are charged at those services’ existing pricing, such as Amazon Bedrock AgentCore runtime for the time sessions run and Amazon S3 for files.&lt;/p&gt; 
+&lt;p&gt;Amazon ECR storage for the tool runner image and Amazon CloudWatch Logs storage for its logs are charged even when no session is running, until you delete them. Everything is billed through your AWS account. For details, see &lt;a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener"&gt;Amazon Bedrock pricing&lt;/a&gt; and &lt;a href="https://aws.amazon.com/bedrock/agentcore/pricing/" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore pricing&lt;/a&gt;.&lt;/p&gt; 
+&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
+&lt;p&gt;Claude Managed Agents for Amazon Bedrock runs the agent loop for Claude models as a managed service, with tools in your environment and access through AWS IAM. You define the agent and start sessions, and the service handles the loop, the model calls, and the conversation state. To get started, see the Claude Managed Agents for Amazon Bedrock &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html" target="_blank" rel="noopener"&gt;documentation&lt;/a&gt; and the &lt;a href="https://github.com/aws-samples/anthropic-on-aws/tree/main/claude-managed-agents-for-amazon-bedrock" target="_blank" rel="noopener"&gt;sample repository&lt;/a&gt;.&lt;/p&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the authors&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22385-2.jpg" alt="Dani Mitchell" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Dani Mitchell&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Dani is a Senior Specialist Solutions Architect for Generative AI at AWS, working on go-to-market for Anthropic on Amazon Bedrock. He helps enterprises across the world design and deploy generative AI solutions using Anthropic’s models and capabilities on Amazon Bedrock to build scalable, production-ready applications.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-10.jpg" alt="Nirmal Kumar" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Nirmal Kumar&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Nirmal is a Senior Product Manager at AWS who helps lead product for Anthropic on Amazon Bedrock, spanning model launches, the Anthropic partnership and Claude Managed Agents. He works with customers and Anthropic to make it simple to build, deploy and scale secure, production-ready agentic AI applications on AWS. Outside of work, he enjoys traveling and reading non-fiction.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-11.jpg" alt="Mike Schrag" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Mike Schrag&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Mike is a Senior Principal Engineer at AWS with over 30 years of industry experience spanning both infrastructure and consumer software development. He currently leads the engineering team for Claude Managed Agents on Amazon Bedrock.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-12.jpg" alt="Alfredo Castillo" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Alfredo Castillo&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Alfredo is a Senior Specialist Solutions Architect for Generative AI at AWS, focusing on Anthropic models go-to-market on Amazon Bedrock. He works with Financial Services customers to design and scale generative AI solutions across distributed systems and turn generative AI experiments into production workloads. Outside of work, he is passionate about family and endurance sports.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/10/ML-22350-13.jpg" alt="Ayan Ray" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Ayan Ray&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Ayan Ray is a Principal Partner Solutions Architect and AI Tech Lead at AWS, serving as the Worldwide Tech Lead for Anthropic at AWS. He works at the intersection of cloud architecture and Artificial Intelligence, helping organizations adopt and scale Anthropic’s technologies on AWS.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/04/21/ml-20855-image-2.png" alt="Sofian Hamiti" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Sofian Hamiti&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Sofian is a technology leader with over 12 years of experience building AI solutions, and leading high-performing teams to maximize customer outcomes. He is passionate about empowering diverse talents to drive global impact and achieve their career aspirations.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>How Jamf built an agentic AI assistant with Amazon Bedrock AgentCore</title>
 		<link>https://aws.amazon.com/blogs/machine-learning/how-jamf-built-an-agentic-ai-assistant-with-amazon-bedrock-agentcore/</link>
 		
@@ -3257,7 +3551,7 @@ agentcore deploy --yes&lt;/code&gt;&lt;/pre&gt;
 &lt;h2 id="architecture"&gt;Architecture&lt;/h2&gt; 
 &lt;p&gt;The following diagram shows how the pieces fit together. The agent runs on AgentCore runtime, a capability of Amazon Bedrock AgentCore. The agent caches each tier of extracted work in Amazon ElastiCache, using the document content hash as the key.&lt;/p&gt; 
 &lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/27/ML-20951-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/27/ML-20951-1.png" alt="Multi-tiered cache architecture showing the agent on AgentCore runtime caching four tiers in Amazon ElastiCache, keyed by the document content hash" width="800"&gt;&lt;/a&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/11/ml-20951-fig1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/11/ml-20951-fig1.png" alt="Multi-tiered cache architecture showing the agent on AgentCore runtime caching four tiers in Amazon ElastiCache, keyed by the document content hash" width="800"&gt;&lt;/a&gt;
  &lt;p class="wp-caption-text"&gt;Figure 1: Multi-tiered cache architecture&lt;/p&gt;
 &lt;/div&gt; 
 &lt;h2 id="solution-four-tier-cache-that-solves-each-problem"&gt;Solution: Four-tier cache that solves each problem&lt;/h2&gt; 
@@ -3935,377 +4229,6 @@ CACHE 1 hit / 1 miss (50%) · raster: 1/1 · vision: 0/1&lt;/code&gt;&lt;/pre&gt
   &lt;/div&gt; 
   &lt;h3 class="lb-h4"&gt;Rochelle Manns&lt;/h3&gt; 
   &lt;p style="overflow: hidden"&gt;Rochelle is the CIO of Ready Secure Managed Cloud (RSMC) and a leader of the Phoenix Area AWS Quick User Group. She brings over 30 years of technology experience helping enterprise organizations adopt emerging technologies. She has held sales leadership positions at global tech companies, scaling go-to-market strategies and revenue for startup products and services.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>Bring dashboards, datasets, and agents into one AWS Quick conversation</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/bring-dashboards-datasets-and-agents-into-one-aws-quick-conversation/</link>
-		
-		<dc:creator><![CDATA[Monica Jain]]></dc:creator>
-		<pubDate>Mon, 07 Dec 2026 16:24:34 +0000</pubDate>
-				<category><![CDATA[AWS Quick]]></category>
-		<category><![CDATA[Intermediate (200)]]></category>
-		<category><![CDATA[Technical How-to]]></category>
-		<guid isPermaLink="false">80c4e429745e8b1f12d310464c12f0cea77fd2fd</guid>
-
-					<description>Most organizations keep their numbers in vetted dashboards and governed datasets, yet users still have to know which one holds the answer. This post shows an architecture that brings dashboards, datasets, and agents into one AWS Quick conversation, using MCP and Amazon Bedrock AgentCore so the right source answers each question without the user naming it.</description>
-										<content:encoded>&lt;p&gt;Most organizations hold the numbers they need in vetted dashboards and governed datasets. To get an answer, a user still has to know which dashboard holds it and how to read it. This post describes an architecture that closes that gap across dashboards, datasets, and agents.&lt;/p&gt; 
-&lt;p&gt;Conversational AI assistants add capabilities that dashboards lack, but each one launches as a separate destination. Nothing is retired, so the number of places to look grows, and the user has to decide where to ask.&lt;/p&gt; 
-&lt;p&gt;We observed this in AWS Sales, Marketing and Global Services. Over the past year our team built three conversational analytics agents: performance insights, customer insights, and text-to-SQL. Each one worked. Alongside them sat hundreds of dashboards and governed datasets. Capability was sufficient. Discovery was the constraint.&lt;/p&gt; 
-&lt;p&gt;This post describes how we brought dashboards, datasets, and agents into one conversation in AWS Quick. A user asks a question, and the right source answers it without the user having to name that source.&lt;/p&gt; 
-&lt;p&gt;Three pieces make this work:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;AWS Quick&lt;/strong&gt; is where users ask, and where the managed orchestration, UI, sign-in, and dashboard tools come together.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;The Model Context Protocol (MCP)&lt;/strong&gt; is the open standard a client uses to discover and call many tools.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Amazon Bedrock AgentCore Gateway&lt;/strong&gt; is the single endpoint that routes those calls to many backends securely, with the user’s identity intact. It is a capability of Amazon Bedrock AgentCore, a set of services for deploying and operating AI agents securely at scale.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;We cover four things:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;why we chose an MCP with many tools over one large agent.&lt;/li&gt; 
- &lt;li&gt;how to deliver domain context so it is applied every time.&lt;/li&gt; 
- &lt;li&gt;how to carry a user’s identity far enough that row-level security holds at every hop.&lt;/li&gt; 
- &lt;li&gt;the mistakes that cost us the most time.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;h2 id="the-problem-a-brownfield-treated-as-a-greenfield"&gt;The problem: A brownfield treated as a greenfield&lt;/h2&gt; 
-&lt;p&gt;Most teams build a new AI agent as a greenfield project. It is a brownfield project. Your organization already runs on dashboards and workflows that subject-matter experts have vetted and hardened over years. A new agent has to complement them. Treating integration as a final step produces agent sprawl and inconsistent answers.&lt;/p&gt; 
-&lt;p&gt;Earlier in our AI and agent transformation journey, we took the greenfield approach too. Each team built an agent for a specific business need, and each one performed well within its scope. We deployed every agent as its own connector, right next to the dashboards users had already bookmarked, and sent instructions explaining what it could and could not do.&lt;/p&gt; 
-&lt;p&gt;Within months we were running 14 tools and connectors. As each one evolved, its context and capabilities overlapped with the others. From the user’s side, four things went wrong.&lt;/p&gt; 
-&lt;p&gt;Users had to pick the tool before asking the question. Is this a dashboard question, a governed-narrative question, or a one-off query? That distinction reflects how our data system is built. Every new agent made users learn it again. Each new connector also restarted adoption with a new announcement and new instructions, and some users never saw them. The result was added cognitive load.&lt;/p&gt; 
-&lt;p&gt;The same question produced different answers. A dashboard, a governed narrative, and a fresh query could return three different numbers, because each source defined the same term differently. Users could not tell which was right, so they stopped trusting all of them. Engineering teams also had to own accuracy across three overlapping systems. In business intelligence (BI), an undetected error can cost more than latency.&lt;/p&gt; 
-&lt;p&gt;Governance and security cost grew with every agent. Each agent enforced data access in its own code base, so every new agent required a new access-control review, and every expansion in scope widened the review surface.&lt;/p&gt; 
-&lt;p&gt;MCP does not address this, because it does not define authorization. The fix is a shared identity layer that carries the caller’s verified identity to every backend so each one enforces access the same way. We cover this in the identity section.&lt;/p&gt; 
-&lt;p&gt;Users went back to the dashboards. The dashboards had owners and years of validation, so a design that asked users to abandon them would meet resistance. Our design had to reach into the dashboards and datasets and let users choose.&lt;/p&gt; 
-&lt;p&gt;None of these problems came from any single agent. They came from the absence of shared primitives for discovery, identity, governance, user experience, and observability. Without them, every team solved the same problems again, and users paid for the duplication. Shared primitives let each team focus on the problem its agent solves. An organization can build them itself. We used AWS Quick and Amazon Bedrock AgentCore, which provide most of them as managed services.&lt;/p&gt; 
-&lt;h2 id="why-a-gateway-in-front-of-many-tools-beats-one-larger-agent"&gt;Why a gateway in front of many tools beats one larger agent&lt;/h2&gt; 
-&lt;p&gt;We evaluated a single agent that did everything and chose separate sources instead. Separate sources serve different personas and support detailed examination, for the following reasons.&lt;/p&gt; 
-&lt;p&gt;Different jobs need different systems. One source validates generated SQL against a parsed syntax tree. Another reasons over relationships in a knowledge graph. A third is a curated dashboard with a semantic model behind it. Each source should use the datastore and reasoning method that suit how its data is accessed.&lt;/p&gt; 
-&lt;p&gt;Different teams have different roadmaps. Our three primary agents, performance insights, customer insights, and text-to-SQL, each have their own engineering, science, and product teams. The dashboards belong to BI owners who are on none of those teams. A monolith couples the release schedules of teams that do not share an owner.&lt;/p&gt; 
-&lt;p&gt;The missing piece was a stable contract. Users needed a stable, findable way to reach whichever source fit their need, without knowing that source existed and without searching for new tools.&lt;/p&gt; 
-&lt;p&gt;MCP provides that contract. It is an open standard for how a client discovers tools and calls them. It defines the interface and nothing behind it, so it does not route, authenticate, or own the backend. That is useful here, because the same interface can front a reasoning agent or a dashboard lookup without caring how either works. Something still has to hold routing, identity, and the list of backends, and in our design that is the AgentCore Gateway. AWS Quick speaks MCP natively, so a tool behind the gateway appears inside the Quick experience users already have open, next to their dashboards and datasets.&lt;/p&gt; 
-&lt;p&gt;In enablement sessions we use an analogy. MCP is the standard door on every room in the building, and the gateway is the badge reader. It verifies the caller and opens only the rooms they are entitled to. When a new room opens, the gateway adds it through its tool catalog, with no installation or new interface for users.&lt;/p&gt; 
-&lt;h2 id="who-this-architecture-serves"&gt;Who this architecture serves&lt;/h2&gt; 
-&lt;p&gt;One interface still means different experiences for different people. We serve five main personas:&lt;/p&gt; 
-&lt;p&gt;Business leaders want the story, the drivers, and the risks before walking into a review. They need narrative rather than tables, and consistency week over week so a change stands out.&lt;/p&gt; 
-&lt;p&gt;Field sellers and account teams want depth on one customer, fast, with external signals alongside internal history. They usually need a shareable artifact for a call.&lt;/p&gt; 
-&lt;p&gt;Sales operations and finance want an exact number that survives scrutiny, the query that produced it, and the source table. This persona does not want a narrative.&lt;/p&gt; 
-&lt;p&gt;Technical field teams want service-level adoption detail and engagement signals for an account, with much less revenue framing.&lt;/p&gt; 
-&lt;p&gt;Partner and specialist teams want partner-attributed performance and specialist pipeline, a data domain the other sources do not cover.&lt;/p&gt; 
-&lt;p&gt;A business leader asking “how did the region do last month?” wants a short summary with the drivers and a recommendation. A finance analyst asking the same words wants a number, a variance breakdown, and the source table. The question is identical and the deliverable differs, so routing belongs in the architecture.&lt;/p&gt; 
-&lt;p&gt;The dashboard layer also handles one case better than an agent. Sometimes the best answer is a chart the user already has. Recomputing that number from raw tables risks a conflict with a trusted report, so the system returns the existing chart.&lt;/p&gt; 
-&lt;h2 id="architecture-overview"&gt;Architecture overview&lt;/h2&gt; 
-&lt;p&gt;The system has four parts. AWS Quick provides two of them, the client and the skills framework. The engineering work is on the gateway layer, which sits between Quick and backends that already existed.&lt;/p&gt; 
-&lt;p&gt;Client, AWS Quick: Users work in Quick in the browser, desktop app, or mobile. Quick is the MCP client that reaches every source on the user’s behalf. We did not build or maintain a frontend, by choice. Quick keeps improving without work from us, and another MCP-capable client can connect on the same terms.&lt;/p&gt; 
-&lt;p&gt;Skills layer, in Quick: A set of skill files handles interpretation. They route intent to the right tool, enforce response rules, and supply the domain knowledge that turns a syntactically valid answer into a correct one. This layer is how Quick sends each question to the right source without the user naming it.&lt;/p&gt; 
-&lt;p&gt;Amazon Bedrock AgentCore Gateway: This is the single endpoint Quick talks to.&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;It turns APIs, functions, and existing services into MCP-compatible tools, connects to existing MCP servers, and exposes them through one URL.&lt;/li&gt; 
- &lt;li&gt;It routes calls, handles authentication for each target, and emits per-tool metrics to Amazon CloudWatch.&lt;/li&gt; 
- &lt;li&gt;The URL stays the same when backends add, rename, or remove tools, so the experience inside Quick stays stable while the backends change.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Backends: Two categories a user does not need to tell apart&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Purpose-built tools&lt;/strong&gt; run as MCP servers on Amazon Bedrock AgentCore Runtime in their own AWS accounts, on their own release schedules. A standard, extensible contract between the gateway and each domain tool separates two concerns that used to be tangled. One is the enterprise engineering team operating Quick for every user. The other is the individual teams evolving the tools their stakeholders demand. To AWS Quick and its primary administrators, each one shows up as a single tool behind the gateway, not as a separate agent you need to discover. Each tool reaches the datastore that fits how its data is accessed. Amazon Neptune handles relationship traversal, Amazon DynamoDB precomputed metric lookup, Amazon OpenSearch Service semantic document search, Amazon Redshift analytical queries, and Amazon Simple Storage Service (Amazon S3) documents too large for relational limits.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Dashboard and dataset tools&lt;/strong&gt; are Quick’s own built-in tools, whose behavior we shaped with skills rather than rebuilding. They handle discovering which dashboard covers a topic, reading a specific sheet, querying a governed dataset, and asking a question against a curated topic. Using what Quick already provides kept our operational burden low, and to the user there is no seam between these tools and the purpose-built ones. This is what keeps years of validated reporting inside the conversation instead of outside it.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;&lt;strong&gt;What we used from managed services, and what we built:&lt;/strong&gt;&lt;/p&gt; 
-&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
- &lt;tbody&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Concern&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Provided by&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;What we built or configured&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Conversational UI (browser, desktop, mobile)&lt;/td&gt; 
-   &lt;td&gt;AWS Quick&lt;/td&gt; 
-   &lt;td&gt;Nothing&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Multi-tool orchestration&lt;/td&gt; 
-   &lt;td&gt;AWS Quick agent&lt;/td&gt; 
-   &lt;td&gt;Agent configuration&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Intent routing, response rules, domain context&lt;/td&gt; 
-   &lt;td&gt;AWS Quick skills framework&lt;/td&gt; 
-   &lt;td&gt;Skill files&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Dashboard, dataset, and topic query tools&lt;/td&gt; 
-   &lt;td&gt;AWS Quick built-in tools&lt;/td&gt; 
-   &lt;td&gt;Dataset instructions, topic curation&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;User sign-in and OAuth client&lt;/td&gt; 
-   &lt;td&gt;AWS Quick MCP connector&lt;/td&gt; 
-   &lt;td&gt;Connector registration&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Single MCP endpoint, tool aggregation, routing&lt;/td&gt; 
-   &lt;td&gt;AgentCore Gateway&lt;/td&gt; 
-   &lt;td&gt;Target configuration&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;On-behalf-of token exchange&lt;/td&gt; 
-   &lt;td&gt;AgentCore Identity with corporate identity provider (IdP)&lt;/td&gt; 
-   &lt;td&gt;Per-backend trust approvals&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Per-tool metrics&lt;/td&gt; 
-   &lt;td&gt;AgentCore Gateway to CloudWatch&lt;/td&gt; 
-   &lt;td&gt;Attribution from workflow to tool (in progress)&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Hosting domain backends&lt;/td&gt; 
-   &lt;td&gt;AgentCore Runtime&lt;/td&gt; 
-   &lt;td&gt;The three purpose-built tools (pre-existing)&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Memory, code interpreter, document generation&lt;/td&gt; 
-   &lt;td&gt;AWS Quick&lt;/td&gt; 
-   &lt;td&gt;Nothing&lt;/td&gt; 
-  &lt;/tr&gt; 
- &lt;/tbody&gt; 
-&lt;/table&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/25/22240-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/25/22240-1.png" alt="Architecture diagram with AWS Quick as the MCP client connecting through the Amazon Bedrock AgentCore Gateway to purpose-built insight tools and built-in dashboard and dataset tools" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: The architecture, centered on AWS Quick, in five bands read left to right&lt;/p&gt;
-&lt;/div&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Users:&lt;/strong&gt; Authorized users working in the AWS Quick browser, desktop, or mobile client.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;AWS Quick:&lt;/strong&gt; 
-  &lt;ul&gt; 
-   &lt;li&gt;The Quick agent orchestrates the conversation.&lt;/li&gt; 
-   &lt;li&gt;The skills layer supplies routing, response rules, and domain context.&lt;/li&gt; 
-   &lt;li&gt;Spaces and knowledge bases hold discovery content.&lt;/li&gt; 
-   &lt;li&gt;Dashboards, datasets, and topics carry dataset instructions, which are returned on every query.&lt;/li&gt; 
-   &lt;li&gt;The Quick MCP connector, an OAuth confidential client, carries tool calls out of Quick.&lt;/li&gt; 
-  &lt;/ul&gt; &lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Identity and access:&lt;/strong&gt; The corporate IdP signs the user in once, with the gateway as the token audience.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Amazon Bedrock AgentCore Gateway:&lt;/strong&gt; 
-  &lt;ul&gt; 
-   &lt;li&gt;A request interceptor validates the token and applies rate limits.&lt;/li&gt; 
-   &lt;li&gt;AgentCore Identity exchanges the user token on behalf of the user for a backend-scoped token, using the gateway’s client credentials.&lt;/li&gt; 
-   &lt;li&gt;Amazon CloudWatch receives per-tool metrics.&lt;/li&gt; 
-  &lt;/ul&gt; &lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Insight providers:&lt;/strong&gt; Performance insights, customer insights, text-to-SQL, and partner and specialist tools on AgentCore Runtime, plus dashboard and dataset tools. The dashboard and dataset tools read Quick’s governed assets as the user, so trusted reporting stays inside the conversation.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;h2 id="prerequisites"&gt;Prerequisites&lt;/h2&gt; 
-&lt;p&gt;Before you connect AWS Quick to a remote MCP server, make sure you have the following in place:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Administrator access to AWS Quick, so you can create a connector for your team.&lt;/li&gt; 
- &lt;li&gt;A reachable MCP server endpoint that exposes the tools you want to surface.&lt;/li&gt; 
- &lt;li&gt;An OAuth 2.0 configuration for that server when it serves business data, so the caller’s identity reaches the backend.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;h2 id="connecting-aws-quick-to-a-remote-mcp-server"&gt;Connecting AWS Quick to a remote MCP server&lt;/h2&gt; 
-&lt;p&gt;You can try this pattern today. From the Quick home page, choose &lt;strong&gt;More&lt;/strong&gt;, then &lt;strong&gt;Connectors&lt;/strong&gt;, then &lt;strong&gt;Create&lt;/strong&gt; for your team, and select &lt;strong&gt;Model Context Protocol&lt;/strong&gt;. Give the connector a name and description, supply your MCP server endpoint, and choose a connection type. On the authentication step, choose the scheme your server enforces. For anything touching business data, use OAuth 2.0 so the caller’s identity reaches your server, which we cover in the next section. Reserve the no-auth option for a test endpoint that exposes no business data. Publish the connector, wait a few minutes, and confirm it reports &lt;strong&gt;Ready&lt;/strong&gt;.&lt;/p&gt; 
-&lt;p&gt;From there, the connector is available to a Quick agent under its actions, alongside whatever knowledge sources you attach from a Quick space. That combination is what makes the experience feel unified rather than merely consolidated. The space supplies governed structured and unstructured data, and the MCP connector supplies your custom logic and remote agents, all in one conversation. Repeatable analyses can be saved as a flow, and multi-step pipelines can call your MCP action directly.&lt;/p&gt; 
-&lt;p&gt;One architectural decision worth making before you start. You can point Quick at a single MCP server, and for one tool that is the right choice. We started there and outgrew it. A client that talks directly to backends ends up holding routing logic, and every new backend caused five problems:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;A change on the client side.&lt;/li&gt; 
- &lt;li&gt;Another connection to another account, each with its own retry behavior.&lt;/li&gt; 
- &lt;li&gt;Another authentication type to implement.&lt;/li&gt; 
- &lt;li&gt;Identity configured separately in one more place.&lt;/li&gt; 
- &lt;li&gt;Observability that had to be reconciled by hand.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;AgentCore Gateway between the client and the backends removes all five. If you expect a second backend, start with the AgentCore Gateway.&lt;/p&gt; 
-&lt;h2 id="delivering-domain-context-you-can-trust"&gt;Delivering domain context you can trust&lt;/h2&gt; 
-&lt;p&gt;An MCP server hands a client a set of tools with input and output contracts. It does not tell that client what “attainment” means in your revenue domain, that a particular flag must be filtered to avoid double-counting, or that your organization sorts hierarchy levels in a non-obvious order. That knowledge lives with domain owners. Without a reliable delivery mechanism, the agent produces answers that are structurally valid and factually wrong.&lt;/p&gt; 
-&lt;p&gt;We learned two lessons here.&lt;/p&gt; 
-&lt;h3 id="put-correctness-rules-where-delivery-is-guaranteed"&gt;Put correctness rules where delivery is guaranteed&lt;/h3&gt; 
-&lt;p&gt;Our business rules were written by subject-matter experts, business intelligence engineers, and finance partners, as wiki pages and PDF guides, because that is how the rules were already maintained. We ingested those documents into a knowledge base connected to the agent, and assumed the agent would apply its contents as rules. It treated them as optional reference material.&lt;/p&gt; 
-&lt;p&gt;One revenue dataset has a flag that must be filtered out to avoid double-counting a planning figure. The rule was documented and it was in the ingested content. But ingestion splits a document into chunks and spreads them across a vector index, and for some user phrasings the chunk containing that rule was not retrieved. The system returned a doubled number.&lt;/p&gt; 
-&lt;p&gt;We stopped treating correctness rules as retrievable content. AWS Quick gives several ways to attach context to a resource, and they differ in how reliably the context reaches the model. Ordered from most to least reliable:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;&lt;strong&gt;Dataset custom instructions.&lt;/strong&gt; The dataset owner attaches these directly to the dataset, and they are returned with the dataset metadata on every query, with no retrieval step. Every rule that can produce a wrong number goes here.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Skill files.&lt;/strong&gt; These load deterministically once routing selects a domain. They hold interpretation guidance that applies across tools, such as how to present a variance or which hierarchy order to use. They route to a specific tool based on question intent and keywords, then synthesize a cohesive response.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Knowledge base.&lt;/strong&gt; This is retrieved by similarity and suits discovery: which dashboard covers a topic, what a program is, or where to find more detail.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;p&gt;The test: if missing a rule would produce a wrong number, attach it to the resource. Discovery content goes in the knowledge base.&lt;/p&gt; 
-&lt;h3 id="separate-interpretation-from-execution"&gt;Separate interpretation from execution&lt;/h3&gt; 
-&lt;p&gt;Our early skill files combined two different jobs in a single file. The first was &lt;em&gt;interpretation&lt;/em&gt;: definitions, rules, and guidance that help the agent understand a forecast question. The second was &lt;em&gt;execution&lt;/em&gt;: a fixed sequence of steps that produces a final response, with every section generated and an export at the end.&lt;/p&gt; 
-&lt;p&gt;Execution steps run regardless of what the user meant, and the file’s triggers were broad single words such as “forecast”, “revenue”, and “pipeline”. Casual questions got captured by the full pipeline. A regional leader asking “how’s the forecast looking?” received a multi-section report and an export prompt instead of a paragraph. When heavy processing captures casual questions, users stop asking them.&lt;/p&gt; 
-&lt;p&gt;We split every file that did both jobs into two artifacts:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Context files&lt;/strong&gt; hold definitions and rules. They load whenever routing reaches the domain, and they inform the agent, which then decides how much to deliver. A quick question gets the relevant metrics, one trend, and a paragraph.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Workflow files&lt;/strong&gt; hold a deterministic sequence that produces a complete deliverable. They run only on explicit intent, such as “prepare my business review” or “examine in detail.” Detailed examinations are opt-in.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Before anyone writes a skill file, they decide whether it holds context or a workflow. A file that does both becomes two files. Three signs that a file has drifted into doing both:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Trigger lists made of broad single words that capture general traffic.&lt;/li&gt; 
- &lt;li&gt;Conditional branching inside what is supposed to be a deterministic pipeline.&lt;/li&gt; 
- &lt;li&gt;Output whose shape changes with the complexity of the question.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;h2 id="data-access-and-identity-at-every-hop"&gt;Data access and identity at every hop&lt;/h2&gt; 
-&lt;p&gt;Every backend enforces row-level security. A regional manager sees their region, a seller sees their territory, an executive sees the whole organization. The dashboards and datasets have done this correctly for years. All of it rests on the source knowing for certain who is asking, and putting a gateway in the middle puts that certainty at risk.&lt;/p&gt; 
-&lt;h3 id="two-shortcuts-we-didnt-take"&gt;Two shortcuts we didn’t take&lt;/h3&gt; 
-&lt;p&gt;The first shortcut is to have the gateway call each backend with its own credentials and pass the user’s details in a header. We rejected it for two reasons:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;It is impersonation.&lt;/strong&gt; The gateway asserts an identity it cannot prove, so anyone holding its credentials can read another user’s data.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;The audit trail is half empty.&lt;/strong&gt; It shows whose data was read, but not which app the request came from.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;The second shortcut is to forward the user’s token unchanged. That token was issued for the gateway, so every backend would need to skip its audience check. A backend that received it could then reuse it to call the gateway, or another backend, as that user. The MCP specification &lt;a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices#token-passthrough" target="_blank" rel="noopener"&gt;forbids this &lt;em&gt;token passthrough&lt;/em&gt;&lt;/a&gt;.&lt;/p&gt; 
-&lt;h3 id="verifiable-identity-at-every-hop-with-agentcore-identity"&gt;Verifiable identity at every hop with AgentCore Identity&lt;/h3&gt; 
-&lt;p&gt;Instead, every hop carries a short-lived token signed by the IdP. The gateway uses &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore Identity&lt;/a&gt;, a capability of Amazon Bedrock AgentCore, to exchange tokens using standard &lt;a href="https://datatracker.ietf.org/doc/html/rfc8693" target="_blank" rel="noopener"&gt;OAuth 2.0 token exchange (RFC 8693)&lt;/a&gt; in on-behalf-of (OBO) mode. An eligible IdP can fill this role. The AWS &lt;a href="https://aws.amazon.com/blogs/machine-learning/implement-on-behalf-of-token-exchange-for-multi-tenant-agents-with-amazon-bedrock-agentcore-gateway/" target="_blank" rel="noopener"&gt;on-behalf-of implementation guide&lt;/a&gt; walks through an example with Okta.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/25/22240-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/25/22240-2.png" alt="Sequence diagram of the single sign-in and per-call token exchange, where the gateway swaps the user’s token for one scoped to the target backend" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 2: The user signs in once, and on every tool call the gateway exchanges the user’s token for one scoped to the target backend so the user’s identity stays in the token the whole way&lt;/p&gt;
-&lt;/div&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;&lt;strong&gt;Sign in once (steps 1–4).&lt;/strong&gt; AWS Quick sends the user to the IdP with a sign-in request that names the gateway (an OAuth 2.0 resource indicator). The user signs in with corporate single sign-on (SSO) and approves a one-time consent screen. Quick receives a token for the gateway.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Check the caller (steps 5–6).&lt;/strong&gt; The gateway validates the token’s signature, issuer, audience, and expiry. It then applies a per-user rate limit and attaches the verified caller to the request.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Exchange the token (steps 7–10).&lt;/strong&gt; AgentCore Identity, authenticating as the gateway, trades the user’s token for one scoped to the target backend. The IdP agrees only if two things hold: the backend’s owner has approved the gateway, and the user is allowed to use that backend.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Enforce access (steps 11–14).&lt;/strong&gt; The backend validates the new token and applies custom data authorizations using row-level security for the user.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
- &lt;tbody&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Token&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Audience (&lt;code&gt;aud&lt;/code&gt;)&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;User (&lt;code&gt;sub&lt;/code&gt;)&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Acting apps (&lt;code&gt;act&lt;/code&gt;)&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Lifetime&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Gateway Token&lt;/td&gt; 
-   &lt;td&gt;The Gateway&lt;/td&gt; 
-   &lt;td&gt;User&lt;/td&gt; 
-   &lt;td&gt;AWS Quick&lt;/td&gt; 
-   &lt;td&gt;15 minutes&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Backend Token&lt;/td&gt; 
-   &lt;td&gt;The Target Backend&lt;/td&gt; 
-   &lt;td&gt;User&lt;/td&gt; 
-   &lt;td&gt;The Gateway, for AWS Quick&lt;/td&gt; 
-   &lt;td&gt;15 minutes&lt;/td&gt; 
-  &lt;/tr&gt; 
- &lt;/tbody&gt; 
-&lt;/table&gt; 
-&lt;p&gt;Keeping the tool catalog fresh. The gateway answers &lt;strong&gt;which tools exist?&lt;/strong&gt; from a cached catalog. It fills the cache with its own machine identity, using the OAuth 2.0 client credentials grant, whenever a backend is added or changed and on a set interval. The machine token carries no user and is used only to list tools.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22240-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22240-3.png" alt="Diagram of the gateway refreshing its tool catalog with a machine identity token, with no user and no user data involved" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 3: The gateway refreshes its tool catalog with a machine token, with no user involved and no user data read&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;&lt;strong&gt;What this design gives you:&lt;/strong&gt;&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Identity is proven, not claimed.&lt;/strong&gt; The IdP signs every token. The gateway asks for one fixed audience per backend. The IdP issues tokens only for backends whose owners approved the gateway, and each backend rejects tokens issued for another audience.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Backends keep their existing token validation.&lt;/strong&gt; Each backend’s owner approves the gateway’s access so it can list their tools.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;No secrets on user devices.&lt;/strong&gt; The Quick connector is a confidential client, and its secret stays inside the Quick service.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;A two-part audit trail.&lt;/strong&gt; &lt;code&gt;sub&lt;/code&gt; says whose data it was, and &lt;code&gt;act&lt;/code&gt; says which applications acted for the user.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;On latency: The token exchange adds a single identity provider round trip, p90 of 60–70 milliseconds on the first request. Exchanged tokens are cached per user and audience, so every subsequent request inside the token lifetime adds nothing. Our budget for the gateway was under one second of added latency for routing and authorization.&lt;/p&gt; 
-&lt;h2 id="governance-keeping-the-tool-surface-small"&gt;Governance: Keeping the tool surface small&lt;/h2&gt; 
-&lt;p&gt;Our firmest governance rule: add a tool only for a new retrieval mechanism. New experiences are composed in the skills layer, and existing tools widen their data coverage instead of splitting into new tools.&lt;/p&gt; 
-&lt;p&gt;Teams request tools shaped to individual use cases. Each added tool creates overlapping descriptions and lowers routing accuracy for users.&lt;/p&gt; 
-&lt;h2 id="being-explicit-about-the-boundary-of-the-source-of-truth"&gt;Being explicit about the boundary of the source of truth&lt;/h2&gt; 
-&lt;p&gt;One practice improved trust more than an accuracy change: we tell users, directly in responses and in enablement material, what each source is authoritative for and what it is not. When users cannot tell which system is canonical, every disagreement between two numbers becomes a trust problem. We treat unclear authority over a number as a defect.&lt;/p&gt; 
-&lt;h2 id="results-and-impact"&gt;Results and impact&lt;/h2&gt; 
-&lt;p&gt;The capabilities behind the single endpoint are the three from the prior posts, each now surfaced as a tool inside the same MCP gateway instead of a separate destination. This MCP serves 35,000 active users, from the chief executive down to regional managers and account managers, and cut business review prep from hours to minutes.&lt;/p&gt; 
-&lt;p&gt;The protocol layer added three outcomes.&lt;/p&gt; 
-&lt;p&gt;Users stopped choosing. They ask, and the right backend answers.&lt;/p&gt; 
-&lt;p&gt;Onboarding collapsed. Before the gateway, adding a backend meant a client-side code change plus a client update pushed to every user. After onboarding to Quick Desktop behind an MCP, it takes one trust approval and one configuration value, without a code change, a client update, or an authorization migration. We went from 14 connectors down to one.&lt;/p&gt; 
-&lt;p&gt;The build was small. The gateway layer took 31 engineering days across infrastructure, authorization, observability, and testing, excluding security review.&lt;/p&gt; 
-&lt;p&gt;To see what that adds up to for a user, picture a regional sales leader prepping for a territory review, with four questions and one conversation to answer all of them.&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;“How did the region perform against plan last week?”&lt;/strong&gt; The router sees a performance narrative question, reaches the performance insights tool, and returns the governed narrative for the leader’s span of control, already filtered to their scope because their identity traveled with the request.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;“How is my account (account name) doing?”&lt;/strong&gt; This is a customer depth question. It routes to the customer insights tool, which fans out across the knowledge graph, precomputed metrics, and external signals in parallel, returning a synthesized picture in under 30 seconds.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;“Give me the exact year-over-year revenue for (account name), broken out by service line.”&lt;/strong&gt; That is a precision question with a filter nobody templated. It routes to the text-to-SQL tool, and the generated query comes back alongside the number so the leader can verify the source table.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;“What is our pipeline coverage?”&lt;/strong&gt; There is already a dashboard for this that the leader trusts, so the right move is not to recompute it. The dashboard tool finds the sheet and returns the existing chart.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Four questions, four different backends, one conversation. The leader named no system, and the exchange took a few minutes rather than the half hour it used to.&lt;/p&gt; 
-&lt;p&gt;What users are saying. The feedback that follows is anonymized by role.&lt;/p&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“One of the biggest things I discovered this year completely shifted our strategy and focus, and I don’t think I would have been able to discover this if I hadn’t had access to this data through Quick.”&lt;/em&gt;&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;p&gt;— Senior sales manager&lt;/p&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“I would say that I am saving five to 10 hours a week.”&lt;/em&gt;&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;p&gt;— District manager&lt;/p&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“I use AWS Insights MCP almost four hours in a day because it’s become my go-to data extraction. The query-writing part has gone to the MCP.”&lt;/em&gt;&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;p&gt;— Sales operations analyst&lt;/p&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“Those are data points I wouldn’t have been able to get to easily if I didn’t have Insights.”&lt;/em&gt;&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;p&gt;— Partner territory manager&lt;/p&gt; 
-&lt;h2 id="lessons-learned"&gt;Lessons learned&lt;/h2&gt; 
-&lt;p&gt;Treat distribution as a product with its own architecture and owner. We first treated it as integration glue, which cost several weeks of development and adoption work per new tool.&lt;/p&gt; 
-&lt;p&gt;Put correctness rules where delivery is guaranteed. Attach them to the resource, and use retrieval for discovery only. Apply the same discipline to the tool surface: add tools only for new retrieval mechanisms.&lt;/p&gt; 
-&lt;p&gt;Choose a secure auth model on day one. With header-based auth, anyone who can set the header can impersonate a user. It blocks data-level authorization and tracing actions to the user and their consent. Moving off it later is slow, because every downstream integration must migrate together.&lt;/p&gt; 
-&lt;h2 id="what-comes-next"&gt;What comes next&lt;/h2&gt; 
-&lt;p&gt;Three directions are underway.&lt;/p&gt; 
-&lt;p&gt;Agent-to-agent invocation is the biggest capability the current design unlocks. The identity model already supports it, and we chose the token chaining pattern partly because it extends cleanly to this.&lt;/p&gt; 
-&lt;p&gt;Semantic search over tool descriptions at the gateway will simplify intent-based routing in the skills layer. The current approach works at our tool count today and will create scaling challenges as the number of tools grows.&lt;/p&gt; 
-&lt;p&gt;Proactive anomaly surfacing. Both the performance and customer insights tools are moving from answering questions to surfacing anomalies unprompted, triggered by business calendars and live data changes. Quick already supports scheduled and proactive agents and can push digests. A protocol layer then delivers those notifications to people inside the tools they already use rather than adding one more place to check.&lt;/p&gt; 
-&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
-&lt;p&gt;This post is the next in the series. The ones before it describe how to build good analytics agents, each covering one tool behind the single endpoint:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Performance insights tool: &lt;a href="https://aws.amazon.com/blogs/machine-learning/how-aws-smgs-uses-an-ai-powered-conversational-assistant-to-transform-business-management-with-amazon-bedrock-agentcore/" target="_blank" rel="noopener"&gt;How AWS SMGS uses an AI-powered conversational assistant to transform business management with Amazon Bedrock AgentCore&lt;/a&gt;&lt;/li&gt; 
- &lt;li&gt;Customer insights tool: &lt;a href="https://aws.amazon.com/blogs/machine-learning/build-unified-intelligence-with-amazon-bedrock-agentcore/" target="_blank" rel="noopener"&gt;Build unified intelligence with Amazon Bedrock AgentCore&lt;/a&gt;&lt;/li&gt; 
- &lt;li&gt;Text-to-SQL tool: &lt;a href="https://aws.amazon.com/blogs/machine-learning/text-to-sql-solution-powered-by-amazon-bedrock/" target="_blank" rel="noopener"&gt;Text-to-SQL solution powered by Amazon Bedrock&lt;/a&gt;&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;This post described the layer that makes those sources usable: a protocol contract, a token exchange, a routing configuration, a set of files that teach a model what a business term means, and the discipline to keep the tool surface small.&lt;/p&gt; 
-&lt;p&gt;If you have dashboards your users trust and AI they cannot find, you already have this problem, whether it has shown up as a complaint yet. The pattern is available today. Expose your agents as MCP servers. Expose your existing dashboards and datasets as tools next to them. Put a gateway in front so your client does not learn their addresses. Deliver domain context where delivery is guaranteed, not just likely. Carry user identity in a signed token so data access stays enforced at every hop. Register the result as a connector in AWS Quick, and your users get one conversation instead of a directory of destinations. To set this up in your own environment, see the &lt;a href="https://docs.aws.amazon.com/quicksight/latest/user/what-is-amazon-quicksight.html" target="_blank" rel="noopener"&gt;AWS Quick documentation&lt;/a&gt; for connector setup and the &lt;a href="https://aws.amazon.com/bedrock/agentcore/" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore documentation&lt;/a&gt; for the gateway and identity flow.&lt;/p&gt; 
-&lt;p&gt;In our experience, the hardest problems in enterprise agentic AI are identity propagation, reliable context delivery, and a small tool surface. Incidents originate there, and those problems decide adoption.&lt;/p&gt; 
-&lt;h3 id="acknowledgments"&gt;Acknowledgments&lt;/h3&gt; 
-&lt;p&gt;Building AWS Insights MCP was a cross-team effort, and it would not have come together without the people listed here.&lt;/p&gt; 
-&lt;p&gt;Thank you to &lt;a href="https://www.linkedin.com/in/sujit-narapareddy/" target="_blank" rel="noopener"&gt;Sujit Narapareddy&lt;/a&gt; (Director, AWS Insights), &lt;a href="https://www.linkedin.com/in/normanbraddock/" target="_blank" rel="noopener"&gt;Norman Braddock&lt;/a&gt; (Sr.&amp;nbsp;Manager, Product Management – Tech), and &lt;a href="https://www.linkedin.com/in/aizazmanzar/" target="_blank" rel="noopener"&gt;Aizaz Manzar&lt;/a&gt; (Director of Product Engineering) for their executive sponsorship and guidance.&lt;/p&gt; 
-&lt;p&gt;&lt;a href="https://www.linkedin.com/in/salok19/" target="_blank" rel="noopener"&gt;Alok Singh&lt;/a&gt; (Software Development Engineer III), &lt;a href="https://www.linkedin.com/in/ravichandra-meka/" target="_blank" rel="noopener"&gt;Sai Meka&lt;/a&gt; (Machine Learning Engineer), &lt;a href="https://www.linkedin.com/in/jaysoncarter/" target="_blank" rel="noopener"&gt;Jayson Carter&lt;/a&gt; (Sr.&amp;nbsp;Machine Learning Engineer), &lt;a href="https://www.linkedin.com/in/aswinpvenugopalan/" target="_blank" rel="noopener"&gt;Aswin Palliyali Venugopalan&lt;/a&gt; (Manager III, Data Engineering), &lt;a href="https://www.linkedin.com/in/varunmaduri/" target="_blank" rel="noopener"&gt;Varun Maduri&lt;/a&gt; (Software Development Manager), &lt;a href="https://www.linkedin.com/in/billtran236/" target="_blank" rel="noopener"&gt;Bill Tran&lt;/a&gt; (Data Engineer II), and &lt;a href="https://www.linkedin.com/in/anandprak/" target="_blank" rel="noopener"&gt;AnandPrakash Prabhakaran&lt;/a&gt; (Technical Program Manager) designed and delivered the gateway, identity, and infrastructure layers.&lt;/p&gt; 
-&lt;p&gt;&lt;a href="https://www.linkedin.com/in/monicajain27/" target="_blank" rel="noopener"&gt;Monica Jain&lt;/a&gt; (Sr.&amp;nbsp;Product Manager – Tech), &lt;a href="https://www.linkedin.com/in/tyler-durand-tech/" target="_blank" rel="noopener"&gt;Tyler Durand&lt;/a&gt; (Analytics &amp;amp; Insights Lead), &lt;a href="https://www.linkedin.com/in/bhaktir/" target="_blank" rel="noopener"&gt;Bhakti Raichura&lt;/a&gt; (Analytics &amp;amp; Insights Lead), &lt;a href="https://www.linkedin.com/in/chiragpatel939/" target="_blank" rel="noopener"&gt;Chirag Patel&lt;/a&gt; (Product Manager III – Tech), and &lt;a href="https://www.linkedin.com/in/daniel-d-166589123/" target="_blank" rel="noopener"&gt;Daniel Dogbey&lt;/a&gt; (Software Development Engineer II) built the skills, orchestration, and dashboard routing layer.&lt;/p&gt; 
-&lt;p&gt;&lt;a href="https://www.linkedin.com/in/anushathatipelli/" target="_blank" rel="noopener"&gt;Anusha Thatipelli&lt;/a&gt; (Product Manager III – Tech), &lt;a href="https://www.linkedin.com/in/aashka-pala-shah-658646114/" target="_blank" rel="noopener"&gt;Aashka Pala&lt;/a&gt; (Product Manager III – Tech), &lt;a href="https://www.linkedin.com/in/monicajain27/" target="_blank" rel="noopener"&gt;Monica Jain&lt;/a&gt; (Sr.&amp;nbsp;Product Manager – Tech), &lt;a href="https://www.linkedin.com/in/chandanasrinivas93/" target="_blank" rel="noopener"&gt;Chandana Srinivas&lt;/a&gt; (Analytics and Insights Lead), and &lt;a href="https://www.linkedin.com/in/matheus-cachoeira-48a14616a/" target="_blank" rel="noopener"&gt;Matheus Cachoeira&lt;/a&gt; (Sr.&amp;nbsp;Product Manager – Tech) built the performance, customer, and text-to-SQL tools behind it.&lt;/p&gt; 
-&lt;p&gt;&lt;a href="https://www.linkedin.com/in/yuluhuang/" target="_blank" rel="noopener"&gt;Yulu Huang&lt;/a&gt; (Sr.&amp;nbsp;Product Manager – Tech), &lt;a href="https://www.linkedin.com/in/soumita-das-a30986147/" target="_blank" rel="noopener"&gt;Soumita Das&lt;/a&gt; (Data Engineer), and &lt;a href="https://www.linkedin.com/in/chris-corcoran-4705b833/" target="_blank" rel="noopener"&gt;Chris Corcoran&lt;/a&gt; (Reliability Engineering Leader) built the testing, evaluation, and feedback tooling.&lt;/p&gt; 
-&lt;p&gt;&lt;a href="https://www.linkedin.com/in/shanzaraza/" target="_blank" rel="noopener"&gt;Shanza Raza&lt;/a&gt; (Business Operations Manager) and &lt;a href="https://www.linkedin.com/in/fernanda-vidal-07826978/" target="_blank" rel="noopener"&gt;Fernanda Cunha&lt;/a&gt; (Senior Engagement Manager) led enablement, Train the Trainer, and launch communications.&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22240-4.jpg" alt="Monica Jain" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Monica Jain&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Monica is a Senior Technical Product Manager at AWS Global Sales, driving AI-powered sales intelligence at scale. She leads the development of generative AI and ML-powered data products, including knowledge graphs, AI-augmented analytics, natural language query systems, and recommendation engines, that improve seller productivity and decision-making and give AWS executives and sellers worldwide real-time access to insights.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22240-5.jpg" alt="Sarita Maharia" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Sarita Maharia&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Sarita is a Senior Manager, Product at AWS, driving executive-grade, AI-powered analytics at scale. She led the vision, architecture, and delivery of the insights tool that transformed how AWS leadership makes data-driven decisions, moving the organization from static, manual reporting to dynamic, real-time insights. Leading product and engineering teams, she brought this tool to thousands of users worldwide, from front-line sellers to senior executives.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22240-6.jpg" alt="Akhand Singh" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Akhand Singh&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Akhand is Head of Data Engineering at AWS, leading the data engineering foundation behind AWS Insights. His teams build and operate the pipelines and data systems that power AI-augmented analytics across the Sales, Marketing and Global Services organization.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22240-7.jpg" alt="Alok Singh" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Alok Singh&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Alok is a Senior Software Development Engineer at AWS SMGS, specializing in scalable infrastructure, web services, and AI/ML solutions. With 12+ years of experience, he has architected production-grade systems including an end-to-end ML tool on Amazon SageMaker, agentic AI solutions for AWS sales teams, and a high-scale billing system. His expertise spans distributed systems, cloud architecture, and generative AI.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22240-8.jpg" alt="Sai Meka" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Sai Meka&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Sai is a Machine Learning Engineer at Amazon with 8+ years of experience in AI/ML across multiple industries. He builds scalable, production-grade cloud architectures spanning distributed NLP systems, agentic solutions, MCP architectures, and real-time ML scoring pipelines.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/23/ML-22240-9.jpg" alt="Shekhar Kopuri" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Shekhar Kopuri&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Shekhar is Sr.&amp;nbsp;Manager Product, responsible for AI, Business Intelligence, Reporting and Data experiences based on structured data in AWS Quick. Prior to this role, Shekhar led engineering teams that built many analytical experiences in AWS Quick Sight.&lt;/p&gt; 
  &lt;/div&gt; 
 &lt;/footer&gt;</content:encoded>
 					
