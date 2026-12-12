@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1122 pages - /docs - Content included below
-- German (Deutsch) (de) - 413 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 413 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 413 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 413 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 413 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 413 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 413 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 413 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 413 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 413 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 413 pages - /docs/id - Visit website for content
+- English (en) - 1126 pages - /docs - Content included below
+- German (Deutsch) (de) - 417 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 417 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 417 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 417 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 417 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 417 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 417 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 417 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 417 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 417 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 417 pages - /docs/id - Visit website for content
 
 ---
 
@@ -178,6 +178,8 @@ The full documentation is available in the following languages on https://platfo
 - [Build in Console](https://platform.claude.com/docs/en/managed-agents/onboarding.md)
 - [Call the API](https://platform.claude.com/docs/en/managed-agents/self-hosted/call-the-api.md) - Call the API on a self-hosted server
 - [Choose an environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment.md) - Choosing an agent environment
+- [Calls that fail](https://platform.claude.com/docs/en/managed-agents/limited-sandbox-api-calls/rejected-calls.md) - Claude API calls that fail from limited sandboxes
+- [Overview](https://platform.claude.com/docs/en/managed-agents/limited-sandbox-api-calls.md) - Claude API restrictions in limited sandboxes
 - [Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock.md) - Claude Managed Agents for Amazon Bedrock
 - [Cloud environment setup](https://platform.claude.com/docs/en/managed-agents/environments.md)
 - [Cloud sandbox reference](https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference.md)
@@ -201,6 +203,7 @@ The full documentation is available in the following languages on https://platfo
 - [Memory stores](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-memory.md) - Memory stores in self-hosted sandboxes
 - [Migration](https://platform.claude.com/docs/en/managed-agents/migration.md)
 - [Monitor and troubleshoot](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-operations.md) - Monitor and troubleshoot self-hosted workers
+- [Move API calls](https://platform.claude.com/docs/en/managed-agents/limited-sandbox-api-calls/migration.md) - Move Claude API calls out of limited sandboxes
 - [Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md)
 - [Pause an agent](https://platform.claude.com/docs/en/managed-agents/self-hosted/pause-an-agent.md) - Pause an agent on your server
 - [Permission policies](https://platform.claude.com/docs/en/managed-agents/permission-policies.md)
@@ -233,6 +236,7 @@ The full documentation is available in the following languages on https://platfo
 - [Stop a sandbox](https://platform.claude.com/docs/en/managed-agents/self-hosted/stop-a-sandbox.md) - Stop a sandbox on your server
 - [Subscribe to webhooks](https://platform.claude.com/docs/en/managed-agents/webhooks.md)
 - [Tools](https://platform.claude.com/docs/en/managed-agents/tools.md)
+- [Troubleshooting](https://platform.claude.com/docs/en/managed-agents/limited-sandbox-api-calls/troubleshooting.md) - Troubleshoot Claude API calls from limited sandboxes
 - [Turn on for your agents](https://platform.claude.com/docs/en/managed-agents/self-hosted/risk-detection/setup.md) - Turn on risk detection for your agents
 - [Upgrade](https://platform.claude.com/docs/en/managed-agents/self-hosted/upgrade.md) - Upgrade self-hosted Claude Managed Agents
 - [Use async tools safely](https://platform.claude.com/docs/en/managed-agents/async-tools-safety.md)
