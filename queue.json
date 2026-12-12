@@ -1,0 +1,191 @@
+{
+  "generated_at": "2026-12-12T14:07:42.990Z",
+  "alert": {
+    "floor_bits": 8,
+    "ids": [],
+    "next_state": {
+      "alerted": [
+        "c901de6af9dabeee39e9d583bcc22b23dd15a8c3:stealth_listing:stealth/crouton-alpha",
+        "c9f513af85fc50ea244ab1b415de9d0447223c11:retirement_floor::----",
+        "bcd3d6efe05c3d6376d82c93abbe1c03bdf258dd:retirement_floor:claude-opus-4-5-20251101",
+        "d8e3e9a18facad91971c88a997bcd260f5bae883:stealth_listing:stealth/tinsel-alpha"
+      ]
+    }
+  },
+  "floor_bits": 4.5,
+  "funnel": {
+    "seen": 12535,
+    "postableType": 1038,
+    "notOnCooldown": 1038,
+    "aboveFloor": 15
+  },
+  "candidates": [
+    {
+      "id": "234a4e78be2a45d583e4591817ae0f10687c643d:incident_opened:https://status.openai.com//incidents/01M9HNXJMJS7GX6CTBV93TCCWH",
+      "type": "incident_opened",
+      "sentence": "The openai-status feed listed an incident titled \"Elevated errors with Codex and ChatGPT conversations\" at \"https://status.openai.com//incidents/01M9HNXJMJS7GX6CTBV93TCCWH\".",
+      "source": "openai-status",
+      "stamp": {
+        "iso": "2026-12-11T15:05:28.000Z",
+        "kind": "origin"
+      },
+      "bits": 6.18,
+      "why": [
+        "incident_opened is rare in the archive: +6.18 bits"
+      ],
+      "entities": [
+        "subject:incident_opened:https://status.openai.com//incidents/01M9HNXJMJS7GX6CTBV93TCCWH"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The openai-status feed listed an incident titled \"Elevated errors with Codex and ChatGPT conversations\" at \"https://status.openai.com//incidents/01M9HNXJMJS7GX6CTBV93TCCWH\".\n\nhttps://diffwire.dev/changes/234a4e78be2a45d583e4591817ae0f10687c643d.html",
+        "url": "https://diffwire.dev/changes/234a4e78be2a45d583e4591817ae0f10687c643d.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20openai-status%20feed%20listed%20an%20incident%20titled%20%22Elevated%20errors%20with%20Codex%20and%20ChatGPT%20conversations%22%20at%20%22https%3A%2F%2Fstatus.openai.com%2F%2Fincidents%2F01M9HNXJMJS7GX6CTBV93TCCWH%22.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2F234a4e78be2a45d583e4591817ae0f10687c643d.html"
+      },
+      "why_here": "broadcast, once the vendor's own audience has it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "234a4e78be2a45d583e4591817ae0f10687c643d:incident_opened:https://status.openai.com//incidents/01M9JGQ2Q4W0YCBJ9Y7MK83G1A",
+      "type": "incident_opened",
+      "sentence": "The openai-status feed listed an incident titled \"Elevated errors with ChatGPT conversations on Business, Education and Team plans, and Work\" at \"https://status.openai.com//incidents/01M9JGQ2Q4W0YCBJ9Y7MK83G1A\".",
+      "source": "openai-status",
+      "stamp": {
+        "iso": "2026-12-11T15:05:28.000Z",
+        "kind": "origin"
+      },
+      "bits": 6.18,
+      "why": [
+        "incident_opened is rare in the archive: +6.18 bits"
+      ],
+      "entities": [
+        "subject:incident_opened:https://status.openai.com//incidents/01M9JGQ2Q4W0YCBJ9Y7MK83G1A"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The openai-status feed listed an incident titled \"Elevated errors with ChatGPT conversations on Business, Education and Team plans, and Work\" at \"https://status.openai.com//incidents/01M9JGQ2Q4W0YCBJ9Y7MK83G1A\".\n\nhttps://diffwire.dev/changes/234a4e78be2a45d583e4591817ae0f10687c643d.html",
+        "url": "https://diffwire.dev/changes/234a4e78be2a45d583e4591817ae0f10687c643d.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20openai-status%20feed%20listed%20an%20incident%20titled%20%22Elevated%20errors%20with%20ChatGPT%20conversations%20on%20Business%2C%20Education%20and%20Team%20plans%2C%20and%20Work%22%20at%20%22https%3A%2F%2Fstatus.openai.com%2F%2Fincidents%2F01M9JGQ2Q4W0YCBJ9Y7MK83G1A%22.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2F234a4e78be2a45d583e4591817ae0f10687c643d.html"
+      },
+      "why_here": "broadcast, once the vendor's own audience has it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "b1456dcd79e8b1e7cd25a6e64fd8bbd2ea276631:incident_opened:tag:status.claude.com,2005:Incident/32208380",
+      "type": "incident_opened",
+      "sentence": "The claude-status feed listed an incident titled \"Elevated errors for Claude Fable 5.2, Claude Mythos 5.2 and Claude Opus 5.5 fast mode\" at \"https://status.claude.com/incidents/ny2cxjf1b0hr\".",
+      "source": "claude-status",
+      "stamp": {
+        "iso": "2026-12-11T15:05:06.000Z",
+        "kind": "origin"
+      },
+      "bits": 6.18,
+      "why": [
+        "incident_opened is rare in the archive: +6.18 bits"
+      ],
+      "entities": [
+        "subject:incident_opened:tag:status.claude.com,2005:Incident/32208380"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The claude-status feed listed an incident titled \"Elevated errors for Claude Fable 5.2, Claude Mythos 5.2 and Claude Opus 5.5 fast mode\" at \"https://status.claude.com/incidents/ny2cxjf1b0hr\".\n\nhttps://diffwire.dev/changes/b1456dcd79e8b1e7cd25a6e64fd8bbd2ea276631.html",
+        "url": "https://diffwire.dev/changes/b1456dcd79e8b1e7cd25a6e64fd8bbd2ea276631.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20claude-status%20feed%20listed%20an%20incident%20titled%20%22Elevated%20errors%20for%20Claude%20Fable%205.2%2C%20Claude%20Mythos%205.2%20and%20Claude%20Opus%205.5%20fast%20mode%22%20at%20%22https%3A%2F%2Fstatus.claude.com%2Fincidents%2Fny2cxjf1b0hr%22.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2Fb1456dcd79e8b1e7cd25a6e64fd8bbd2ea276631.html"
+      },
+      "why_here": "broadcast, once the vendor's own audience has it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "3439e752da8bad4175fe8e6f88f0deb17e47a54b:model_removed:openai/gpt-5-image",
+      "type": "model_removed",
+      "sentence": "The catalog id \"openai/gpt-5-image\" left OpenRouter's catalog.",
+      "source": "openrouter-models",
+      "stamp": {
+        "iso": "2026-12-12T03:30:32.000Z",
+        "kind": "origin"
+      },
+      "bits": 5.69,
+      "why": [
+        "model_removed is rare in the archive: +5.69 bits"
+      ],
+      "entities": [
+        "model:model/openrouter:openai/gpt-5-image",
+        "lab:lab/openai"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The catalog id \"openai/gpt-5-image\" left OpenRouter's catalog.\n\nhttps://diffwire.dev/changes/3439e752da8bad4175fe8e6f88f0deb17e47a54b.html",
+        "url": "https://diffwire.dev/changes/3439e752da8bad4175fe8e6f88f0deb17e47a54b.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20catalog%20id%20%22openai%2Fgpt-5-image%22%20left%20OpenRouter's%20catalog.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2F3439e752da8bad4175fe8e6f88f0deb17e47a54b.html"
+      },
+      "why_here": "broadcast, once the discussion venues have had it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "fbbc38ca9e67aa7a5850fe68b667dad6c222a8d5:model_removed:tencent/hy3",
+      "type": "model_removed",
+      "sentence": "The catalog id \"tencent/hy3\" left OpenRouter's catalog.",
+      "source": "openrouter-models",
+      "stamp": {
+        "iso": "2026-12-11T10:15:21.000Z",
+        "kind": "origin"
+      },
+      "bits": 4.53,
+      "why": [
+        "model_removed is rare in the archive: +5.69 bits",
+        "1.2 days old: -1.16 bits"
+      ],
+      "entities": [
+        "model:model/openrouter:tencent/hy3"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The catalog id \"tencent/hy3\" left OpenRouter's catalog.\n\nhttps://diffwire.dev/changes/fbbc38ca9e67aa7a5850fe68b667dad6c222a8d5.html",
+        "url": "https://diffwire.dev/changes/fbbc38ca9e67aa7a5850fe68b667dad6c222a8d5.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20catalog%20id%20%22tencent%2Fhy3%22%20left%20OpenRouter's%20catalog.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2Ffbbc38ca9e67aa7a5850fe68b667dad6c222a8d5.html"
+      },
+      "why_here": "broadcast, once the discussion venues have had it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    }
+  ]
+}
