@@ -232,26 +232,117 @@
 - [Together cookbooks & example apps](https://docs.together.ai/examples.md): Open source notebooks, training recipes, and example apps built on Together AI.
 - [Create chat completion](https://docs.together.ai/reference/chat-completions.md): Generate a model response for a given chat conversation. Supports single queries and multi-turn conversations with system, user, and assistant messages.
 - [Create response](https://docs.together.ai/reference/responses.md): Create a model response using the OpenAI Responses API format, supporting streaming, function calling, custom tools, client-side `tool_search`, structured outputs, and reasoning.
+- [Create completion](https://docs.together.ai/reference/completions.md): Generate text completions for a given prompt using a language, code, or image model.
 - [Create image](https://docs.together.ai/reference/post-images-generations.md): Use an image model to generate an image for a given prompt.
-- [Create audio generation request](https://docs.together.ai/reference/audio-speech.md): Generate audio from input text
+- [Create video](https://docs.together.ai/reference/create-videos.md): Create a video
+- [Get a video](https://docs.together.ai/reference/get-videos-id.md): Fetch video metadata
+- [Create speech](https://docs.together.ai/reference/audio-speech.md): Generate audio from input text
 - [Create realtime text-to-speech](https://docs.together.ai/reference/audio-speech-websocket.md): Establishes a WebSocket connection for real-time text-to-speech generation. This endpoint uses WebSocket protocol (wss://api.together.ai/v1/audio/speech/websocket) for bidirectional streaming communication.
 - [List voices](https://docs.together.ai/reference/voices-list.md): Fetch available voices for each model
-- [Create audio transcription request](https://docs.together.ai/reference/audio-transcriptions.md): Transcribes audio into text
-- [Create audio translation request](https://docs.together.ai/reference/audio-translations.md): Translates audio into English
-- [Real-time audio transcription via WebSocket](https://docs.together.ai/reference/audio-transcriptions-realtime.md): Establishes a WebSocket connection for real-time audio transcription. This endpoint uses WebSocket protocol (wss://api.together.ai/v1/realtime) for bidirectional streaming communication.
-- [Create video](https://docs.together.ai/reference/create-videos.md): Create a video
-- [Fetch video metadata](https://docs.together.ai/reference/get-videos-id.md): Fetch video metadata
+- [Create a transcription](https://docs.together.ai/reference/audio-transcriptions.md): Transcribes audio into text
+- [Create a translation](https://docs.together.ai/reference/audio-translations.md): Translates audio into English
+- [Transcribe audio in real time](https://docs.together.ai/reference/audio-transcriptions-realtime.md): Establishes a WebSocket connection for real-time audio transcription. This endpoint uses WebSocket protocol (wss://api.together.ai/v1/realtime) for bidirectional streaming communication.
 - [Create a rerank request](https://docs.together.ai/reference/rerank.md): Rerank a list of documents by relevance to a query. Returns a relevance score and ordering index for each document.
-- [Create completion](https://docs.together.ai/reference/completions.md): Generate text completions for a given prompt using a language, code, or image model.
 - [List batch jobs](https://docs.together.ai/reference/batch-list.md): List all batch jobs for the authenticated user
 - [Create a batch job](https://docs.together.ai/reference/batch-create.md): Create a new batch job with the given input file and endpoint
 - [Get a batch job](https://docs.together.ai/reference/batch-get.md): Get details of a batch job by ID
 - [Cancel a batch job](https://docs.together.ai/reference/batch-cancel.md): Cancel a batch job by ID
+- [List endpoints](https://docs.together.ai/reference/dmi/endpoints-list.md): Lists the dedicated inference endpoints owned by the specified project.
+- [Create an endpoint](https://docs.together.ai/reference/dmi/endpoints-create.md): Creates a stable, inference-addressable endpoint. Add one or more deployments and configure its traffic split before sending inference requests to the endpoint name.
+- [Get an endpoint](https://docs.together.ai/reference/dmi/endpoints-get.md): Retrieves an endpoint and lightweight summaries of the deployments attached to it.
+- [Update an endpoint](https://docs.together.ai/reference/dmi/endpoints-update.md): Updates mutable endpoint fields such as its endpoint string, visibility, or deployment traffic split. Use `updateMask` to select fields explicitly and `etag` in the request body for optimistic concurrency.
+- [Delete an endpoint](https://docs.together.ai/reference/dmi/endpoints-delete.md): Permanently deletes an endpoint. Delete its deployments first; use `etag` to reject the request if the endpoint changed after it was read.
+- [List endpoint events](https://docs.together.ai/reference/dmi/endpoints-list-events.md): Lists an endpoint's audit and lifecycle events newest first. The feed combines endpoint changes with provisioning, scaling, readiness, rollout, and other events from deployments under the endpoint.
+- [Get endpoint analytics](https://docs.together.ai/reference/dmi/endpoints-analytics.md): Returns aggregated request, token, latency, throughput, error, and resource-utilization metrics for an endpoint over a time range. Optionally includes time-series buckets and a per-deployment breakdown.
+- [List organization endpoints](https://docs.together.ai/reference/dmi/endpoints-list-organization.md): Lists endpoints shared with every project in the specified organization. Project-private and public endpoints are not included.
+- [List deployments](https://docs.together.ai/reference/dmi/deployments-list.md): Lists the deployments attached to an endpoint, including their model, configuration, scaling settings, placement, and current status.
+- [Create a deployment](https://docs.together.ai/reference/dmi/deployments-create.md): Creates a model deployment under an endpoint. The deployment provisions asynchronously; monitor its status before routing live traffic to it.
+- [Get a deployment](https://docs.together.ai/reference/dmi/deployments-get.md): Retrieves a deployment's desired configuration, placement, runtime information, and current provisioning status.
+- [Update a deployment](https://docs.together.ai/reference/dmi/deployments-update.md): Updates mutable deployment fields such as its model, configuration, autoscaling bounds, or LoRA support. Changes that affect serving may trigger asynchronous reprovisioning.
+- [Delete a deployment](https://docs.together.ai/reference/dmi/deployments-delete.md): Permanently deletes a deployment from its endpoint. Remove the deployment from live traffic first; use `etag` to reject the request if it changed after it was read.
+- [List deployment adapters](https://docs.together.ai/reference/dmi/adapters-list.md): Lists LoRA adapters attached to a deployment with per-cluster load state.
+- [Add a deployment adapter](https://docs.together.ai/reference/dmi/adapters-add.md): Attaches a LoRA adapter to a deployment. If the deployment is at adapter capacity, force can evict the oldest adapter.
+- [Get a deployment adapter](https://docs.together.ai/reference/dmi/adapters-get.md): Gets an adapter attachment by its `dad_` id and returns its per-cluster load state.
+- [Update a deployment adapter](https://docs.together.ai/reference/dmi/adapters-update.md): Updates the pinned revision of an adapter attachment by its `dad_` id using its row-level etag for optimistic concurrency.
+- [Remove a deployment adapter](https://docs.together.ai/reference/dmi/adapters-remove.md): Detaches an adapter attachment by its `dad_` id using its row-level etag for optimistic concurrency.
+- [List rollouts](https://docs.together.ai/reference/dmi/rollouts-list.md): Lists rollout histories for an endpoint. Use `filter=ROLLOUT_FILTER_ACTIVE` to return only the active rollout, if one exists.
+- [Preview rollout defaults](https://docs.together.ai/reference/dmi/rollouts-preview-defaults.md): Returns the values a create request would pick for any field left unset, plus the capacity context needed to display them, without creating a rollout. Responses are display state only and re-validated authoritatively at create and start; do not copy response values back into a create request.
+- [Create a rollout](https://docs.together.ai/reference/dmi/rollouts-create.md): Creates a rollout in the pending state without shifting traffic. Start the rollout in a separate request after reviewing its strategy and metric gates.
+- [Get a rollout](https://docs.together.ai/reference/dmi/rollouts-get.md): Retrieves a rollout's strategy, lifecycle state, current traffic percentage, step history, and metric-gate results.
+- [Delete a rollout](https://docs.together.ai/reference/dmi/rollouts-delete.md): Deletes a rollout record. An active rollout must be aborted or completed before it can be deleted.
+- [Start a rollout](https://docs.together.ai/reference/dmi/rollouts-start.md): Starts a pending rollout and begins its configured traffic-shifting workflow.
+- [Pause a rollout](https://docs.together.ai/reference/dmi/rollouts-pause.md): Requests a running or stabilizing rollout to pause and records an optional reason. The response returns the PAUSING snapshot; poll GetRollout until state is PAUSED to confirm the executor has parked.
+- [Resume a rollout](https://docs.together.ai/reference/dmi/rollouts-resume.md): Resumes a pausing, paused, or system-paused rollout from its current step and traffic split.
+- [Promote a rollout](https://docs.together.ai/reference/dmi/rollouts-promote.md): Completes a running or paused rollout immediately by sending all live traffic to the target deployment.
+- [Cancel a rollout](https://docs.together.ai/reference/dmi/rollouts-cancel.md): Cancels a running, pausing, paused, system-paused, or stabilizing rollout by freezing the current traffic split into standing weights. Revert is removed and rejected; after canceling, start another canary rollout in either direction or rebalance the traffic split. The response is the accepted rollou…
+- [List A/B experiments](https://docs.together.ai/reference/dmi/ab-experiments-list.md): Lists the managed live-traffic experiments configured for an endpoint.
+- [Create an A/B experiment](https://docs.together.ai/reference/dmi/ab-experiments-create.md): Creates a managed control/variant split across two to 20 deployments under the same endpoint. Exactly one member is the control, member percentages must add up to 100, and the split applies only to traffic that the endpoint would otherwise send to the control.
+- [Get an A/B experiment](https://docs.together.ai/reference/dmi/ab-experiments-get.md): Retrieves an A/B experiment and its participating deployments, roles, and traffic percentages.
+- [Update an A/B experiment](https://docs.together.ai/reference/dmi/ab-experiments-update.md): Updates an experiment's description or member traffic percentages. Use the experiment etag for optimistic concurrency.
+- [Delete an A/B experiment](https://docs.together.ai/reference/dmi/ab-experiments-delete.md): Deletes an A/B experiment and removes its managed traffic split. The deployments themselves are not deleted.
+- [List shadow experiments](https://docs.together.ai/reference/dmi/shadow-experiments-list.md): Lists experiments that mirror sampled endpoint traffic to target deployments without affecting client responses. Set `includeTargets=true` to include target details inline.
+- [Create a shadow experiment](https://docs.together.ai/reference/dmi/shadow-experiments-create.md): Creates an experiment that mirrors a sampled portion of endpoint traffic to one or more target deployments without returning their responses to clients. Add a description with the update operation after creation.
+- [Get a shadow experiment](https://docs.together.ai/reference/dmi/shadow-experiments-get.md): Retrieves a shadow experiment, including its sampling strategy and target deployments.
+- [Update a shadow experiment](https://docs.together.ai/reference/dmi/shadow-experiments-update.md): Updates a shadow experiment's description or source sampling strategy. `updateMask` is required; source changes also require the current `etag` in the request body.
+- [Delete a shadow experiment](https://docs.together.ai/reference/dmi/shadow-experiments-delete.md): Deletes a shadow experiment and its target records. The underlying deployments are not deleted.
+- [List shadow experiment targets](https://docs.together.ai/reference/dmi/shadow-experiment-targets-list.md): Lists the deployments that receive mirrored requests from a shadow experiment.
+- [Create a shadow experiment target](https://docs.together.ai/reference/dmi/shadow-experiment-targets-create.md): Adds a deployment under the same endpoint as a target for mirrored requests.
+- [Get a shadow experiment target](https://docs.together.ai/reference/dmi/shadow-experiment-targets-get.md): Retrieves one target configured to receive mirrored requests from a shadow experiment.
+- [Update a shadow experiment target](https://docs.together.ai/reference/dmi/shadow-experiment-targets-update.md): Updates a shadow target's name, deployment, or description. `updateMask` is required and must select at least one mutable field.
+- [Delete a shadow experiment target](https://docs.together.ai/reference/dmi/shadow-experiment-targets-delete.md): Removes a target from a shadow experiment without deleting the underlying deployment.
+- [List supported models](https://docs.together.ai/reference/dmi/supported-models-list.md): Lists Together-hosted base models that can be deployed for dedicated inference, together with their capabilities and certified deployment profiles.
+- [Get a supported model](https://docs.together.ai/reference/dmi/supported-models-get.md): Retrieves a Together-hosted base model and the certified model, configuration, hardware, and performance profiles available for deployment.
+- [List project models](https://docs.together.ai/reference/dmi/models-list.md): Lists custom model resources owned by the specified project. Use the organization endpoint to list models shared across projects or the supported-model catalog to discover Together-hosted base models.
+- [Create a model](https://docs.together.ai/reference/dmi/models-create.md): Registers a custom model resource in the project. Registration creates the model's metadata; upload or import model files separately before deploying it.
+- [Get a model](https://docs.together.ai/reference/dmi/models-get.md): Retrieves a custom model's metadata, visibility, weight information, and base-model relationship.
+- [Update a model](https://docs.together.ai/reference/dmi/models-update.md): Updates mutable model metadata such as its inference name, description, base model, or visibility.
+- [Delete a model](https://docs.together.ai/reference/dmi/models-delete.md): Permanently deletes a custom model resource. The model must not be in use by an active deployment.
+- [List model files](https://docs.together.ai/reference/dmi/models-list-files.md): Lists files in the latest or specified revision of a model, including paths, sizes, and content hashes.
+- [List model revisions](https://docs.together.ai/reference/dmi/models-list-revisions.md): Lists the immutable file revisions available for a custom model, newest first.
+- [Get a model revision](https://docs.together.ai/reference/dmi/models-get-revision.md): Retrieves metadata for one immutable revision of a custom model's files.
+- [List organization models](https://docs.together.ai/reference/dmi/models-list-organization.md): Lists custom models shared with every project in the specified organization. Project-private and public models are not included.
+- [Get an organization model](https://docs.together.ai/reference/dmi/models-get-organization.md): Retrieves a custom model shared with every project in the specified organization, regardless of which project owns it. Returns not found if the model belongs to another organization or is not organization-scoped.
+- [Create a remote model upload](https://docs.together.ai/reference/dmi/model-uploads-create.md): Starts an asynchronous job that imports model files from Hugging Face or a presigned URL into a registered model and creates a model revision when the import completes.
+- [List remote model uploads](https://docs.together.ai/reference/dmi/model-uploads-list.md): Lists asynchronous jobs that import model files from Hugging Face or a presigned remote URL.
+- [Get a remote model upload](https://docs.together.ai/reference/dmi/model-uploads-get.md): Retrieves the status, progress details, retry counts, and timestamps for a remote model import job.
+- [List remote model upload events](https://docs.together.ai/reference/dmi/model-uploads-list-events.md): Lists progress and diagnostic events for a remote model import job.
+- [List model configurations](https://docs.together.ai/reference/dmi/configs-list.md): Lists production-ready configuration revisions compatible with a reference model. Specify the model with `referenceModel` or the deprecated `referenceModelId`; if both are supplied, they must identify the same model. Results include public configurations and configurations owned by the specified pro…
+- [Get a model configuration](https://docs.together.ai/reference/dmi/configs-get.md): Retrieves a model configuration revision by ID, including its runtime selectors and certifications.
+- [List placement profiles](https://docs.together.ai/reference/dmi/placement-profiles-list.md): Lists reusable, project-visible placement policies that control the regions where deployments may be scheduled.
+- [Get a placement profile](https://docs.together.ai/reference/dmi/placement-profiles-get.md): Retrieves a reusable placement profile and its ordered region preferences.
+- [List instance types](https://docs.together.ai/reference/dmi/instance-types-list.md): Lists hardware instance types currently available to inference deployments, including GPU resources, pricing, regions, and best-effort capacity headroom.
+- [Get an instance type](https://docs.together.ai/reference/dmi/instance-types-get.md): Retrieves the GPU resources, pricing, regional availability, and best-effort capacity headroom for one inference instance type.
+- [List deployments](https://docs.together.ai/reference/deployments-list.md): Get a list of all deployments in your project
+- [Create a deployment](https://docs.together.ai/reference/deployments-create.md): Create a new deployment with specified configuration
+- [Get a deployment](https://docs.together.ai/reference/deployments-get.md): Retrieve details of a specific deployment by its ID or name
+- [Update a deployment](https://docs.together.ai/reference/deployments-update.md): Update an existing deployment configuration
+- [Delete a deployment](https://docs.together.ai/reference/deployments-delete.md): Delete an existing deployment
+- [Get deployment logs](https://docs.together.ai/reference/deployments-logs.md): Retrieve logs from a deployment, optionally filtered by replica ID.
+- [List deployment revisions](https://docs.together.ai/reference/deployments-revisions-list.md): Returns the revision history of the deployment, in descending order. Defaults to the most recent events. Only the 200 most recent events are retained per deployment; paginating past that returns an empty list.
+- [Get a deployment revision](https://docs.together.ai/reference/deployments-revisions-get.md): Returns the deployment configuration defined by the specified revision. Only the 50 most recent revisions per deployment retain their configuration; older revisions return 404 even while they still appear in the revision history. The deployment's currently active revision is always available, regard…
+- [Roll back a deployment](https://docs.together.ai/reference/deployments-rollback.md): Re-applies the spec of a previous revision. Pods running the target revision will be retained. Other pods will be drained and restarted with the target revision. Only the 50 most recent revisions per deployment can be rolled back to; older targets return 404.
+- [List secrets](https://docs.together.ai/reference/deployments-secrets-list.md): Retrieve all secrets in your project
+- [Create a secret](https://docs.together.ai/reference/deployments-secrets-create.md): Create a new secret to store sensitive configuration values
+- [Get a secret](https://docs.together.ai/reference/deployments-secrets-get.md): Retrieve details of a specific secret by its ID or name
+- [Update a secret](https://docs.together.ai/reference/deployments-secrets-update.md): Update an existing secret's value or metadata
+- [Delete a secret](https://docs.together.ai/reference/deployments-secrets-delete.md): Delete an existing secret
+- [Download a file](https://docs.together.ai/reference/deployments-storage-get.md): Download a file by redirecting to a signed URL
+- [Get a file download URL](https://docs.together.ai/reference/deployments-storage-get-url.md): Create a signed URL for downloading a deployment storage file
+- [List volumes](https://docs.together.ai/reference/deployments-storage-volumes-list.md): Retrieve all volumes in your project
+- [Create a volume](https://docs.together.ai/reference/deployments-storage-volumes-create.md): Create a new volume to preload files in deployments
+- [Get a volume](https://docs.together.ai/reference/deployments-storage-volumes-get.md): Retrieve details of a specific volume by its ID or name
+- [Update a volume](https://docs.together.ai/reference/deployments-storage-volumes-update.md): Update an existing volume's configuration or contents
+- [Delete a volume](https://docs.together.ai/reference/deployments-storage-volumes-delete.md): Delete an existing volume
+- [Submit a queued job](https://docs.together.ai/reference/queue-submit.md): Submit a new job to the queue for asynchronous processing. Jobs are processed in strict priority order (higher priority first, FIFO within the same priority). Returns a request ID that can be used to poll status or cancel the job.
+- [Get job status](https://docs.together.ai/reference/queue-status.md): Poll the current status of a previously submitted job. Provide the request_id and model as query parameters.
+- [Cancel a queued job](https://docs.together.ai/reference/queue-cancel.md): Cancel a pending job. Only jobs in pending status can be canceled. Running jobs cannot be stopped. Returns the job status after the attempt. If the job is not pending, returns 409 with the current status unchanged.
+- [Clear a model's pending jobs](https://docs.together.ai/reference/queue-clear.md): Cancel all pending jobs for the given model. Running jobs are left untouched. Returns the number of jobs that were canceled.
+- [Get queue metrics](https://docs.together.ai/reference/queue-metrics.md): Get the current queue statistics for a model, including pending and running job counts.
 - [List supported models](https://docs.together.ai/reference/post-training/supported-models-list.md): Returns the models supported by the RL service and their limits for training/sampling operations.
-- [Estimate rollout time and price](https://docs.together.ai/reference/post-training/rollouts-estimate.md): Estimates rollout-only time, generator GPU-hours, billed GPU-hours of the whole model resource, and price for a supported model and GPU type. Each generator replica may contain several inference servers or span multiple nodes. Assumes identical episodes, exact reuse of generated tokens between turns…
 - [List model resources](https://docs.together.ai/reference/post-training/model-resources-list.md): Lists the caller's model resources.
 - [Create model resources](https://docs.together.ai/reference/post-training/model-resources-create.md): Provisions a standalone model resource that training sessions can attach to.
 - [Estimate on-demand model resource cost](https://docs.together.ai/reference/post-training/model-resources-estimate-cost.md): Estimates a model resource's on-demand hourly price without creating it.
+- [Estimate rollout time and price](https://docs.together.ai/reference/post-training/rollouts-estimate.md): Estimates rollout-only time, generator GPU-hours, billed GPU-hours of the whole model resource, and price for a supported model and GPU type. Each generator replica may contain several inference servers or span multiple nodes. Assumes identical episodes, exact reuse of generated tokens between turns…
 - [Get model resources](https://docs.together.ai/reference/post-training/model-resources-get.md): Gets a model resource by its ID and returns its details.
 - [Extend model resources expiry](https://docs.together.ai/reference/post-training/model-resources-extend-expiry.md): Keeps a ready model resource from stopping for inactivity for at least the given number of seconds from now. It moves the resource's `expires_at` to at least that time, and never earlier. Every operation on the resource's sessions already keeps it up for `inactive_timeout` seconds, so use this only…
 - [Stop model resources](https://docs.together.ai/reference/post-training/model-resources-stop.md): Stops the model resource and releases its allocated compute. If active training sessions are attached, the request fails unless `force=true`. A forced stop also stops all attached training sessions.
@@ -283,136 +374,45 @@
 - [Get FP4 preparation job](https://docs.together.ai/reference/post-training/shaping-jobs-get.md): Retrieve a shaping job owned by the caller's project.
 - [Cancel FP4 preparation job](https://docs.together.ai/reference/post-training/shaping-jobs-cancel.md): Request cancellation of a shaping job owned by the caller's project.
 - [List FP4 preparation job events](https://docs.together.ai/reference/post-training/shaping-jobs-list-events.md): List events for a shaping job owned by the caller's project.
-- [Create job](https://docs.together.ai/reference/post-fine-tunes.md): Create a fine-tuning job with the provided model and training data.
+- [List supported models](https://docs.together.ai/reference/get-fine-tunes-models-supported.md): List models supported for fine-tuning.
+- [Get model limits](https://docs.together.ai/reference/get-fine-tunes-models-limits.md): Get model limits for a specific fine-tuning model.
+- [Create a job](https://docs.together.ai/reference/post-fine-tunes.md): Create a fine-tuning job with the provided model and training data.
 - [Estimate price](https://docs.together.ai/reference/post-fine-tunes-estimate-price.md): Estimate the price of a fine-tuning job.
 - [Preview tokenized data](https://docs.together.ai/reference/post-fine-tunes-preview.md): Preview how sampled rows from a fine-tuning training file will be tokenized before packing.
-- [List all jobs](https://docs.together.ai/reference/get-fine-tunes.md): List the metadata for all fine-tuning jobs. Returns a list of FinetuneResponseTruncated objects.
-- [List job](https://docs.together.ai/reference/get-fine-tunes-id.md): List the metadata for a single fine-tuning job.
+- [List jobs](https://docs.together.ai/reference/get-fine-tunes.md): List the metadata for all fine-tuning jobs. Returns a list of FinetuneResponseTruncated objects.
+- [Get a job](https://docs.together.ai/reference/get-fine-tunes-id.md): List the metadata for a single fine-tuning job.
 - [List job events](https://docs.together.ai/reference/get-fine-tunes-id-events.md): List the events for a single fine-tuning job.
 - [List checkpoints](https://docs.together.ai/reference/get-fine-tunes-id-checkpoint.md): List the checkpoints for a single fine-tuning job.
 - [Get metrics](https://docs.together.ai/reference/get-fine-tunes-id-metrics.md): Retrieves recorded training metrics for a fine-tuning job in chronological order. All query parameters are optional: omit them to retrieve all metrics.
-- [Download tokenized dataset](https://docs.together.ai/reference/get-fine-tunes-id-download-tokenized-dataset.md): Get a presigned URL for the tokenized dataset archive generated for a fine-tune job.
+- [Cancel a job](https://docs.together.ai/reference/post-fine-tunes-id-cancel.md): Cancel a currently running fine-tuning job. Returns a FinetuneResponseTruncated object.
+- [Delete a job](https://docs.together.ai/reference/delete-fine-tunes-id.md): Delete a fine-tuning job.
 - [Download model](https://docs.together.ai/reference/get-finetune-download.md): Receive a compressed fine-tuned model or checkpoint.
-- [Cancel job](https://docs.together.ai/reference/post-fine-tunes-id-cancel.md): Cancel a currently running fine-tuning job. Returns a FinetuneResponseTruncated object.
-- [Delete a fine-tune job](https://docs.together.ai/reference/delete-fine-tunes-id.md): Delete a fine-tuning job.
-- [List supported models](https://docs.together.ai/reference/get-fine-tunes-models-supported.md): List models supported for fine-tuning.
-- [Get model limits](https://docs.together.ai/reference/get-fine-tunes-models-limits.md): Get model limits for a specific fine-tuning model.
-- [List all files](https://docs.together.ai/reference/get-files.md): List the metadata for all uploaded data files.
-- [Retrieve file metadata](https://docs.together.ai/reference/get-files-id.md): Retrieve the metadata for a single uploaded data file.
+- [Download tokenized dataset](https://docs.together.ai/reference/get-fine-tunes-id-download-tokenized-dataset.md): Get a presigned URL for the tokenized dataset archive generated for a fine-tune job.
+- [List files](https://docs.together.ai/reference/get-files.md): List the metadata for all uploaded data files.
+- [Get a file](https://docs.together.ai/reference/get-files-id.md): Retrieve the metadata for a single uploaded data file.
 - [Delete a file](https://docs.together.ai/reference/delete-files-id.md): Delete a previously uploaded data file.
 - [Get file contents](https://docs.together.ai/reference/get-files-id-content.md): Get the contents of a single uploaded data file.
 - [Upload a file](https://docs.together.ai/reference/upload-file.md): Upload a file with specified purpose, file name, and file type.
 - [Create a GPU cluster](https://docs.together.ai/reference/clusters-create.md): Create an Instant Cluster on Together's high-performance GPU clusters. With features like on-demand scaling, long-lived resizable high-bandwidth shared DC-local storage, Kubernetes and Slurm cluster flavors, a REST API, and Terraform support, you can run workloads flexibly without complex infrastruc…
-- [List all GPU clusters](https://docs.together.ai/reference/clusters-list.md): List all GPU clusters.
-- [Get GPU cluster by cluster ID](https://docs.together.ai/reference/clusters-get.md): Retrieve information about a specific GPU cluster.
+- [List GPU clusters](https://docs.together.ai/reference/clusters-list.md): List all GPU clusters.
+- [Get a GPU cluster](https://docs.together.ai/reference/clusters-get.md): Retrieve information about a specific GPU cluster.
 - [Update a GPU cluster](https://docs.together.ai/reference/clusters-update.md): Update the configuration of an existing GPU cluster.
-- [Delete GPU cluster by cluster ID](https://docs.together.ai/reference/clusters-delete.md): Delete a GPU cluster by cluster ID.
+- [Delete a GPU cluster](https://docs.together.ai/reference/clusters-delete.md): Delete a GPU cluster by cluster ID.
+- [List regions](https://docs.together.ai/reference/clusters-list-regions.md)
 - [Create a shared volume](https://docs.together.ai/reference/clusters_storages-create.md): Instant Clusters supports long-lived, resizable in-DC shared storage with user data persistence. You can dynamically create and attach volumes to your cluster at cluster creation time, and resize as your data grows. All shared storage is backed by multi-NIC bare metal paths, ensuring high-throughput…
-- [List all shared volumes](https://docs.together.ai/reference/clusters_storages-list.md): List all shared volumes.
-- [Get a shared volume by ID](https://docs.together.ai/reference/clusters_storages-get.md): Retrieve information about a specific shared volume.
+- [List shared volumes](https://docs.together.ai/reference/clusters_storages-list.md): List all shared volumes.
+- [Get a shared volume](https://docs.together.ai/reference/clusters_storages-get.md): Retrieve information about a specific shared volume.
 - [Update a shared volume](https://docs.together.ai/reference/clusters_storages-update.md): Update the configuration of an existing shared volume.
-- [Delete a shared volume by ID](https://docs.together.ai/reference/clusters_storages-delete.md): Delete a shared volume. Note that if this volume is attached to a cluster, deleting will fail.
-- [Remediation get](https://docs.together.ai/reference/remediation-get.md): Retrieve the status of a specific remdiation on a specific instance in a specific cluster.
+- [Delete a shared volume](https://docs.together.ai/reference/clusters_storages-delete.md): Delete a shared volume. Note that if this volume is attached to a cluster, deleting will fail.
 - [List remediations](https://docs.together.ai/reference/remediation-list.md): Lists remediations for an instance or cluster.
-- [Remediation create](https://docs.together.ai/reference/remediation-create.md): Creates a new remediation for an instance.
-- [Remediation approve](https://docs.together.ai/reference/remediation-approve.md): Approves a pending remediation.
-- [Remediation cancel](https://docs.together.ai/reference/remediation-cancel.md): Cancels a pending remediation.
-- [Remediation reject](https://docs.together.ai/reference/remediation-reject.md): Rejects a pending remediation.
-- [List regions and corresponding supported driver versions](https://docs.together.ai/reference/clusters-list-regions.md)
-- [Get the list of deployments](https://docs.together.ai/reference/deployments-list.md): Get a list of all deployments in your project
-- [Create a new deployment](https://docs.together.ai/reference/deployments-create.md): Create a new deployment with specified configuration
-- [Get a deployment by ID or name](https://docs.together.ai/reference/deployments-get.md): Retrieve details of a specific deployment by its ID or name
-- [Update a deployment](https://docs.together.ai/reference/deployments-update.md): Update an existing deployment configuration
-- [Delete a deployment](https://docs.together.ai/reference/deployments-delete.md): Delete an existing deployment
-- [Get logs for a deployment](https://docs.together.ai/reference/deployments-logs.md): Retrieve logs from a deployment, optionally filtered by replica ID.
-- [List revision history events of a deployment](https://docs.together.ai/reference/deployments-revisions-list.md): Returns the revision history of the deployment, in descending order. Defaults to the most recent events. Only the 200 most recent events are retained per deployment; paginating past that returns an empty list.
-- [Get the full configuration of a specific revision](https://docs.together.ai/reference/deployments-revisions-get.md): Returns the deployment configuration defined by the specified revision. Only the 50 most recent revisions per deployment retain their configuration; older revisions return 404 even while they still appear in the revision history. The deployment's currently active revision is always available, regard…
-- [Roll back a deployment to a previous revision](https://docs.together.ai/reference/deployments-rollback.md): Re-applies the spec of a previous revision. Pods running the target revision will be retained. Other pods will be drained and restarted with the target revision. Only the 50 most recent revisions per deployment can be rolled back to; older targets return 404.
-- [Get the list of project secrets](https://docs.together.ai/reference/deployments-secrets-list.md): Retrieve all secrets in your project
-- [Create a new secret](https://docs.together.ai/reference/deployments-secrets-create.md): Create a new secret to store sensitive configuration values
-- [Get a secret by ID or name](https://docs.together.ai/reference/deployments-secrets-get.md): Retrieve details of a specific secret by its ID or name
-- [Update a secret](https://docs.together.ai/reference/deployments-secrets-update.md): Update an existing secret's value or metadata
-- [Delete a secret](https://docs.together.ai/reference/deployments-secrets-delete.md): Delete an existing secret
-- [Download a file](https://docs.together.ai/reference/deployments-storage-get.md): Download a file by redirecting to a signed URL
-- [Get a file download URL](https://docs.together.ai/reference/deployments-storage-get-url.md): Create a signed URL for downloading a deployment storage file
-- [Get the list of project volumes](https://docs.together.ai/reference/deployments-storage-volumes-list.md): Retrieve all volumes in your project
-- [Create a new volume](https://docs.together.ai/reference/deployments-storage-volumes-create.md): Create a new volume to preload files in deployments
-- [Get a volume by ID or name](https://docs.together.ai/reference/deployments-storage-volumes-get.md): Retrieve details of a specific volume by its ID or name
-- [Update a volume](https://docs.together.ai/reference/deployments-storage-volumes-update.md): Update an existing volume's configuration or contents
-- [Delete a volume](https://docs.together.ai/reference/deployments-storage-volumes-delete.md): Delete an existing volume
-- [Submit a queued job](https://docs.together.ai/reference/queue-submit.md): Submit a new job to the queue for asynchronous processing. Jobs are processed in strict priority order (higher priority first, FIFO within the same priority). Returns a request ID that can be used to poll status or cancel the job.
-- [Get job status](https://docs.together.ai/reference/queue-status.md): Poll the current status of a previously submitted job. Provide the request_id and model as query parameters.
-- [Cancel a queued job](https://docs.together.ai/reference/queue-cancel.md): Cancel a pending job. Only jobs in pending status can be canceled. Running jobs cannot be stopped. Returns the job status after the attempt. If the job is not pending, returns 409 with the current status unchanged.
-- [Clear a model's pending jobs](https://docs.together.ai/reference/queue-clear.md): Cancel all pending jobs for the given model. Running jobs are left untouched. Returns the number of jobs that were canceled.
-- [Get queue metrics](https://docs.together.ai/reference/queue-metrics.md): Get the current queue statistics for a model, including pending and running job counts.
+- [Create a remediation](https://docs.together.ai/reference/remediation-create.md): Creates a new remediation for an instance.
+- [Get a remediation](https://docs.together.ai/reference/remediation-get.md): Retrieve the status of a specific remdiation on a specific instance in a specific cluster.
+- [Approve a remediation](https://docs.together.ai/reference/remediation-approve.md): Approves a pending remediation.
+- [Reject a remediation](https://docs.together.ai/reference/remediation-reject.md): Rejects a pending remediation.
+- [Cancel a remediation](https://docs.together.ai/reference/remediation-cancel.md): Cancels a pending remediation.
+- [Get organization billing usage](https://docs.together.ai/reference/org-billing-usage.md): Returns an organization's billing usage for a month as cost-annotated line items grouped into time windows. Finalized windows are returned through the end of yesterday at daily granularity, or the last completed hour at hourly granularity (UTC). The organization is derived from the authenticated cre…
 - [Identify the caller](https://docs.together.ai/reference/whoami.md): Returns identity information for the authenticated caller. Accepts project API keys, organization API keys, and user session JWTs. The response `type` indicates which fields are present. For project-scoped credentials, `project.slug` can be used with an endpoint slug as `<project_slug>/<endpoint_slu…
 - [List projects](https://docs.together.ai/reference/projects-list.md): Retrieve a list of accessible projects.
-- [Get billing usage](https://docs.together.ai/reference/billing-usage.md): Returns billing usage for the project associated with the authentication token. Finalized usage is grouped into line items through the end of yesterday at daily granularity or the last completed hour at hourly granularity (UTC).
-- [List endpoints](https://docs.together.ai/reference/dmi/endpoints-list.md): Lists the dedicated inference endpoints owned by the specified project.
-- [Create an endpoint](https://docs.together.ai/reference/dmi/endpoints-create.md): Creates a stable, inference-addressable endpoint. Add one or more deployments and configure its traffic split before sending inference requests to the endpoint name.
-- [Get an endpoint](https://docs.together.ai/reference/dmi/endpoints-get.md): Retrieves an endpoint and lightweight summaries of the deployments attached to it.
-- [Update an endpoint](https://docs.together.ai/reference/dmi/endpoints-update.md): Updates mutable endpoint fields such as its endpoint string, visibility, or deployment traffic split. Use `updateMask` to select fields explicitly and `etag` in the request body for optimistic concurrency.
-- [Delete an endpoint](https://docs.together.ai/reference/dmi/endpoints-delete.md): Permanently deletes an endpoint. Delete its deployments first; use `etag` to reject the request if the endpoint changed after it was read.
-- [List endpoint events](https://docs.together.ai/reference/dmi/endpoints-list-events.md): Lists an endpoint's audit and lifecycle events newest first. The feed combines endpoint changes with provisioning, scaling, readiness, rollout, and other events from deployments under the endpoint.
-- [Get endpoint analytics](https://docs.together.ai/reference/dmi/endpoints-analytics.md): Returns aggregated request, token, latency, throughput, error, and resource-utilization metrics for an endpoint over a time range. Optionally includes time-series buckets and a per-deployment breakdown.
-- [List organization endpoints](https://docs.together.ai/reference/dmi/endpoints-list-organization.md): Lists endpoints shared with every project in the specified organization. Project-private and public endpoints are not included.
-- [List deployments](https://docs.together.ai/reference/dmi/deployments-list.md): Lists the deployments attached to an endpoint, including their model, configuration, scaling settings, placement, and current status.
-- [Create a deployment](https://docs.together.ai/reference/dmi/deployments-create.md): Creates a model deployment under an endpoint. The deployment provisions asynchronously; monitor its status before routing live traffic to it.
-- [Get a deployment](https://docs.together.ai/reference/dmi/deployments-get.md): Retrieves a deployment's desired configuration, placement, runtime information, and current provisioning status.
-- [Update a deployment](https://docs.together.ai/reference/dmi/deployments-update.md): Updates mutable deployment fields such as its model, configuration, autoscaling bounds, or LoRA support. Changes that affect serving may trigger asynchronous reprovisioning.
-- [Delete a deployment](https://docs.together.ai/reference/dmi/deployments-delete.md): Permanently deletes a deployment from its endpoint. Remove the deployment from live traffic first; use `etag` to reject the request if it changed after it was read.
-- [List deployment adapters](https://docs.together.ai/reference/dmi/adapters-list.md): Lists LoRA adapters attached to a deployment with per-cluster load state.
-- [Add a deployment adapter](https://docs.together.ai/reference/dmi/adapters-add.md): Attaches a LoRA adapter to a deployment. If the deployment is at adapter capacity, force can evict the oldest adapter.
-- [Get a deployment adapter](https://docs.together.ai/reference/dmi/adapters-get.md): Gets an adapter attachment by its `dad_` id and returns its per-cluster load state.
-- [Update a deployment adapter](https://docs.together.ai/reference/dmi/adapters-update.md): Updates the pinned revision of an adapter attachment by its `dad_` id using its row-level etag for optimistic concurrency.
-- [Remove a deployment adapter](https://docs.together.ai/reference/dmi/adapters-remove.md): Detaches an adapter attachment by its `dad_` id using its row-level etag for optimistic concurrency.
-- [List placement profiles](https://docs.together.ai/reference/dmi/placement-profiles-list.md): Lists reusable, project-visible placement policies that control the regions where deployments may be scheduled.
-- [Get a placement profile](https://docs.together.ai/reference/dmi/placement-profiles-get.md): Retrieves a reusable placement profile and its ordered region preferences.
-- [List inference instance types](https://docs.together.ai/reference/dmi/instance-types-list.md): Lists hardware instance types currently available to inference deployments, including GPU resources, pricing, regions, and best-effort capacity headroom.
-- [Get an inference instance type](https://docs.together.ai/reference/dmi/instance-types-get.md): Retrieves the GPU resources, pricing, regional availability, and best-effort capacity headroom for one inference instance type.
-- [List A/B experiments](https://docs.together.ai/reference/dmi/ab-experiments-list.md): Lists the managed live-traffic experiments configured for an endpoint.
-- [Create an A/B experiment](https://docs.together.ai/reference/dmi/ab-experiments-create.md): Creates a managed control/variant split across two to 20 deployments under the same endpoint. Exactly one member is the control, member percentages must add up to 100, and the split applies only to traffic that the endpoint would otherwise send to the control.
-- [Get an A/B experiment](https://docs.together.ai/reference/dmi/ab-experiments-get.md): Retrieves an A/B experiment and its participating deployments, roles, and traffic percentages.
-- [Update an A/B experiment](https://docs.together.ai/reference/dmi/ab-experiments-update.md): Updates an experiment's description or member traffic percentages. Use the experiment etag for optimistic concurrency.
-- [Delete an A/B experiment](https://docs.together.ai/reference/dmi/ab-experiments-delete.md): Deletes an A/B experiment and removes its managed traffic split. The deployments themselves are not deleted.
-- [List shadow experiments](https://docs.together.ai/reference/dmi/shadow-experiments-list.md): Lists experiments that mirror sampled endpoint traffic to target deployments without affecting client responses. Set `includeTargets=true` to include target details inline.
-- [Create a shadow experiment](https://docs.together.ai/reference/dmi/shadow-experiments-create.md): Creates an experiment that mirrors a sampled portion of endpoint traffic to one or more target deployments without returning their responses to clients. Add a description with the update operation after creation.
-- [Get a shadow experiment](https://docs.together.ai/reference/dmi/shadow-experiments-get.md): Retrieves a shadow experiment, including its sampling strategy and target deployments.
-- [Update a shadow experiment](https://docs.together.ai/reference/dmi/shadow-experiments-update.md): Updates a shadow experiment's description or source sampling strategy. `updateMask` is required; source changes also require the current `etag` in the request body.
-- [Delete a shadow experiment](https://docs.together.ai/reference/dmi/shadow-experiments-delete.md): Deletes a shadow experiment and its target records. The underlying deployments are not deleted.
-- [List shadow experiment targets](https://docs.together.ai/reference/dmi/shadow-experiment-targets-list.md): Lists the deployments that receive mirrored requests from a shadow experiment.
-- [Create a shadow experiment target](https://docs.together.ai/reference/dmi/shadow-experiment-targets-create.md): Adds a deployment under the same endpoint as a target for mirrored requests.
-- [Get a shadow experiment target](https://docs.together.ai/reference/dmi/shadow-experiment-targets-get.md): Retrieves one target configured to receive mirrored requests from a shadow experiment.
-- [Update a shadow experiment target](https://docs.together.ai/reference/dmi/shadow-experiment-targets-update.md): Updates a shadow target's name, deployment, or description. `updateMask` is required and must select at least one mutable field.
-- [Delete a shadow experiment target](https://docs.together.ai/reference/dmi/shadow-experiment-targets-delete.md): Removes a target from a shadow experiment without deleting the underlying deployment.
-- [List endpoint rollouts](https://docs.together.ai/reference/dmi/rollouts-list.md): Lists rollout histories for an endpoint. Use `filter=ROLLOUT_FILTER_ACTIVE` to return only the active rollout, if one exists.
-- [Preview rollout defaults](https://docs.together.ai/reference/dmi/rollouts-preview-defaults.md): Returns the values a create request would pick for any field left unset, plus the capacity context needed to display them, without creating a rollout. Responses are display state only and re-validated authoritatively at create and start; do not copy response values back into a create request.
-- [Create a rollout](https://docs.together.ai/reference/dmi/rollouts-create.md): Creates a rollout in the pending state without shifting traffic. Start the rollout in a separate request after reviewing its strategy and metric gates.
-- [Get a rollout](https://docs.together.ai/reference/dmi/rollouts-get.md): Retrieves a rollout's strategy, lifecycle state, current traffic percentage, step history, and metric-gate results.
-- [Delete a rollout](https://docs.together.ai/reference/dmi/rollouts-delete.md): Deletes a rollout record. An active rollout must be aborted or completed before it can be deleted.
-- [Start a rollout](https://docs.together.ai/reference/dmi/rollouts-start.md): Starts a pending rollout and begins its configured traffic-shifting workflow.
-- [Pause a rollout](https://docs.together.ai/reference/dmi/rollouts-pause.md): Requests a running or stabilizing rollout to pause and records an optional reason. The response returns the PAUSING snapshot; poll GetRollout until state is PAUSED to confirm the executor has parked.
-- [Resume a rollout](https://docs.together.ai/reference/dmi/rollouts-resume.md): Resumes a pausing, paused, or system-paused rollout from its current step and traffic split.
-- [Promote a rollout](https://docs.together.ai/reference/dmi/rollouts-promote.md): Completes a running or paused rollout immediately by sending all live traffic to the target deployment.
-- [Cancel a rollout](https://docs.together.ai/reference/dmi/rollouts-cancel.md): Cancels a running, pausing, paused, system-paused, or stabilizing rollout by freezing the current traffic split into standing weights. Revert is removed and rejected; after canceling, start another canary rollout in either direction or rebalance the traffic split. The response is the accepted rollou…
-- [List supported models](https://docs.together.ai/reference/dmi/supported-models-list.md): Lists Together-hosted base models that can be deployed for dedicated inference, together with their capabilities and certified deployment profiles.
-- [Get a supported model](https://docs.together.ai/reference/dmi/supported-models-get.md): Retrieves a Together-hosted base model and the certified model, configuration, hardware, and performance profiles available for deployment.
-- [List project models](https://docs.together.ai/reference/dmi/models-list.md): Lists custom model resources owned by the specified project. Use the organization endpoint to list models shared across projects or the supported-model catalog to discover Together-hosted base models.
-- [Create a model](https://docs.together.ai/reference/dmi/models-create.md): Registers a custom model resource in the project. Registration creates the model's metadata; upload or import model files separately before deploying it.
-- [Get a model](https://docs.together.ai/reference/dmi/models-get.md): Retrieves a custom model's metadata, visibility, weight information, and base-model relationship.
-- [Update a model](https://docs.together.ai/reference/dmi/models-update.md): Updates mutable model metadata such as its inference name, description, base model, or visibility.
-- [Delete a model](https://docs.together.ai/reference/dmi/models-delete.md): Permanently deletes a custom model resource. The model must not be in use by an active deployment.
-- [List model files](https://docs.together.ai/reference/dmi/models-list-files.md): Lists files in the latest or specified revision of a model, including paths, sizes, and content hashes.
-- [List model revisions](https://docs.together.ai/reference/dmi/models-list-revisions.md): Lists the immutable file revisions available for a custom model, newest first.
-- [Get a model revision](https://docs.together.ai/reference/dmi/models-get-revision.md): Retrieves metadata for one immutable revision of a custom model's files.
-- [List organization models](https://docs.together.ai/reference/dmi/models-list-organization.md): Lists custom models shared with every project in the specified organization. Project-private and public models are not included.
-- [Get organization model](https://docs.together.ai/reference/dmi/models-get-organization.md): Retrieves a custom model shared with every project in the specified organization, regardless of which project owns it. Returns not found if the model belongs to another organization or is not organization-scoped.
-- [Create a remote model upload](https://docs.together.ai/reference/dmi/model-uploads-create.md): Starts an asynchronous job that imports model files from Hugging Face or a presigned URL into a registered model and creates a model revision when the import completes.
-- [List remote model uploads](https://docs.together.ai/reference/dmi/model-uploads-list.md): Lists asynchronous jobs that import model files from Hugging Face or a presigned remote URL.
-- [Get a remote model upload](https://docs.together.ai/reference/dmi/model-uploads-get.md): Retrieves the status, progress details, retry counts, and timestamps for a remote model import job.
-- [List remote model upload events](https://docs.together.ai/reference/dmi/model-uploads-list-events.md): Lists progress and diagnostic events for a remote model import job.
-- [List model configurations](https://docs.together.ai/reference/dmi/configs-list.md): Lists production-ready configuration revisions compatible with a reference model. Specify the model with `referenceModel` or the deprecated `referenceModelId`; if both are supplied, they must identify the same model. Results include public configurations and configurations owned by the specified pro…
-- [Get a model configuration](https://docs.together.ai/reference/dmi/configs-get.md): Retrieves a model configuration revision by ID, including its runtime selectors and certifications.
 - [Python Library](https://docs.together.ai/python-library.md)
 - [TypeScript Library](https://docs.together.ai/typescript-library.md)
 - [SDK v3 migration](https://docs.together.ai/docs/sdk-v3-migration-guide.md): Update code and scripts that use Together Python SDK 2.x, TypeScript SDK 0.58, or CLI 2.x for the breaking changes in Python SDK 3.0, TypeScript SDK 1.0, and CLI 3.0.
