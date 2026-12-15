@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1126 pages - /docs - Content included below
-- German (Deutsch) (de) - 417 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 417 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 417 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 417 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 417 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 417 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 417 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 417 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 417 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 417 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 417 pages - /docs/id - Visit website for content
+- English (en) - 1155 pages - /docs - Content included below
+- German (Deutsch) (de) - 421 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 421 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 421 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 421 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 421 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 421 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 421 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 421 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 421 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 421 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 421 pages - /docs/id - Visit website for content
 
 ---
 
@@ -299,17 +299,19 @@ The full documentation is available in the following languages on https://platfo
 - [Endpoints and parameters](https://platform.claude.com/docs/en/manage-claude/oauth-apps/endpoints-and-parameters.md) - OAuth endpoints and parameters
 - [Overview](https://platform.claude.com/docs/en/manage-claude/opentelemetry.md) - OpenTelemetry tracing for the Claude API
 - [Organization webhooks (beta)](https://platform.claude.com/docs/en/manage-claude/organization-webhooks.md) - Organization webhooks
-- [Plugins API](https://platform.claude.com/docs/en/manage-claude/plugins-api.md)
+- [Overview](https://platform.claude.com/docs/en/manage-claude/plugins-api.md) - Plugins API
 - [Project IDs](https://platform.claude.com/docs/en/manage-claude/project-tags/project-ids.md) - Project IDs for project tags
 - [Rules and limits](https://platform.claude.com/docs/en/manage-claude/project-tags/rules-and-limits.md) - Project tag rules and limits
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/project-tags/troubleshooting.md) - Project tags troubleshooting
 - [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed.md) - Query the Activity Feed
 - [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api.md)
 - [Refused saves](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/refused-saves.md) - Refused saves on the Security posture page
+- [Overview](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags.md) - Report usage and cost by project and project tag
 - [Chats, files, and projects](https://platform.claude.com/docs/en/manage-claude/compliance-content-data.md) - Retrieve and delete chats, files, and projects
 - [Session transcripts](https://platform.claude.com/docs/en/manage-claude/compliance-sessions.md) - Retrieve session transcripts
 - [Overview](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/flagged-cases.md) - Review Safety Cases
 - [Roles](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/roles.md) - Roles for the Security posture page
+- [Rules and limits](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits.md) - Rules and limits for reports by project and project tag
 - [Safety Case files](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-case-files.md)
 - [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api.md)
 - [Events reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/events-reference.md) - Security posture events reference
@@ -331,6 +333,8 @@ The full documentation is available in the following languages on https://platfo
 - [Spend Limits API](https://platform.claude.com/docs/en/manage-claude/spend-limits-api.md)
 - [Test and publish](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/test-and-publish.md) - Test and publish your app
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/cmek-troubleshooting.md) - Troubleshoot CMEK
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags/troubleshooting.md) - Troubleshoot reports by project and project tag
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/plugins-api/troubleshooting.md) - Troubleshoot the Plugins API
 - [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md)
 - [Usage and Cost API (legacy)](https://platform.claude.com/docs/en/manage-claude/usage-cost-api.md) - Usage and Cost API
 - [Use a key with EFS](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/customer-managed-keys.md) - Use a customer-managed key
@@ -604,7 +608,9 @@ The full documentation is available in the following languages on https://platfo
 - [Create Invite](https://platform.claude.com/docs/en/api/organization/invites/create.md)
 - [Create Invite (Beta)](https://platform.claude.com/docs/en/api/beta/organization/invites/create.md)
 - [Create Organization Webhook Endpoint (Beta)](https://platform.claude.com/docs/en/api/beta/organization/webhooks/create.md)
+- [Create Plugin](https://platform.claude.com/docs/en/api/organization/plugins/create.md)
 - [Create Plugin (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/create.md)
+- [Create Plugin Version](https://platform.claude.com/docs/en/api/organization/plugins/versions/create.md)
 - [Create Plugin Version (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/versions/create.md)
 - [Create RBAC Group](https://platform.claude.com/docs/en/api/organization/rbac_groups/create.md)
 - [Create RBAC Group (Beta)](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/create.md)
@@ -639,6 +645,8 @@ The full documentation is available in the following languages on https://platfo
 - [Delete a Message Batch (Beta)](https://platform.claude.com/docs/en/api/beta/messages/batches/delete.md)
 - [Delete a Telemetry Destination (Beta)](https://platform.claude.com/docs/en/api/beta/organization/telemetry_destinations/delete.md)
 - [Delete a Vault (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/delete.md)
+- [Delete Admin API Key](https://platform.claude.com/docs/en/api/organization/api_keys/delete.md)
+- [Delete Admin API Key (Beta)](https://platform.claude.com/docs/en/api/beta/organization/api_keys/delete.md)
 - [Delete chat](https://platform.claude.com/docs/en/api/compliance/apps/chats/delete.md)
 - [Delete Code Artifact](https://platform.claude.com/docs/en/api/compliance/apps/code/artifacts/delete.md)
 - [Delete Connector Request Block (Beta)](https://platform.claude.com/docs/en/api/beta/organization/connector_request_blocks/delete.md)
@@ -652,6 +660,7 @@ The full documentation is available in the following languages on https://platfo
 - [Delete Invite](https://platform.claude.com/docs/en/api/organization/invites/delete.md)
 - [Delete Invite (Beta)](https://platform.claude.com/docs/en/api/beta/organization/invites/delete.md)
 - [Delete Organization Webhook Endpoint (Beta)](https://platform.claude.com/docs/en/api/beta/organization/webhooks/delete.md)
+- [Delete Plugin](https://platform.claude.com/docs/en/api/organization/plugins/delete.md)
 - [Delete Plugin (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/delete.md)
 - [Delete project](https://platform.claude.com/docs/en/api/compliance/apps/projects/delete.md)
 - [Delete project document](https://platform.claude.com/docs/en/api/compliance/apps/projects/documents/delete.md)
@@ -687,6 +696,7 @@ The full documentation is available in the following languages on https://platfo
 - [Download File](https://platform.claude.com/docs/en/api/files/download.md)
 - [Download File (Beta)](https://platform.claude.com/docs/en/api/beta/files/download.md)
 - [Download file content](https://platform.claude.com/docs/en/api/compliance/apps/chats/files/download.md)
+- [Download Plugin Version Archive](https://platform.claude.com/docs/en/api/organization/plugins/versions/download.md)
 - [Download Plugin Version Archive (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/versions/download.md)
 - [Download Skill Version Content (Beta)](https://platform.claude.com/docs/en/api/beta/skills/versions/download.md)
 - [Dreams (Beta)](https://platform.claude.com/docs/en/api/beta/dreams.md)
@@ -766,10 +776,13 @@ The full documentation is available in the following languages on https://platfo
 - [Get Organization Webhook Endpoint (Beta)](https://platform.claude.com/docs/en/api/beta/organization/webhooks/retrieve.md)
 - [Get Per-User Cost (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/user_cost_report/list.md)
 - [Get Per-User Token Usage (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/user_usage_report/list.md)
+- [Get Plugin](https://platform.claude.com/docs/en/api/organization/plugins/retrieve.md)
 - [Get Plugin (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/retrieve.md)
+- [Get Plugin Marketplace](https://platform.claude.com/docs/en/api/organization/plugin_marketplaces/retrieve.md)
 - [Get Plugin Marketplace (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugin_marketplaces/retrieve.md)
 - [Get Plugin Usage](https://platform.claude.com/docs/en/api/organization/analytics/plugins/list.md)
 - [Get Plugin Usage (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/plugins/list.md)
+- [Get Plugin Version](https://platform.claude.com/docs/en/api/organization/plugins/versions/retrieve.md)
 - [Get Plugin Version (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/versions/retrieve.md)
 - [Get project details](https://platform.claude.com/docs/en/api/compliance/apps/projects/retrieve.md)
 - [Get project document content](https://platform.claude.com/docs/en/api/compliance/apps/projects/documents/retrieve.md)
@@ -826,6 +839,7 @@ The full documentation is available in the following languages on https://platfo
 - [Groups](https://platform.claude.com/docs/en/api/compliance/groups.md)
 - [Increase Requests](https://platform.claude.com/docs/en/api/organization/spend_limits/increase_requests.md)
 - [Increase Requests (Beta)](https://platform.claude.com/docs/en/api/beta/organization/spend_limits/increase_requests.md)
+- [Installation Settings](https://platform.claude.com/docs/en/api/organization/plugins/installation_settings.md)
 - [Installation Settings (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/installation_settings.md)
 - [Invites](https://platform.claude.com/docs/en/api/organization/invites.md)
 - [Invites (Beta)](https://platform.claude.com/docs/en/api/beta/organization/invites.md)
@@ -892,10 +906,15 @@ The full documentation is available in the following languages on https://platfo
 - [List organization users](https://platform.claude.com/docs/en/api/compliance/organizations/users/list.md)
 - [List Organization Webhook Endpoints (Beta)](https://platform.claude.com/docs/en/api/beta/organization/webhooks/list.md)
 - [List organizations](https://platform.claude.com/docs/en/api/compliance/organizations/list.md)
+- [List Plugin Installation Settings](https://platform.claude.com/docs/en/api/organization/plugins/installation_settings/list.md)
 - [List Plugin Installation Settings (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/installation_settings/list.md)
+- [List Plugin Marketplaces](https://platform.claude.com/docs/en/api/organization/plugin_marketplaces/list.md)
 - [List Plugin Marketplaces (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugin_marketplaces/list.md)
+- [List Plugin Shares](https://platform.claude.com/docs/en/api/organization/plugins/shares/list.md)
 - [List Plugin Shares (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/shares/list.md)
+- [List Plugin Versions](https://platform.claude.com/docs/en/api/organization/plugins/versions/list.md)
 - [List Plugin Versions (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/versions/list.md)
+- [List Plugins](https://platform.claude.com/docs/en/api/organization/plugins/list.md)
 - [List Plugins (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/list.md)
 - [List project attachments](https://platform.claude.com/docs/en/api/compliance/apps/projects/attachments/list.md)
 - [List project collaborators](https://platform.claude.com/docs/en/api/compliance/apps/projects/collaborators/list.md)
@@ -985,8 +1004,10 @@ The full documentation is available in the following languages on https://platfo
 - [Permissions](https://platform.claude.com/docs/en/api/organization/rbac_roles/permissions.md)
 - [Permissions](https://platform.claude.com/docs/en/api/compliance/organizations/roles/permissions.md)
 - [Permissions (Beta)](https://platform.claude.com/docs/en/api/beta/organization/rbac_roles/permissions.md)
+- [Plugin Marketplaces](https://platform.claude.com/docs/en/api/organization/plugin_marketplaces.md)
 - [Plugin Marketplaces (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugin_marketplaces.md)
 - [Plugins](https://platform.claude.com/docs/en/api/organization/analytics/plugins.md)
+- [Plugins](https://platform.claude.com/docs/en/api/organization/plugins.md)
 - [Plugins (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/plugins.md)
 - [Plugins (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins.md)
 - [Plugins (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/plugins.md)
@@ -1020,6 +1041,7 @@ The full documentation is available in the following languages on https://platfo
 - [Remove a Telemetry Destination Workspace (Beta)](https://platform.claude.com/docs/en/api/beta/organization/telemetry_destinations/workspaces/remove.md)
 - [Remove Federation Rule Workspace](https://platform.claude.com/docs/en/api/organization/federation/rules/workspaces/remove.md)
 - [Remove Federation Rule Workspace (Beta)](https://platform.claude.com/docs/en/api/beta/organization/federation/rules/workspaces/remove.md)
+- [Remove Plugin Installation Setting](https://platform.claude.com/docs/en/api/organization/plugins/installation_settings/remove.md)
 - [Remove Plugin Installation Setting (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/installation_settings/remove.md)
 - [Remove RBAC Group Member](https://platform.claude.com/docs/en/api/organization/rbac_groups/members/remove.md)
 - [Remove RBAC Group Member (Beta)](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/members/remove.md)
@@ -1071,13 +1093,15 @@ The full documentation is available in the following languages on https://platfo
 - [Sessions (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/sessions.md)
 - [Sessions (Beta)](https://platform.claude.com/docs/en/api/beta/sessions.md)
 - [Set Connector Request Block (Beta)](https://platform.claude.com/docs/en/api/beta/organization/connector_request_blocks/set.md)
-- [Set Plugin Installation Setting (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/installation_settings/set.md)
+- [Set Plugin Installation Setting](https://platform.claude.com/docs/en/api/organization/plugins/installation_settings/update.md)
+- [Set Plugin Installation Setting (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/installation_settings/update.md)
 - [Set RBAC Group Claude Code Managed Settings (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_code/managed_settings/rbac_groups/set.md)
 - [Set Spend Limit (Beta)](https://platform.claude.com/docs/en/api/beta/organization/spend_limits/set.md)
 - [Set Up Slack Channel (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/slack_channels/create.md)
 - [Set Workspace Rate Limits](https://platform.claude.com/docs/en/api/organization/workspaces/rate_limits/update.md)
 - [Set Workspace Rate Limits (Beta)](https://platform.claude.com/docs/en/api/beta/organization/workspaces/rate_limits/update.md)
 - [Settings](https://platform.claude.com/docs/en/api/compliance/organizations/settings.md)
+- [Shares](https://platform.claude.com/docs/en/api/organization/plugins/shares.md)
 - [Shares (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/shares.md)
 - [Sign Out User (Beta)](https://platform.claude.com/docs/en/api/beta/organization/users/sign_out.md)
 - [Skills](https://platform.claude.com/docs/en/api/skills.md)
@@ -1133,7 +1157,9 @@ The full documentation is available in the following languages on https://platfo
 - [Update Google-Managed Data Controls (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/providers/google/data_controls/update.md)
 - [Update Google-Managed Project Data Controls (Beta)](https://platform.claude.com/docs/en/api/beta/organization/providers/google/projects/data_controls/update.md)
 - [Update Organization Webhook Endpoint (Beta)](https://platform.claude.com/docs/en/api/beta/organization/webhooks/update.md)
+- [Update Plugin](https://platform.claude.com/docs/en/api/organization/plugins/update.md)
 - [Update Plugin (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugins/update.md)
+- [Update Plugin Marketplace](https://platform.claude.com/docs/en/api/organization/plugin_marketplaces/update.md)
 - [Update Plugin Marketplace (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugin_marketplaces/update.md)
 - [Update Project Tags (Beta)](https://platform.claude.com/docs/en/api/beta/organization/apps/projects/tags/update.md)
 - [Update RBAC Group](https://platform.claude.com/docs/en/api/organization/rbac_groups/update.md)
@@ -1175,11 +1201,14 @@ The full documentation is available in the following languages on https://platfo
 - [Validate an MCP OAuth Credential (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/credentials/mcp_oauth_validate.md)
 - [Validate External Key](https://platform.claude.com/docs/en/api/organization/external_keys/validate.md)
 - [Validate External Key (Beta)](https://platform.claude.com/docs/en/api/beta/organization/external_keys/validate.md)
+- [Validate Plugin Marketplace Archive](https://platform.claude.com/docs/en/api/organization/plugin_marketplaces/validate_archive.md)
 - [Validate Plugin Marketplace Archive (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugin_marketplaces/validate_archive.md)
+- [Validate Plugin Marketplace Repository](https://platform.claude.com/docs/en/api/organization/plugin_marketplaces/validate_repository.md)
 - [Validate Plugin Marketplace Repository (Beta)](https://platform.claude.com/docs/en/api/beta/organization/plugin_marketplaces/validate_repository.md)
 - [Values (Beta)](https://platform.claude.com/docs/en/api/beta/organization/apps/project_tag_keys/values.md)
 - [Vaults (Beta)](https://platform.claude.com/docs/en/api/beta/vaults.md)
 - [Versions](https://platform.claude.com/docs/en/api/skills/versions.md)
+- [Versions](https://platform.claude.com/docs/en/api/organization/plugins/versions.md)
 - [Versions (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/agents/versions.md)
 - [Versions (Beta)](https://platform.claude.com/docs/en/api/beta/agents/versions.md)
 - [Versions (Beta)](https://platform.claude.com/docs/en/api/beta/skills/versions.md)
