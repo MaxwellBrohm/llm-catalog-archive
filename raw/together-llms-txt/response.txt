@@ -159,24 +159,27 @@
 - [Launch jobs with SkyPilot](https://docs.together.ai/docs/skypilot-on-gpu-clusters.md): Install SkyPilot and launch AI workloads on a Together Kubernetes cluster.
 - [Code sandbox](https://docs.together.ai/docs/together-code-sandbox.md): Run commands and code in isolated runtime environments built from Docker-image snapshots.
 - [Code sandbox legacy SDK](https://docs.together.ai/docs/together-code-sandbox-legacy.md): Reference for the earlier code sandbox offering built on the CodeSandbox SDK.
-- [Manage your account](https://docs.together.ai/docs/account-management.md): Sign up for Together AI, get your API key, and manage your account settings.
-- [Key-based authentication](https://docs.together.ai/docs/api-keys-authentication.md): Create, manage, and authenticate with project and organization API keys.
-- [IAM model](https://docs.together.ai/docs/identity-access-management.md): Understand how users, credentials, and resources are organized across the Together platform.
-- [Organizations](https://docs.together.ai/docs/organizations.md): Create and manage your Together organization, invite members, and configure billing.
-- [Projects](https://docs.together.ai/docs/projects.md): Create isolated workspaces to organize resources, manage team access, and scope API keys.
-- [Roles & permissions (RBAC)](https://docs.together.ai/docs/roles-permissions.md): Understand organization and project role-based access control (RBAC), including the admin, developer, and editor roles, and what each can do across Together.
-- [Single sign-on (SSO)](https://docs.together.ai/docs/sso.md): Connect your identity provider for secure, automated team access to Together.
-- [Privacy and security](https://docs.together.ai/docs/privacy-and-security.md): How Together handles your inputs, outputs, and account data, plus enterprise options for data residency and private networking.
-- [Zero data retention](https://docs.together.ai/docs/zero-data-retention.md): Together's zero data retention policy and how to enable it.
+- [Administration](https://docs.together.ai/docs/administration/overview.md): Manage access, billing, and data privacy for your Together AI organization.
+- [Concepts](https://docs.together.ai/docs/administration/concepts.md): Organizations, projects, members, roles, and API keys control who can access Together AI resources.
+- [Manage your account](https://docs.together.ai/docs/administration/account.md): Manage sign-in, invitations, organization membership, email changes, and account deletion in Together AI.
+- [Manage API keys](https://docs.together.ai/docs/administration/api-keys.md): Create, use, rotate, and revoke the project and organization API keys that authenticate requests to Together AI.
+- [Manage your organization](https://docs.together.ai/docs/administration/organization.md): Rename your Together AI organization, find its ID, and invite, manage, and remove its members.
+- [Manage projects](https://docs.together.ai/docs/administration/projects.md): Plan, create, and share Together AI projects, and manage their visibility, slugs, and collaborators.
+- [Set up single sign-on](https://docs.together.ai/docs/administration/sso.md): Connect your identity provider so members sign in to Together AI with their company accounts.
+- [Connect integrations](https://docs.together.ai/docs/administration/integrations.md): Connect Vercel, Hugging Face Hub, and NVIDIA NIM to your Together AI account.
+- [Roles and permissions](https://docs.together.ai/docs/administration/roles-permissions.md): Compare what organization admins, developers, project admins, and editors can do on Together AI.
+- [How billing works](https://docs.together.ai/docs/administration/billing.md): Together AI bills each organization through prepaid credits or a contract, with quotas set by its account tier.
+- [Add credits](https://docs.together.ai/docs/administration/credits.md): Buy Together AI credits, check your balance, and set up auto-recharge to keep workloads funded.
+- [Manage payment methods](https://docs.together.ai/docs/administration/payment-methods.md): Add cards and US bank accounts, update invoice details, and download invoices.
+- [Control spend](https://docs.together.ai/docs/administration/spend-controls.md): Control organization spend with cut-offs, auto-recharge, and spend alerts, and track costs by project and API key.
+- [Spend alerts](https://docs.together.ai/docs/administration/spend-alerts.md): Notify your admins when monthly organization or project spend reaches a share of an amount you set.
+- [Track costs](https://docs.together.ai/docs/administration/cost-tracking.md): Track spend by product, project, and API key, and retrieve usage data with the billing usage API.
+- [Data privacy](https://docs.together.ai/docs/administration/privacy.md): Control how Together AI stores your data, uses it for training, and shares it with passthrough model providers.
+- [Zero data retention](https://docs.together.ai/docs/administration/zero-data-retention.md): Zero data retention prevents Together AI from storing your prompts and model responses.
+- [Security and compliance](https://docs.together.ai/docs/administration/security.md): Find Together AI's compliance reports, data residency options, HIPAA support, and vulnerability reporting process.
 - [Usage analytics](https://docs.together.ai/docs/usage-analytics.md): Chart request, token, and error metrics for a project's inference traffic, split into serverless and dedicated usage.
 - [Notifications](https://docs.together.ai/docs/notifications.md): See what triggers each Together AI notification and who receives it.
-- [Credits](https://docs.together.ai/docs/billing-credits.md): Understand credits and billing basics on Together AI.
-- [Payment methods & invoices](https://docs.together.ai/docs/billing-payment-methods.md): Managing payment cards, ACH transfers, viewing invoices, and updating billing details.
-- [Spend controls](https://docs.together.ai/docs/billing-spend-controls.md): Manage Together AI spend with balance cut-offs, auto-recharge, spend alerts, cost attribution, and programmatic monitoring.
-- [Spend alerts](https://docs.together.ai/docs/billing-spend-alerts.md): Notify your admins when monthly organization or project spend reaches a share of an amount you set.
-- [Cost analytics](https://docs.together.ai/docs/billing-cost-analytics.md): Track daily Together AI spend and billable units by product, line item, project, or API key.
-- [Billing troubleshooting](https://docs.together.ai/docs/billing-troubleshooting.md): Resolve payment issues, understand charges, and manage billing problems.
-- [Support](https://docs.together.ai/docs/support.md): Search the support portal, file a ticket, or reach the Together AI team by email, Slack, or Discord.
+- [Get support](https://docs.together.ai/docs/administration/support.md): Contact Together AI support, check service status, and give support temporary access to your account.
 - [Overview](https://docs.together.ai/docs/guides.md): Quickstarts and step-by-step guides for building with Together AI.
 - [Kimi K3 quickstart](https://docs.together.ai/docs/kimi-k3-quickstart.md): Call Kimi K3 on Together for long-horizon coding, vision-in-the-loop work, and deep reasoning.
 - [GLM-5.3 quickstart](https://docs.together.ai/docs/glm-5.3-quickstart.md): Call GLM-5.3 and GLM-5.3 Flash on Together for long-horizon coding and agentic work.
