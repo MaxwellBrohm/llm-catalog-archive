@@ -402,6 +402,7 @@
 - [Update a GPU cluster](https://docs.together.ai/reference/clusters-update.md): Update the configuration of an existing GPU cluster.
 - [Delete a GPU cluster](https://docs.together.ai/reference/clusters-delete.md): Delete a GPU cluster by cluster ID.
 - [List regions](https://docs.together.ai/reference/clusters-list-regions.md)
+- [Check GPU cluster capacity](https://docs.together.ai/reference/clusters-check-capacity.md): Check whether a GPU cluster of a given size fits on available capacity before you create or resize it. Omit `region` or `instance_type` to check across all of them.
 - [Create a shared volume](https://docs.together.ai/reference/clusters_storages-create.md): Instant Clusters supports long-lived, resizable in-DC shared storage with user data persistence. You can dynamically create and attach volumes to your cluster at cluster creation time, and resize as your data grows. All shared storage is backed by multi-NIC bare metal paths, ensuring high-throughput…
 - [List shared volumes](https://docs.together.ai/reference/clusters_storages-list.md): List all shared volumes.
 - [Get a shared volume](https://docs.together.ai/reference/clusters_storages-get.md): Retrieve information about a specific shared volume.
