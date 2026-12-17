@@ -12,7 +12,7 @@
 	<atom:link href="https://pytorch.org/blog/feed/" rel="self" type="application/rss+xml" />
 	<link>https://pytorch.org/blog/</link>
 	<description></description>
-	<lastBuildDate>Fri, 11 Dec 2026 19:29:14 +0000</lastBuildDate>
+	<lastBuildDate>Wed, 16 Dec 2026 18:50:09 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -28,6 +28,176 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>Performant Profiling: Mapping CUDA Graph Kernels to Fully Qualified PyTorch Layer Names</title>
+		<link>https://pytorch.org/blog/performant-profiling-mapping-cuda-graph-kernels-to-fully-qualified-pytorch-layer-names/</link>
+		
+		<dc:creator><![CDATA[Alex Settle, Zeyuan “Faradawn” Yang]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 18:50:09 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=219616</guid>
+
+					<description><![CDATA[<p>If you tune performance in SGLang, TensorRT-LLM, or vLLM, you&#8217;ve probably seen a profiler trace full of kernels with no hint of which PyTorch layer each one came from. This...</p>
+<p>The post <a href="https://pytorch.org/blog/performant-profiling-mapping-cuda-graph-kernels-to-fully-qualified-pytorch-layer-names/">Performant Profiling: Mapping CUDA Graph Kernels to Fully Qualified PyTorch Layer Names</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<p><span style="font-weight: 400;">If you tune performance in SGLang, TensorRT-LLM, or vLLM, you&#8217;ve probably seen a profiler trace full of kernels with no hint of which PyTorch layer each one came from. This can make linking performance hot-spots back to their definition a challenging problem. This post introduces a new PyTorch compiler feature that maps each kernel back to the Fully Qualified Name (FQN) of its PyTorch layer, even with CUDA Graphs and </span><span style="font-weight: 400;">torch.compile</span><span style="font-weight: 400;"> enabled. The full description is in </span><a href="https://github.com/pytorch/pytorch/issues/186026"><span style="font-weight: 400;">PyTorch Issue #186026</span></a><span style="font-weight: 400;">, and the implementation merged with </span><a href="https://github.com/pytorch/pytorch/pull/187061"><span style="font-weight: 400;">PR #187061</span></a><span style="font-weight: 400;">.</span></p>
+<p><img fetchpriority="high" decoding="async" class="aligncenter wp-image-219623 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/1-2.png" alt="" width="2045" height="559" srcset="https://pytorch.org/wp-content/uploads/2026/12/1-2.png 2045w, https://pytorch.org/wp-content/uploads/2026/12/1-2-300x82.png 300w, https://pytorch.org/wp-content/uploads/2026/12/1-2-1024x280.png 1024w" sizes="(max-width: 2045px) 100vw, 2045px" /></p>
+<p><i><span style="font-weight: 400;">Before: kernels in a CUDA graph replay have no link back to their PyTorch layers. After: each kernel is joined to its layer through its graph node ID.</span></i></p>
+<h2><b>The challenge: CUDA Graphs and Inductor blur the kernels</b></h2>
+<p><span style="font-weight: 400;">Nowadays, developers do a lot of inference performance analysis on SGLang, TensorRT-LLM, and vLLM. They are built on PyTorch and typically run with CUDA Graphs and </span><span style="font-weight: 400;"><code>torch.compile</code></span><span style="font-weight: 400;"> enabled. Inductor, the default deep learning compiler backend for PyTorch, generates the kernels at compile time. CUDA graph captures then records each kernel launch as a graph node at runtime, and every later iteration replays the whole graph with a single launch. As a result, the link from each kernel back to its original PyTorch layer is hidden behind fused kernel names and one combined CUDA graph launch.</span></p>
+<p><span style="font-weight: 400;">Adding to this layer of indirection, when profiling with CUDA Graph enabled, one graph launch will fan out into many GPU kernels, making it difficult to identify which part of the model called the kernel. Additionally, when </span><span style="font-weight: 400;"><code>torch.compile</code></span><span style="font-weight: 400;"> is enabled, Inductor fuses operators and transforms the kernel names, making it even more challenging to map the compiled code back to the originating operator.</span></p>
+<h2><b>Previous workarounds and their shortcomings</b></h2>
+<p><span style="font-weight: 400;">The typical workarounds to address these issues all have a cost. Some examples of attempted workarounds include: </span></p>
+<ul>
+<li style="font-weight: 400;" aria-level="1"><b>Injecting NVTX markers.</b><span style="font-weight: 400;"> NVTX markers are point-in-time event labels from the NVIDIA Tools Extension Library that annotate code execution timelines in profilers such as NVIDIA Nsight Systems. However, NVTX ranges disappear because the graph replay skips CPU launches.</span></li>
+<li style="font-weight: 400;" aria-level="1"><b>Running twice.</b><span style="font-weight: 400;"> Running once in eager mode to learn the layer names, then once again with CUDA Graphs enabled can provide a mapping between the Pytorch and CUDA kernels. However, it increases test time and doesn&#8217;t always give a 1:1 match with what actually ran. Additionally, inference tests already take a long time to run, and they keep getting longer and more complicated due to disaggregated serving and agentic workloads.</span></li>
+<li style="font-weight: 400;" aria-level="1"><b>Guessing from source code.</b><span style="font-weight: 400;"> Reasoning about what layer name maps to which kernel is a slow and error-prone process. Even with Claude Code automating the analysis, predictions are frequently inaccurate and require manual edits grounded in educated guesswork.</span></li>
+</ul>
+<h2><b>The solution: map kernels to layers at compile time</b></h2>
+<p><span style="font-weight: 400;">A solution to this problem, proposed in </span><a href="https://github.com/pytorch/pytorch/issues/186026"><span style="font-weight: 400;">PyTorch Issue #186026</span></a><span style="font-weight: 400;">  implemented in </span><a href="https://github.com/pytorch/pytorch/pull/187061"><span style="font-weight: 400;">PR #187061</span></a><span style="font-weight: 400;">, and landed on </span><a href="https://github.com/pytorch/pytorch/commit/a81b15bf8805b5a84eb859c1139fa543355de3d5"><span style="font-weight: 400;">commit id a81b15bf88</span></a><span style="font-weight: 400;">, offered a native and performant fix natively in PyTorch. With this implementation in place, each kernel in a CUDA graph gets mapped to the FQN of its originating layer. </span></p>
+<p>The core concept of this contribution is that the mapping is built at compile time, not during profiling. As Inductor compiles the model and captures the graph, each change records each kernel&#8217;s module name through PyTorch&#8217;s existing <code>mark_kernels()</code> API. It keys that name to the persistent <code>node ID</code> which CUDA 13.1 assigns to every graph node through <code>cudaGraphNodeGetToolsId</code>. That same ID appears on every kernel in the trace. After the run, the trace is joined to the saved mapping and every kernel is assigned its layer name.</p>
+<p><span style="font-weight: 400;">The graph node ID is what makes the join work. It is unique to each node in the CUDA graph, and it is persistent at both </span><i><span style="font-weight: 400;">compile time</span></i><span style="font-weight: 400;"> and </span><i><span style="font-weight: 400;">runtime</span></i><span style="font-weight: 400;">. Each annotated kernel comes back with its graph node ID, its kernel name and its layer FQN. When Inductor fuses several operators into one Triton kernel, their layer names are joined with &#8216;</span><span style="font-weight: 400;">+</span><span style="font-weight: 400;">&#8216;, so you can see exactly which operations were fused. A library kernel, such as a cuBLAS GEMM, maps to a single layer. The result is a rich collection of  information that is useful for performance analysis.</span></p>
+<h2><b>Results: minimal overhead</b></h2>
+<p><span style="font-weight: 400;">Because the identification of the source layers happens at compile time, and the tracing of </span><span style="font-weight: 400;">node ID </span><span style="font-weight: 400;">happens after profiling, nothing extra is added to the trace, and there is no additional runtime overhead. Both the compile stage and the post-processing of the trace happen outside the critical path. There&#8217;s no constraint on the capture window either, because the mapping already exists before the first iteration is run. This is especially helpful with long-running jobs since the profiling can start and stop at any point and not disrupt the kernel-to-layer mapping.</span></p>
+<h3><b>Example: before and after</b></h3>
+<p>This is a typical kernel trace from Nsight Systems with CUDA graph enabled. The trace shows a row of kernels with no way to link them back to CPU side kernel launches and names like <code>triton…</code>, <code>cutlass3x_sm10…</code> and <code>void convolve_c…</code>.</p>
+<p><img decoding="async" class="aligncenter wp-image-219624 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/2.png" alt="" width="1248" height="213" srcset="https://pytorch.org/wp-content/uploads/2026/12/2.png 1248w, https://pytorch.org/wp-content/uploads/2026/12/2-300x51.png 300w, https://pytorch.org/wp-content/uploads/2026/12/2-1024x175.png 1024w" sizes="(max-width: 1248px) 100vw, 1248px" /></p>
+<p><i><span style="font-weight: 400;">Nsight Systems timeline of one CUDA graph replay: a row of kernels with no layer information</span></i></p>
+<p>Here is the same replay with the saved annotations joined on graph node ID. The model is a small test network: four conv blocks (<code>networks.0–networks.3</code>) followed by a linear classifier, compiled by Inductor with CUDA graphs. All 15 kernels in the graph come back with their layer name. That includes the cuDNN and CUTLASS convolutions, the cuBLAS <code>split-K GEMM</code> for the classifier, and the Triton kernels where Inductor fused <code>mul + add + relu</code> into one launch. Five of the 15 are shown here:</p>
+<table style="height: 381px;" width="1348">
+<thead>
+<tr>
+<th><span style="font-weight: 400;">graphNodeId</span></th>
+<th><span style="font-weight: 400;">kernel</span></th>
+<th><span style="font-weight: 400;">time</span></th>
+<th><span style="font-weight: 400;">layer (FQN)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span style="font-weight: 400;">0x500000002</span></td>
+<td><span style="font-weight: 400;">convolve_common_engine_float_NHWC</span></td>
+<td><span style="font-weight: 400;">3.5 µs</span></td>
+<td><span style="font-weight: 400;">networks.0.conv</span></td>
+</tr>
+<tr>
+<td><span style="font-weight: 400;">0x500000003</span></td>
+<td><span style="font-weight: 400;">triton_poi_fused_add_convolution_mul_relu_2</span></td>
+<td><span style="font-weight: 400;">1.5 µs</span></td>
+<td><span style="font-weight: 400;">networks.0.mul + networks.0.add + networks.0.relu</span></td>
+</tr>
+<tr>
+<td><span style="font-weight: 400;">0x500000004</span></td>
+<td><span style="font-weight: 400;">triton_poi_fused_add_convolution_mul_relu_3</span></td>
+<td><span style="font-weight: 400;">0.8 µs</span></td>
+<td><span style="font-weight: 400;">networks.1.conv</span></td>
+</tr>
+<tr>
+<td><span style="font-weight: 400;">0x500000005</span></td>
+<td><span style="font-weight: 400;">cutlass3x_sm100_tensorop_&#8230;_implicit_gemm</span></td>
+<td><span style="font-weight: 400;">3.8 µs</span></td>
+<td><span style="font-weight: 400;">networks.1.conv</span></td>
+</tr>
+<tr>
+<td><span style="font-weight: 400;">0x50000000D</span></td>
+<td><span style="font-weight: 400;">cutlass::Kernel2&lt;&#8230;_sgemm_64x64_8x5_tn&gt;</span></td>
+<td><span style="font-weight: 400;">9.3 µs</span></td>
+<td><span style="font-weight: 400;">classifier</span></td>
+</tr>
+</tbody>
+</table>
+<h2><b>Try it yourself</b></h2>
+<p><span style="font-weight: 400;">If you do GPU performance work on compiled, CUDA-graphed models, give it a try. CUDA Graph Kernel Mapping helps both agentic and visual profiling: in inference frameworks’ tests, the layer names also help coding agents explain why specific layers were fused or why specific kernels were selected. It works with both Nsight Systems and the PyTorch profiler, for training and inference. This feature is currently being integrated into the inference frameworks: SGLang, TensorRT-LLM, and vLLM.</span></p>
+<p><span style="font-weight: 400;">To get started, you need CUDA 13.1 or newer and the </span><span style="font-weight: 400;"><code>cuda-python</code></span><span style="font-weight: 400;"> package. Turning it on takes one Inductor config flag, alongside Inductor&#8217;s own CUDA graphs:</span></p>
+<pre><code class="language-python">torch._inductor.config.triton.cudagraphs = True
+torch._inductor.config.triton.cudagraph_kernel_annotations = True  # the new flag</code></pre>
+<h3><b>With Nsight Systems</b></h3>
+<p><span style="font-weight: 400;">Add this import to your Python script and save the mapping right after warmup.</span></p>
+<pre><code class="language-python">from torch.cuda._graph_annotations import save_kernel_annotations
+save_kernel_annotations("annotations.pkl")</code></pre>
+<p>Then profile with per-node graph tracing. Replace <code>test_cuda_graph_integration.py --mode inductor_cg</code> with your script’s filename and its usual arguments. <code>--cuda-graph-trace node</code> is the option that matters. Without it, nsys reports each graph launch as a single range and there are no per-kernel node IDs to join on:</p>
+<pre><code class="language-bash">nsys profile --trace cuda,nvtx --cuda-graph-trace node \
+    --export sqlite --output cuda_graph_inductor_cg \
+    python test_cuda_graph_integration.py --mode inductor_cg</code></pre>
+<p>In the exported .sqlite, join <code>CUPTI_ACTIVITY_KIND_KERNEL.graphNodeId</code> to the keys in <code>annotations.pkl</code> and every graph kernel gets its layer name.</p>
+<h3><b>With the PyTorch profiler</b></h3>
+<p>This is condensed from <code>test_profiler_path_recovers_fqn</code> in <a href="https://github.com/pytorch/pytorch/pull/187061/files">test/inductor/test_cudagraph_fqn_annotations.py</a>. Each kernel event in the Chrome trace carries a graph node id, which is the same key used in the annotations:</p>
+<pre><code class="language-python">import json, torch
+from torch._inductor import config
+from torch.cuda._graph_annotations import get_kernel_annotations
+from torch.profiler import profile, ProfilerActivity
+
+with config.patch({"triton.cudagraphs": True,
+                   "triton.cudagraph_kernel_annotations": True}), torch.no_grad():
+    compiled = torch.compile(model, fullgraph=True)
+    for _ in range(3):                  # warmup + graph capture: FQNs are recorded here
+        compiled(x)
+    torch.cuda.synchronize()
+
+    with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
+        compiled(x)                     # profile any replay you like
+        torch.cuda.synchronize()
+
+annotations = get_kernel_annotations()  # {graph node id: [{"module_name": fqn}, ...]}
+prof.export_chrome_trace("trace.json")
+
+for e in json.load(open("trace.json"))["traceEvents"]:
+    gid = e.get("args", {}).get("graph node id")
+    if e.get("cat") == "kernel" and gid is not None:
+        fqn = next((a["module_name"] for a in annotations.get(int(gid), [])
+                    if "module_name" in a), None)
+        print(f"{e['name'][:50]:&lt;50} {fqn}")</code></pre>
+<h2><b>Conclusion</b></h2>
+<p><span style="font-weight: 400;">Compile-time FQN kernel annotation provides a lightweight pathway to associate kernels with the layer names which call them. This makes it easier to interpret visual traces and it gives the agents a more advanced baseline for reasoning about the model performance. Since the feature is now built into PyTorch, it can be easily enabled in other frameworks like SGLang, TensorRT-LLM, or vLLM by setting the </span><span style="font-weight: 400;"><code>cudagraph_kernel_annotations</code></span><span style="font-weight: 400;"> option. This feature is a powerful addition to a performance engineer’s toolkit, giving them critical insights into which kernels can be further tuned to deliver the best performance on accelerated hardware.</span></p>
+<h2><b>Links and resources</b></h2>
+<ul>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">CUDA Graph Kernel Mapping feature</span></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="2"><a href="https://github.com/pytorch/pytorch/issues/186026"><span style="font-weight: 400;">https://github.com/pytorch/pytorch/issues/186026</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://github.com/pytorch/pytorch/pull/187061"><span style="font-weight: 400;">https://github.com/pytorch/pytorch/pull/187061</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://github.com/pytorch/pytorch/commit/a81b15bf8805b5a84eb859c1139fa543355de3d5"><span style="font-weight: 400;">https://github.com/pytorch/pytorch/commit/a81b15bf8805b5a84eb859c1139fa543355de3d5</span></a></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">PyTorch docs</span></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="2"><a href="https://docs.pytorch.org/docs/stable/torch.compiler.html"><span style="font-weight: 400;">https://docs.pytorch.org/docs/stable/torch.compiler.html</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://docs.pytorch.org/docs/stable/notes/cuda.html#cuda-graphs"><span style="font-weight: 400;">https://docs.pytorch.org/docs/stable/notes/cuda.html#cuda-graphs</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://docs.pytorch.org/docs/stable/profiler.html"><span style="font-weight: 400;">https://docs.pytorch.org/docs/stable/profiler.html</span></a></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">CUDA resources</span></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="2"><a href="https://docs.nvidia.com/cuda/archive/13.1.0/cuda-toolkit-release-notes/index.html"><span style="font-weight: 400;">https://docs.nvidia.com/cuda/archive/13.1.0/cuda-toolkit-release-notes/index.html</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__GRAPH.html"><span style="font-weight: 400;">https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__GRAPH.html</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://github.com/NVIDIA/cuda-python"><span style="font-weight: 400;">https://github.com/NVIDIA/cuda-python</span></a></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Nsight Systems</span></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="2"><a href="https://developer.nvidia.com/nsight-systems"><span style="font-weight: 400;">https://developer.nvidia.com/nsight-systems</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://docs.nvidia.com/nsight-systems/UserGuide/index.html"><span style="font-weight: 400;">https://docs.nvidia.com/nsight-systems/UserGuide/index.html</span></a></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Inference frameworks</span></li>
+</ul>
+<ul>
+<li style="font-weight: 400;" aria-level="2"><a href="https://github.com/sgl-project/sglang"><span style="font-weight: 400;">https://github.com/sgl-project/sglang</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://github.com/NVIDIA/TensorRT-LLM"><span style="font-weight: 400;">https://github.com/NVIDIA/TensorRT-LLM</span></a></li>
+<li style="font-weight: 400;" aria-level="2"><a href="https://github.com/vllm-project/vllm"><span style="font-weight: 400;">https://github.com/vllm-project/vllm</span></a></li>
+</ul>
+<h2><b>Acknowledgements</b></h2>
+<p><span style="font-weight: 400;">Thanks to Chris Hoge, Kaunil Dhruv, and Jay Gould for reviewing the content.</span></p>
+<p><span style="font-weight: 400;">Special thanks to Shangdi Yu for PR review support.</span></p>
+<p>The post <a href="https://pytorch.org/blog/performant-profiling-mapping-cuda-graph-kernels-to-fully-qualified-pytorch-layer-names/">Performant Profiling: Mapping CUDA Graph Kernels to Fully Qualified PyTorch Layer Names</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>Save the Dates for PyTorch Conferences in 2027</title>
 		<link>https://pytorch.org/blog/save-the-dates-for-pytorch-conferences-in-2027/</link>
 		
@@ -117,7 +287,7 @@
 <p>On a single Vera Rubin NVL72 rack, TorchTitan delivered up to 4x the per-GPU training throughput of the initial NVIDIA GB300 NVL72 baseline on Muse Spark Open (MXFP8; BF16 reached about 3x).</p>
 <h3>MXFP8, 64 GPUs, 32K seq</h3>
 <p><!-- IMAGE PLACEHOLDER: MXFP8 chart - download from the Google Doc and upload to the WP media library, then replace this comment with the real <img> or WP image block --></p>
-<h3><img fetchpriority="high" decoding="async" class="alignnone wp-image-218245 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/mxfp8_nvidia-1024x576.png" alt="" width="1024" height="576" srcset="https://pytorch.org/wp-content/uploads/2026/12/mxfp8_nvidia-1024x576.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/mxfp8_nvidia-300x169.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></h3>
+<h3><img decoding="async" class="alignnone wp-image-218245 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/mxfp8_nvidia-1024x576.png" alt="" width="1024" height="576" srcset="https://pytorch.org/wp-content/uploads/2026/12/mxfp8_nvidia-1024x576.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/mxfp8_nvidia-300x169.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></h3>
 <h3>BF16, 64 GPUs, 32K seq</h3>
 <h3><img decoding="async" class="alignnone wp-image-218246 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/bf16_nvidia-1024x576.png" alt="" width="1024" height="576" srcset="https://pytorch.org/wp-content/uploads/2026/12/bf16_nvidia-1024x576.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/bf16_nvidia-300x169.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></h3>
 <p><!-- IMAGE PLACEHOLDER: BF16 chart - download from the Google Doc and upload to the WP media library, then replace this comment with the real <img> or WP image block --></p>
@@ -947,47 +1117,7 @@ out = tlx_mm(a, b)
 		
 		
 			</item>
-		<item>
-		<title>Explore the PyTorch Day China 2026 Schedule</title>
-		<link>https://pytorch.org/blog/explore-the-pytorch-day-china-2026-schedule/</link>
-		
-		<dc:creator><![CDATA[PyTorch Foundation]]></dc:creator>
-		<pubDate>Thu, 26 Nov 2026 02:44:16 +0000</pubDate>
-				<category><![CDATA[Announcements]]></category>
-		<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=214086</guid>
-
-					<description><![CDATA[<p>The next wave of AI innovation is happening now. Join the developers, researchers, engineers, and industry leaders driving that progress at PyTorch Day China 2026, taking place December 12 in...</p>
-<p>The post <a href="https://pytorch.org/blog/explore-the-pytorch-day-china-2026-schedule/">Explore the PyTorch Day China 2026 Schedule</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-214091" src="https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-1024x536.jpeg" alt="PyTorch Day China Schedule" width="1024" height="536" srcset="https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-1024x536.jpeg 1024w, https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule-300x157.jpeg 300w, https://pytorch.org/wp-content/uploads/2026/11/PyTorch-Day-China-Schedule.jpeg 1200w" sizes="(max-width: 1024px) 100vw, 1024px" />The next wave of AI innovation is happening now. Join the developers, researchers, engineers, and industry leaders driving that progress at </span><a href="https://www.lfopensource.cn/pytorch-day-china/"><b>PyTorch Day China 2026</b></a><span style="font-weight: 400;">, taking place </span>December 12 <span style="font-weight: 400;">in </span>Beijing. <span style="font-weight: 400;">Co-hosted by Alibaba Cloud, AMD, and the PyTorch Foundation, this community-driven event brings together the people and technologies shaping the future of open source AI. </span></p>
-<p><span style="font-weight: 400;">Whether you&#8217;re building AI applications, optimizing models, advancing hardware acceleration, or contributing to open source projects, PyTorch Day China offers valuable opportunities to gain new insights, exchange ideas, and connect with the community. </span><a href="https://www.lfopensource.cn/pytorch-day-china/register/"><span style="font-weight: 400;">Register now</span></a><span style="font-weight: 400;"> to explore cutting-edge advancements in training, inference, responsible AI, and more.</span></p>
-<h2><b>Featured Sessions</b></h2>
-<p><span style="font-weight: 400;">Get inspired by technical presentations from leading experts and innovators. A few featured sessions include:</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><a href="https://www.lfopensource.cn/pytorch-day-china/program/schedule/?id=1382914"><b>Accelerating PyTorch on AMD GPUs with FlyDSL</b></a><span style="font-weight: 400;"> &#8211; Xiaobing Zhang, Shijie Feng, and Xudong Yuan, </span>AMD</li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://www.lfopensource.cn/pytorch-day-china/program/schedule/?id=1383175"><b>Beyond KV Cache: Mooncake Evolves from Inference Caching to Agentic AI Data Infrastructure</b></a><span style="font-weight: 400;"> &#8211; Teng Ma, </span>Mooncake Maintainer<span style="font-weight: 400;"> </span></li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://www.lfopensource.cn/pytorch-day-china/program/schedule/?id=1383719"><b>Finish RL Training Faster: Bitwise-Identical Rollout and Training Across NVIDIA and AMD GPUs</b></a><span style="font-weight: 400;"> &#8211; Ao Shen, </span>Inferact</li>
-<li style="font-weight: 400;" aria-level="1"><a href="https://www.lfopensource.cn/pytorch-day-china/program/schedule/?id=1382956"><b>PyTorch on RISC-V: Upstream Support and Deployment with RuyiAI</b></a><span style="font-weight: 400;"> &#8211; Hongbin Zhang &amp; Yixuan Chen,</span> Institute of Software, Chinese Academy of Sciences</li>
-</ul>
-<p><a href="https://www.lfopensource.cn/pytorch-day-china/program/schedule/"><span style="font-weight: 400;">View the full schedule.</span></a></p>
-<h2><b>Why Attend?</b></h2>
-<p><span style="font-weight: 400;">Discover new approaches to model training, post-training, inference optimization, and agentic AI.</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Hear directly from industry experts and project maintainers about real-world implementations, performance breakthroughs, and emerging technologies.</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Explore advancements across AMD GPUs, RISC-V, and heterogeneous computing architectures.</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Meet developers, researchers, engineers, and technology leaders working to advance the AI ecosystem.</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Exchange ideas, explore new tools and projects, and discover opportunities to contribute to the future of open source AI.</span></li>
-</ul>
-<h2><b>Be Part of the Conversation</b></h2>
-<p><span style="font-weight: 400;">Deepen your technical knowledge, connect with industry peers, and contribute to the open source community at PyTorch Day China. This is your chance to exchange ideas and help shape what&#8217;s next. </span><span style="font-weight: 400;">Join us in Beijing on </span>December 12<span style="font-weight: 400;"> and be part of the innovation. <a href="https://www.lfopensource.cn/pytorch-day-china/register/">Register for free now.</a></span></p>
-<p>The post <a href="https://pytorch.org/blog/explore-the-pytorch-day-china-2026-schedule/">Explore the PyTorch Day China 2026 Schedule</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
 	</channel>
 </rss>
 
-<!-- plugin=object-cache-pro client=phpredis metric#hits=4805 metric#misses=63 metric#hit-ratio=98.7 metric#bytes=1514673 metric#prefetches=262 metric#store-reads=37 metric#store-writes=10 metric#store-hits=269 metric#store-misses=47 metric#sql-queries=21 metric#ms-total=477.61 metric#ms-cache=22.29 metric#ms-cache-avg=0.4847 metric#ms-cache-ratio=4.7 sample#redis-hits=2805501328 sample#redis-misses=690465808 sample#redis-hit-ratio=80.2 sample#redis-ops-per-sec=376 sample#redis-evicted-keys=5576427 sample#redis-used-memory=964322600 sample#redis-used-memory-rss=1138954240 sample#redis-memory-fragmentation-ratio=1.2 sample#redis-connected-clients=3 sample#redis-tracking-clients=0 sample#redis-rejected-connections=0 sample#redis-keys=779933 -->
+<!-- plugin=object-cache-pro client=phpredis metric#hits=4816 metric#misses=63 metric#hit-ratio=98.7 metric#bytes=1537359 metric#prefetches=265 metric#store-reads=37 metric#store-writes=8 metric#store-hits=272 metric#store-misses=47 metric#sql-queries=20 metric#ms-total=665.93 metric#ms-cache=32.16 metric#ms-cache-avg=0.7309 metric#ms-cache-ratio=4.8 -->
