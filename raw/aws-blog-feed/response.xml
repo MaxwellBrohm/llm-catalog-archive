@@ -5,7 +5,7 @@
 	<atom:link href="https://aws.amazon.com/blogs/machine-learning/feed/" rel="self" type="application/rss+xml"/>
 	<link>https://aws.amazon.com/blogs/machine-learning/</link>
 	<description>Official Machine Learning Blog of Amazon Web Services</description>
-	<lastBuildDate>Tue, 15 Dec 2026 20:43:18 +0000</lastBuildDate>
+	<lastBuildDate>Wed, 16 Dec 2026 20:36:31 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -13,6 +13,450 @@
 	1	</sy:updateFrequency>
 	
 	<item>
+		<title>Build agentic customer research workflows with AWS Quick and Listen Labs</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/build-agentic-customer-research-workflows-with-aws-quick-and-listen-labs/</link>
+		
+		<dc:creator><![CDATA[Allie Rawson]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 20:36:31 +0000</pubDate>
+				<category><![CDATA[Advanced (300)]]></category>
+		<category><![CDATA[AWS Quick]]></category>
+		<category><![CDATA[Technical How-to]]></category>
+		<guid isPermaLink="false">1465898c2016d5fcc36e2ac8db51017c17ed534d</guid>
+
+					<description>Connect the Listen Labs MCP server to AWS Quick to run customer research from goal to findings in one conversation. This post walks through designing and launching an AI-moderated concept test with a human approval step, turning finished interviews into a findings brief, and saving the process as a reusable Skill.</description>
+										<content:encoded>&lt;p&gt;&lt;em&gt;This post is co-written with Allie Rawson, Jin Baik, and Erica Won from Listen Labs.&lt;/em&gt;&lt;/p&gt; 
+&lt;p&gt;A product team has three early messaging directions for onboarding and one launch date. Before writing the final copy, the team wants to hear what customers care about and why. Teams often A/B test the finished copy after launch. Interviews help earlier, while the messaging is still taking shape.&lt;/p&gt; 
+&lt;p&gt;Today, that question starts a long chain of work. A researcher writes the goal, drafts the study guide and screener questions, recruits respondents, reads the transcripts, and builds the slide deck. Each handoff takes time. The findings end up in slides, far from the business data that the team uses to decide.&lt;/p&gt; 
+&lt;p&gt;Your research team needs one workspace where an agent runs a study from goal to findings. The agent keeps the context between steps and asks for your approval before launch. You can describe a research question in plain language. The same conversation then produces a study design, a live study, and findings with sourced quotes.&lt;/p&gt; 
+&lt;p&gt;This post shows how to build that workspace with &lt;a href="https://aws.amazon.com/quick/" target="_blank" rel="noopener"&gt;AWS Quick&lt;/a&gt; and the &lt;a href="https://docs.listenlabs.com/mcp-docs" target="_blank" rel="noopener"&gt;Listen Labs MCP server&lt;/a&gt;. AWS Quick is the agent workspace, Listen Labs runs AI-moderated customer interviews, and &lt;a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener"&gt;Model Context Protocol&lt;/a&gt; (MCP) connects them. The post walks through two workflows: designing and launching a concept test, and turning finished interviews into a findings brief. Finally, it shows how to save the process as a reusable Skill.&lt;/p&gt; 
+&lt;h2 id="understanding-the-research-workflow"&gt;Understanding the research workflow&lt;/h2&gt; 
+&lt;p&gt;The research workflow has four layers. AWS Quick is the agent workspace, and AWS Quick Skills hold saved workflow instructions. Listen Labs is the research service, and MCP is the shared tool interface that connects them. You can reuse each layer across studies and teams.&lt;/p&gt; 
+&lt;h3 id="aws-quick"&gt;AWS Quick&lt;/h3&gt; 
+&lt;p&gt;AWS Quick is an agentic AI workspace. You can use it for research, business insights, workflow automation, and building apps without code. In this post, Quick reads your research request, plans the steps, calls the Listen Labs tools, and shows you each result to review. Quick also has built-in dashboards and connects to company apps, such as documents, email, and chat messages. As a result, it can place customer feedback next to the numbers that your team already tracks.&lt;/p&gt; 
+&lt;h3 id="skills"&gt;Skills&lt;/h3&gt; 
+&lt;p&gt;A &lt;em&gt;Skill&lt;/em&gt; in AWS Quick saves a repeatable process as instructions. For example, a research Skill can tell Quick to confirm the research goal and audience before it drafts questions. It can also tell Quick to wait for your approval before launch and to cite respondent quotes in every finding. Your teammates can then run the same process with the same review points.&lt;/p&gt; 
+&lt;h3 id="listen-labs"&gt;Listen Labs&lt;/h3&gt; 
+&lt;p&gt;Listen Labs is an AI-powered research service. It runs AI-moderated interviews by voice, video, or text, in more than 120 languages. It can screen and recruit respondents from its own panel or from your own panel. It can also test several creatives or messages in one study and check responses for fraud. After interviews finish, Listen Labs generates analysis reports with sourced quotes.&lt;/p&gt; 
+&lt;h3 id="model-context-protocol"&gt;Model Context Protocol&lt;/h3&gt; 
+&lt;p&gt;MCP is an open standard for connecting AI applications to external tools and data through a consistent interface. Listen Labs offers its service through a remote MCP server. AWS Quick uses its MCP client to find and call those tools. Through the server, an agent can do the following:&lt;/p&gt; 
+&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
+ &lt;tbody&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Capability&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;What the agent can do&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Create studies&lt;/td&gt; 
+   &lt;td&gt;Walk through a guided setup: goals, audience, interview mode, and study guide&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Edit studies&lt;/td&gt; 
+   &lt;td&gt;Change questions, screeners, recruitment, concepts, incentives, and languages in natural language&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Launch studies&lt;/td&gt; 
+   &lt;td&gt;Publish the latest edits and start recruitment&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Browse studies&lt;/td&gt; 
+   &lt;td&gt;List the studies that you can access, and view their study guides, reports, and responses&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Search research&lt;/td&gt; 
+   &lt;td&gt;Find studies and themes by keyword across past research&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Read results&lt;/td&gt; 
+   &lt;td&gt;Pull respondent transcripts and AI-generated analysis reports with sourced quotes&lt;/td&gt; 
+  &lt;/tr&gt; 
+ &lt;/tbody&gt; 
+&lt;/table&gt; 
+&lt;p&gt;The server acts on your behalf and follows the same permissions as the Listen Labs web app. It sees and changes only the studies that you can already access. To create or edit a study, you need edit access. To launch a study, you need permission to start recruitment.&lt;/p&gt; 
+&lt;h2 id="benefits-for-research-teams"&gt;Benefits for research teams&lt;/h2&gt; 
+&lt;p&gt;When you connect AWS Quick and Listen Labs through MCP, your research team gets the following benefits. Each row includes a prompt that you can try.&lt;/p&gt; 
+&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
+ &lt;tbody&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Benefit&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;What it means&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;Try asking Quick&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Every finding traces to a respondent&lt;/td&gt; 
+   &lt;td&gt;Each theme links to the interview and the verbatim quote behind it, so you can check it in context.&lt;/td&gt; 
+   &lt;td&gt;“Show the verbatim quotes behind the trust theme, with a link to each interview.”&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;One workspace from question to findings&lt;/td&gt; 
+   &lt;td&gt;You can design, launch, monitor, and analyze a study without switching tools.&lt;/td&gt; 
+   &lt;td&gt;“Where does the onboarding study stand? How many respondents have finished?”&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Context kept across steps&lt;/td&gt; 
+   &lt;td&gt;The approved research goal, audience, and concepts stay in the conversation, so later steps build on earlier decisions.&lt;/td&gt; 
+   &lt;td&gt;“Using the goal we approved, draft the screener.”&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Human review before launch&lt;/td&gt; 
+   &lt;td&gt;Quick stops after the study design so that you can approve the questions and audience before Listen Labs recruits anyone.&lt;/td&gt; 
+   &lt;td&gt;“Draft the study, then wait for my approval before you launch.”&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Findings next to business data&lt;/td&gt; 
+   &lt;td&gt;Quick combines interview themes with dashboards, documents, and other connected sources.&lt;/td&gt; 
+   &lt;td&gt;“Put the top themes next to last quarter’s onboarding funnel.”&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Repeatable research practice&lt;/td&gt; 
+   &lt;td&gt;A Skill keeps your team’s preferred steps and review points, so every study follows the same standard.&lt;/td&gt; 
+   &lt;td&gt;“Save this process as a Concept Test Skill.”&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Faster answers to product questions&lt;/td&gt; 
+   &lt;td&gt;You can test a concept or message with real customers before you commit to a full launch.&lt;/td&gt; 
+   &lt;td&gt;“Create a concept test for three taglines. Interview 30 respondents.”&lt;/td&gt; 
+  &lt;/tr&gt; 
+ &lt;/tbody&gt; 
+&lt;/table&gt; 
+&lt;h2 id="solution-overview"&gt;Solution overview&lt;/h2&gt; 
+&lt;p&gt;This design splits the work between two systems. AWS Quick plans and coordinates the work as the agent workspace and MCP client. Listen Labs hosts the MCP server and does the research. It recruits respondents, runs the interviews, and analyzes the results. Skills in Quick hold the reusable workflow instructions.&lt;/p&gt; 
+&lt;p&gt;Figure 1 shows how a study moves through this design. You describe the research goal in Quick. Quick calls the Listen Labs tools through the MCP connector to create, edit, or launch a study, or to read results. Listen Labs runs the interviews with respondents and returns transcripts and analysis when they’re ready. You review each result, ask for changes, or move to the next step. The Skill instructions and the tools that the connector offers set the plan and the review points.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-1.png" alt="Architecture diagram showing AWS Quick, with Skills and dashboards, connecting to the Listen Labs MCP server with an API key and to company apps such as documents, email, and messages" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 1: Architecture and data flow for an agentic research workflow with AWS Quick, MCP, and Listen Labs&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h2 id="set-up-the-integration"&gt;Set up the integration&lt;/h2&gt; 
+&lt;p&gt;To connect Listen Labs to AWS Quick and check the available tools, complete the following steps before you start the example workflows.&lt;/p&gt; 
+&lt;p&gt;This post uses a personal API key, so each person creates their own connector. Listen Labs also supports OAuth. With OAuth, one person creates a cloud connector in AWS Quick and shares it with the team. Each person then signs in with their own Listen Labs account, and Quick acts with that person’s permissions. For OAuth setup steps, see &lt;a href="https://docs.aws.amazon.com/quick/latest/userguide/mcp-integration.html" target="_blank" rel="noopener"&gt;MCP integration&lt;/a&gt; in the AWS Quick User Guide and &lt;a href="https://docs.listenlabs.com/mcp-docs/connect" target="_blank" rel="noopener"&gt;Connect your MCP client&lt;/a&gt; in the Listen Labs documentation.&lt;/p&gt; 
+&lt;h3 id="prerequisites"&gt;Prerequisites&lt;/h3&gt; 
+&lt;p&gt;Before you begin, make sure that you have the following:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;Access to AWS Quick, with the AWS Quick desktop application installed and signed in.&lt;/li&gt; 
+ &lt;li&gt;Permission to add and configure an MCP connector in AWS Quick.&lt;/li&gt; 
+ &lt;li&gt;A Listen Labs account with access to at least one workspace. To launch studies, your Listen Labs role must include permission to start recruitment.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;h3 id="step-1-get-a-listen-labs-api-key"&gt;Step 1: Get a Listen Labs API key&lt;/h3&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;Sign in to Listen Labs.&lt;/li&gt; 
+ &lt;li&gt;In the navigation pane, under &lt;strong&gt;Account&lt;/strong&gt;, choose &lt;strong&gt;MCP&lt;/strong&gt;.&lt;/li&gt; 
+ &lt;li&gt;Under &lt;strong&gt;Personal API keys&lt;/strong&gt;, choose &lt;strong&gt;Create personal key&lt;/strong&gt;.&lt;/li&gt; 
+ &lt;li&gt;Copy the key. The key starts with &lt;code&gt;ll_pat_&lt;/code&gt;.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-2.png" alt="Listen Labs MCP page showing the Personal API keys section with the Create personal key button" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 2: Creating a personal API key on the MCP page in Listen Labs&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;A personal API key acts as you and follows your live workspace permissions. The MCP server sees and changes only the studies that you can access. Listen Labs accepts the key for MCP requests only and rejects it on its public REST API. To revoke the key at any time, choose &lt;strong&gt;Expire personal API key&lt;/strong&gt; on the same page. Store the key securely, and don’t include it in screenshots, source files, or shared documents. If you think that someone else has seen the key, expire it and create a new one.&lt;/p&gt; 
+&lt;h3 id="step-2-connect-the-listen-labs-mcp-server-to-aws-quick"&gt;Step 2: Connect the Listen Labs MCP server to AWS Quick&lt;/h3&gt; 
+&lt;p&gt;To add the Listen Labs MCP server to AWS Quick as a local connector that uses your API key, complete the following steps:&lt;/p&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;Open the AWS Quick desktop application. Choose &lt;strong&gt;Customize&lt;/strong&gt;, and then choose the &lt;strong&gt;Connectors&lt;/strong&gt; tab. Choose &lt;strong&gt;Create&lt;/strong&gt;, and then choose &lt;strong&gt;Local connector&lt;/strong&gt;.&lt;/li&gt; 
+ &lt;li&gt;For &lt;strong&gt;Connection type&lt;/strong&gt;, choose &lt;strong&gt;Remote&lt;/strong&gt;.&lt;/li&gt; 
+ &lt;li&gt;For &lt;strong&gt;Name&lt;/strong&gt;, enter &lt;code&gt;Listen Labs MCP Server&lt;/code&gt;.&lt;/li&gt; 
+ &lt;li&gt;For &lt;strong&gt;URL&lt;/strong&gt;, enter &lt;code&gt;https://listenlabs.ai/mcp&lt;/code&gt;. If you sign in to Listen Labs at eu.listenlabs.com, enter &lt;code&gt;https://mcp.eu.listenlabs.com/mcp&lt;/code&gt; instead.&lt;/li&gt; 
+ &lt;li&gt;Under &lt;strong&gt;Headers&lt;/strong&gt;, choose &lt;strong&gt;Add header&lt;/strong&gt;. For the header name, enter &lt;code&gt;Authorization&lt;/code&gt;. For the value, enter the word &lt;code&gt;Bearer&lt;/code&gt;, one space, and your Listen Labs API key. The value looks like &lt;code&gt;Bearer ll_pat_YOUR_API_KEY&lt;/code&gt;. Make sure that the value includes the word &lt;code&gt;Bearer&lt;/code&gt;.&lt;/li&gt; 
+ &lt;li&gt;Select &lt;strong&gt;Connect from this desktop&lt;/strong&gt;. If you leave this option cleared, you must enter your API key again each time that you start Quick. With this option selected, the connection runs on your computer and works only while your computer is online.&lt;/li&gt; 
+ &lt;li&gt;Choose &lt;strong&gt;Test connection&lt;/strong&gt;. A green message confirms the connection and shows the number of available tools.&lt;/li&gt; 
+ &lt;li&gt;Choose &lt;strong&gt;Add MCP&lt;/strong&gt;. When Quick asks you to confirm, check the URL, and then choose &lt;strong&gt;Add server&lt;/strong&gt;.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;div style="width: 590px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-3.png" alt="AWS Quick Add MCP server dialog showing the Listen Labs MCP URL, the Authorization header with Bearer and a hidden API key, and a successful connection test" width="580"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 3: Adding the Listen Labs MCP server in AWS Quick, with the API key hidden&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="step-3-check-the-listen-labs-tools"&gt;Step 3: Check the Listen Labs tools&lt;/h3&gt; 
+&lt;p&gt;To confirm that the connection can read your account, start a new conversation in AWS Quick. Ask what you can do with the Listen Labs MCP server, and ask Quick to list your studies. For example, enter &lt;em&gt;“What can I do with the Listen Labs MCP server? List my studies please.”&lt;/em&gt; Quick calls the Listen Labs tools and lists the studies in each workspace that you can access. It also summarizes what it can do, such as reading transcripts and reports, analyzing results, and creating new studies.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-4.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-4.png" alt="AWS Quick conversation listing two Listen Labs demo studies in the Amazon - AWS workspace and summarizing what Quick can do with the Listen Labs MCP server. Link IDs, the personal workspace name, and one study title are hidden." width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 4: Listing Listen Labs studies and available actions in AWS Quick&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h2 id="example-workflow-1-design-and-launch-a-concept-test"&gt;Example workflow 1: Design and launch a concept test&lt;/h2&gt; 
+&lt;p&gt;A product team has three early messaging directions for a new mobile banking app and wants to hear how customers react to each one before writing the final onboarding copy. The traditional route takes a research brief, a study guide, a screener, a recruitment vendor, and several rounds of review. In AWS Quick, the team runs the same work as one conversation. Quick plans, drafts, waits for approval, and then launches.&lt;/p&gt; 
+&lt;p&gt;To start, enter the following prompt:&lt;/p&gt; 
+&lt;p&gt;&lt;em&gt;“Create a concept test for three onboarding messages for our new mobile banking app. Interview 30 US adults aged 25 to 45 who switched banks in the last year. Use voice interviews.&lt;/em&gt;&lt;/p&gt; 
+&lt;p&gt;&lt;em&gt;Follow this sequence:&lt;/em&gt;&lt;/p&gt; 
+&lt;p&gt;&lt;em&gt;&lt;strong&gt;1. Confirm the research goal:&lt;/strong&gt; Restate the goal, audience, and what decision the results will support.&lt;/em&gt;&lt;/p&gt; 
+&lt;p&gt;&lt;em&gt;&lt;strong&gt;2. Draft the study:&lt;/strong&gt; Write the screener, the interview questions, and the concept-test block for the three messages.&lt;/em&gt;&lt;/p&gt; 
+&lt;p&gt;&lt;em&gt;&lt;strong&gt;3. Wait for my approval:&lt;/strong&gt; Don’t launch until I approve the study design.”&lt;/em&gt;&lt;/p&gt; 
+&lt;h3 id="step-1-confirm-the-research-goal-and-audience"&gt;Step 1: Confirm the research goal and audience&lt;/h3&gt; 
+&lt;p&gt;Quick restates the decision that the study supports, the target audience, and the interview mode. It also searches past Listen Labs studies for related themes, so that your team doesn’t repeat research that it already has. You can change the goal or audience before Quick creates the study.&lt;/p&gt; 
+&lt;h3 id="step-2-draft-the-study-guide-and-screener"&gt;Step 2: Draft the study guide and screener&lt;/h3&gt; 
+&lt;p&gt;After you approve the goal, Quick creates a draft study in Listen Labs. The draft includes the following:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;Screener questions about age and recent bank switching.&lt;/li&gt; 
+ &lt;li&gt;Open questions about the switching experience.&lt;/li&gt; 
+ &lt;li&gt;A concept-test block that asks the same questions about each of the three messages.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;Quick shows you the draft and a link to the study in Listen Labs.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-5.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-5.png" alt="AWS Quick showing the complete draft mobile-banking concept study prompt and overview, including its unpublished status, interview mode, recruitment method, and research goal" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 5: A draft concept-test study created by AWS Quick through the Listen Labs MCP server&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;You can ask for changes in plain language. For example, enter &lt;em&gt;“Add a follow-up that asks why respondents picked their top message, and add a Spanish-language version.”&lt;/em&gt; Quick edits the draft study and shows you the updated version.&lt;/p&gt; 
+&lt;h3 id="step-3-approve-and-launch"&gt;Step 3: Approve and launch&lt;/h3&gt; 
+&lt;p&gt;When you approve the design, Quick publishes the study and starts recruitment. For example, enter &lt;em&gt;“The design looks good. Launch the study.”&lt;/em&gt; The MCP server doesn’t move studies between folders in a workspace, so file the study from the Listen Labs dashboard. On the &lt;strong&gt;Studies&lt;/strong&gt; page, choose &lt;strong&gt;Study options&lt;/strong&gt; (…) on the study card, and then choose &lt;strong&gt;Move to&lt;/strong&gt;.&lt;/p&gt; 
+&lt;h2 id="example-workflow-2-turn-interviews-into-a-findings-brief"&gt;Example workflow 2: Turn interviews into a findings brief&lt;/h2&gt; 
+&lt;p&gt;After respondents finish their interviews, your team wants findings that it can act on. To check progress, ask Quick for the study’s status. For example, enter &lt;em&gt;“What’s the status of the onboarding messages study? Is the analysis ready?”&lt;/em&gt; Quick reports the response count and whether the Listen Labs analysis is ready.&lt;/p&gt; 
+&lt;h3 id="step-1-read-the-analysis-and-transcripts"&gt;Step 1: Read the analysis and transcripts&lt;/h3&gt; 
+&lt;p&gt;When the analysis is ready, ask Quick for the main themes. For example, enter &lt;em&gt;“Summarize the main themes. Pull verbatim quotes for each one, with links to the interviews.”&lt;/em&gt; Quick reads the Listen Labs analysis report. Then it pulls specific transcripts to check a theme or find a stronger quote. Each quote links back to the full interview in Listen Labs, so you can check it in context.&lt;/p&gt; 
+&lt;h3 id="step-2-compare-the-concepts"&gt;Step 2: Compare the concepts&lt;/h3&gt; 
+&lt;p&gt;To compare the messages, enter a prompt such as &lt;em&gt;“Compare the three messages on what respondents understood, trusted, and would change. Rank them, with quotes.”&lt;/em&gt; Quick summarizes how respondents reacted to each message and supports each point with verbatim quotes. Figure 6 uses synthetic data to show the format. It doesn’t contain findings or quotes from real respondents.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-6.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-6.png" alt="AWS Quick showing an illustrative concept comparison made with synthetic data. The screenshot begins with Quick’s response and keeps the warning that all figures, themes, and quotes are fictional" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 6: Illustrative concept comparison using synthetic data, not actual study results&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h3 id="step-3-combine-findings-with-business-data"&gt;Step 3: Combine findings with business data&lt;/h3&gt; 
+&lt;p&gt;To add business context, ask Quick to bring in other connected sources, such as a dashboard or a support-ticket summary. For example, enter &lt;em&gt;“Add last quarter’s onboarding funnel dashboard and write a one-page brief with a recommendation.”&lt;/em&gt; Quick places the interview themes next to that data. You get a one-page brief with a recommendation, the supporting quotes, and the related metrics.&lt;/p&gt; 
+&lt;h2 id="save-the-workflow-as-a-reusable-skill"&gt;Save the workflow as a reusable Skill&lt;/h2&gt; 
+&lt;p&gt;After you run the process once, you can reuse it for every concept test. To do this, ask Quick to create a &lt;em&gt;Concept Test Skill&lt;/em&gt; from the conversation. The Skill captures the following steps:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;Confirm the research goal, audience, and decision before drafting.&lt;/li&gt; 
+ &lt;li&gt;Search past studies for related themes.&lt;/li&gt; 
+ &lt;li&gt;Draft the screener, questions, and concept-test block.&lt;/li&gt; 
+ &lt;li&gt;Wait for approval before launch.&lt;/li&gt; 
+ &lt;li&gt;Report findings with sourced quotes and a clear recommendation.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;Your teammates can run the Skill in a new conversation. Quick asks for any missing details and stops at the same review points. Listen Labs also publishes a &lt;a href="https://github.com/MerlinAGI/listen-labs-research-skill" target="_blank" rel="noopener"&gt;research skill on GitHub&lt;/a&gt; that you can use as a starting point.&lt;/p&gt; 
+&lt;h2 id="prepare-for-production-use"&gt;Prepare for production use&lt;/h2&gt; 
+&lt;p&gt;Before you use the workflow in production, consider the following:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Keep a review step before launch&lt;/strong&gt; – When you launch a study, Listen Labs starts real recruitment, which can add panel and incentive costs.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Grant each person the least access that they need&lt;/strong&gt; – The MCP server follows each person’s Listen Labs permissions. For example, someone who can edit but not launch can still draft studies through Quick.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Publish edits to live studies&lt;/strong&gt; – When you edit a live study, the edits stay in draft until you publish them. When the changes are ready for respondents, ask Quick to publish them.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Wait for the analysis to finish&lt;/strong&gt; – Analysis tools return results only after Listen Labs finishes an analysis run. New or running studies might not have results yet.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Treat interview transcripts as customer data&lt;/strong&gt; – Follow your organization’s data-handling rules. Review findings before you share them outside your team.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;h2 id="clean-up"&gt;Clean up&lt;/h2&gt; 
+&lt;p&gt;When you finish testing, remove the connector, the API key, and the test studies that you created in this post.&lt;/p&gt; 
+&lt;p&gt;To remove access to your Listen Labs account, complete the following steps:&lt;/p&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;In AWS Quick, choose &lt;strong&gt;Customize&lt;/strong&gt;, and then choose &lt;strong&gt;Connectors&lt;/strong&gt;.&lt;/li&gt; 
+ &lt;li&gt;For the &lt;strong&gt;Listen Labs MCP Server&lt;/strong&gt; connector, choose &lt;strong&gt;More actions&lt;/strong&gt;, and then choose &lt;strong&gt;Delete&lt;/strong&gt;.&lt;/li&gt; 
+ &lt;li&gt;In Listen Labs, in the navigation pane, under &lt;strong&gt;Account&lt;/strong&gt;, choose &lt;strong&gt;MCP&lt;/strong&gt;.&lt;/li&gt; 
+ &lt;li&gt;Under &lt;strong&gt;Personal API keys&lt;/strong&gt;, choose the &lt;strong&gt;Expire personal API key&lt;/strong&gt; icon in the row for your key. Expiring the key revokes MCP access right away. Deleting the connector alone leaves the key valid.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-7.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-7.png" alt="Listen Labs MCP page showing the Personal API keys table, with the Expire personal API key tooltip on a key row. Key values are hidden." width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 7: Expiring a personal API key on the MCP page in Listen Labs&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;If you connected with OAuth instead, deleting the connector stops new requests. Its Listen Labs tokens expire within 30 days. To revoke them sooner, contact Listen Labs support.&lt;/p&gt; 
+&lt;p&gt;To stop and remove the test studies, complete the following steps:&lt;/p&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;If a study is still recruiting, pause or close it from its &lt;strong&gt;Recruit&lt;/strong&gt; tab. You keep the responses that the study already collected.&lt;/li&gt; 
+ &lt;li&gt;On the &lt;strong&gt;Studies&lt;/strong&gt; page, choose &lt;strong&gt;Study options&lt;/strong&gt; (…) on the study card, and then choose &lt;strong&gt;Delete&lt;/strong&gt;.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-8.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-8.png" alt="Listen Labs Studies page with the Study options menu open on a draft study card, showing the Delete option. Names and one study title are hidden." width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 8: Deleting a study from the Studies page in Listen Labs&lt;/p&gt;
+&lt;/div&gt; 
+&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
+&lt;p&gt;The AWS Quick and Listen Labs integration gives your research team one place to run a study from question to findings. Quick plans the work, keeps context, and saves the process as a Skill. MCP provides the shared tool interface, and Listen Labs runs the interviews and analysis.&lt;/p&gt; 
+&lt;p&gt;The value comes from the full loop. You set the research goal, draft the study, and pause for review. Then you launch the study and turn interviews into findings next to your business data. The concept-test workflow adds a review step between question and launch. The findings workflow turns transcripts into a decision.&lt;/p&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the authors&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-9.jpg" alt="Allie Rawson" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Allie Rawson&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/allierawson/" target="_blank" rel="noopener"&gt;Allie&lt;/a&gt; is the Head of Product Marketing at Listen Labs. She previously led enterprise marketing at Incredible Health and product marketing at Siro, and held product marketing and go-to-market roles at Carta and LinkedIn.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-10.jpg" alt="Jin Baik" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Jin Baik&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/jinbaik/" target="_blank" rel="noopener"&gt;Jin&lt;/a&gt; is the Head of Marketing at Listen Labs. He previously led product marketing at Rippling, helping scale the company from $200 million to more than $1 billion in ARR. He began his career as a management consultant at Bain &amp;amp; Company.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-11.jpg" alt="Erica Won" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Erica Won&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/ericawon/" target="_blank" rel="noopener"&gt;Erica&lt;/a&gt; is on the Strategic Accounts team at Listen Labs. She helps some of the world’s most customer-obsessed companies speed up their research and bring customer insight into every decision. She previously helped enterprises use reinforcement learning to drive more than $100 million in incremental revenue.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-12.jpg" alt="Hadrien Almela" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Hadrien Almela&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/hadrienalmela/" target="_blank" rel="noopener"&gt;Hadrien&lt;/a&gt; is a Senior Frontier AI Account Manager in the AWS Startup team, helping top AI startups build technical integrations and global go-to-market (GTM) partnerships. He has eight years of experience in the startup landscape. Hadrien lives in San Francisco, California, and enjoys diving, surfing, and traveling to exotic places.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-13.jpg" alt="Daniel Quang" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Daniel Quang&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/dxq/" target="_blank" rel="noopener"&gt;Daniel&lt;/a&gt; is a Solutions Architect on the Frontier AI Startups team at AWS. He helps the world’s largest and most strategic generative AI startups scale their infrastructure on the cloud. He holds a PhD in Computer Science from the University of California, Irvine, with a research focus on machine learning and bioinformatics.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-14.jpg" alt="Daniel Wirjo" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Daniel Wirjo&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/wirjo/" target="_blank" rel="noopener"&gt;Daniel&lt;/a&gt; is a Solutions Architect at AWS, focused on AI and SaaS startups. As a former startup CTO, he enjoys collaborating with founders and engineering leaders to drive growth and innovation on AWS. Outside of work, Daniel enjoys taking walks with a coffee in hand, appreciating nature, and learning new ideas.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22300-15.jpg" alt="Chris Lott" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Chris Lott&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/clott/" target="_blank" rel="noopener"&gt;Chris&lt;/a&gt; is a Principal GenAI/ML Specialist Solutions Architect on the AWS Quick team. He has more than 25 years of enterprise software development experience. Chris enjoys gardening, cooking, aerospace and general aviation, and traveling the world.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>How Sevii builds autonomous cyber defense agents with Amazon Bedrock</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/how-sevii-builds-autonomous-cyber-defense-agents-with-amazon-bedrock/</link>
+		
+		<dc:creator><![CDATA[Stephen Collins]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 19:53:32 +0000</pubDate>
+				<category><![CDATA[Amazon Bedrock]]></category>
+		<category><![CDATA[Customer Solutions]]></category>
+		<category><![CDATA[Intermediate (200)]]></category>
+		<guid isPermaLink="false">3d061d04ad881d6494d9cc82c0e67b70965ca770</guid>
+
+					<description>Sevii built an Autonomous Defense and Remediation (ADR) platform on AWS, using Amazon Bedrock to power autonomous Cyber Warrior agents that hunt, investigate, and remediate threats at machine speed. This post explores Sevii's AWS architecture, a customer deployment, and the security controls to consider when evaluating autonomous remediation.</description>
+										<content:encoded>&lt;p&gt;Organizations with large, distributed estates must protect a growing attack surface as alert volume grows. A security operations center (SOC) can prioritize urgent detections, but it often can’t investigate each signal before a threat actor moves through an environment, which can take only minutes.&lt;/p&gt; 
+&lt;p&gt;To address this challenge, &lt;a href="https://www.sevii.com/" target="_blank" rel="noopener"&gt;Sevii&lt;/a&gt; built an &lt;a href="https://aws.amazon.com/marketplace/pp/prodview-p5r3cxcwgq53y" target="_blank" rel="noopener"&gt;Autonomous Defense and Remediation (ADR) platform&lt;/a&gt; on &lt;a href="https://aws.amazon.com/" target="_blank" rel="noopener"&gt;Amazon Web Services (AWS)&lt;/a&gt;. ADR uses &lt;a href="https://aws.amazon.com/bedrock/" target="_blank" rel="noopener"&gt;Amazon Bedrock&lt;/a&gt; to execute autonomous agents known as Cyber Warriors. In this post, we explore Sevii’s AWS architecture, a customer deployment, and the security controls to consider when evaluating autonomous remediation for your own environment.&lt;/p&gt; 
+&lt;p&gt;Sevii offers an &lt;a href="https://www.sevii.com/industry-recognition/" target="_blank" rel="noopener"&gt;award-winning&lt;/a&gt; ADR platform that it classified as Level 6 on the company’s autonomy scale. At this level, the platform uses external and internally generated cyber intelligence to identify threats relevant to a customer, investigate hypotheses, and remediate confirmed threats. Customers define which actions agents can perform autonomously and which require human approval.&lt;/p&gt; 
+&lt;h2 id="the-problem-alert-volume-outpaces-soc-capacity"&gt;The problem: Alert volume outpaces SOC speed and scale&lt;/h2&gt; 
+&lt;p&gt;During a security event, a surge in detections can increase the investigation difficulty, remediation workload, and the time it takes to stop an adversary. Sevii removes variability in model inference costs so customers pay a fixed price per protected asset. This gives security teams predictable pricing as detection volume changes. Conventional SOCs often review only their most critical detections and measure remediation in hours or days. The resulting gap between incoming signals and full investigations is the core operational problem Sevii set out to solve.&lt;/p&gt; 
+&lt;p&gt;That response window is shrinking. &lt;a href="https://www.crowdstrike.com/en-us/global-threat-report/" target="_blank" rel="noopener"&gt;CrowdStrike’s 2026 Global Threat Report&lt;/a&gt; found average eCrime breakout time fell to 29 minutes in 2025, with the fastest observed breakout taking 27 seconds. Breakout time is the interval from initial access to lateral movement toward a higher-value target. Separately, &lt;a href="https://www.vulncheck.com/blog/state-of-exploitation-1h-2026" target="_blank" rel="noopener"&gt;VulnCheck&lt;/a&gt; found that 23.43 percent of Known Exploited Vulnerabilities showed evidence of exploitation on or before public disclosure in the first half of 2026.&lt;/p&gt; 
+&lt;p&gt;Sevii’s customer environments illustrate the scale of this challenge. One Fortune 100 life-sciences organization has roughly 2.1 million assets. A school district among the 10 largest in the US has approximately 100,000 assets and serves about 300,000 students and faculty members.&lt;/p&gt; 
+&lt;h2 id="how-adr-works-on-aws"&gt;How ADR works on AWS&lt;/h2&gt; 
+&lt;p&gt;ADR connects to existing tools through secure APIs. Its Enterprise module supports laptops, desktops, and servers. Identity covers users, service accounts, and agentic identities. Security information and event management (SIEM) and Cloud modules investigate detections from custom rules and cloud workloads. Autonomous Preemptive Security uses cyber intelligence to identify vulnerable or compromised assets and route cases for remediation.&lt;/p&gt; 
+&lt;p&gt;AWS provides the foundation for that workflow. &lt;a href="https://aws.amazon.com/msk/" target="_blank" rel="noopener"&gt;Amazon Managed Streaming for Apache Kafka (Amazon MSK)&lt;/a&gt; processes tens of thousands of security and intelligence messages per day. &lt;a href="https://aws.amazon.com/lambda/" target="_blank" rel="noopener"&gt;AWS Lambda&lt;/a&gt; normalizes the events for investigation. &lt;a href="https://aws.amazon.com/ec2/" target="_blank" rel="noopener"&gt;Amazon Elastic Compute Cloud (Amazon EC2)&lt;/a&gt; hosts the platform workflows that connect AWS services with third-party endpoint detection and response (EDR), identity, and SIEM tools such as CrowdStrike Falcon. At the reasoning layer, Sevii chose &lt;a href="https://aws.amazon.com/bedrock/" target="_blank" rel="noopener"&gt;Amazon Bedrock&lt;/a&gt; to use multiple foundation models (FMs) within the same secure, governed environment that ADR operates within. This supports a model-agnostic architecture: Sevii can evolve the models behind Cyber Warriors while maintaining a consistent approach to platform operations. Managed inference provides the resilience, low latency, and performance at scale needed as investigation demand changes. Beyond inference, &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-connector-web-search-tool.html" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore Web Search Tool&lt;/a&gt; retrieves current documentation on vulnerabilities, software upgrades, and remediation procedures to inform remediation paths. Its model-independent design lets Sevii retain that search capability as its reasoning models evolve.&lt;/p&gt; 
+&lt;p&gt;Sevii protects this workflow with least-privilege &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam_id-based-policy-examples.html" target="_blank" rel="noopener"&gt;AWS Identity and Access Management (IAM) policies&lt;/a&gt; that restrict which workloads and administrators can invoke approved models, access supporting data, and change configuration. Workloads use temporary credentials, and administrative access is protected by multi-factor authentication (MFA). &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html" target="_blank" rel="noopener"&gt;AWS PrivateLink interface VPC endpoints&lt;/a&gt;, security groups, and endpoint policies restrict connectivity between application workloads and Amazon Bedrock. Model providers do not have access to customer prompts and completions, as described in &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html" target="_blank" rel="noopener"&gt;Data protection in Amazon Bedrock&lt;/a&gt;.&lt;/p&gt; 
+&lt;p&gt;For example, at one customer, an EDR detection identified a remote access trojan (RAT) communicating with a command-and-control (C2) server at a known malicious IP address. A Cyber Warrior investigated the detection using EDR graphs, SIEM data, indicators of compromise, and information from prior cases involving the asset. The Warrior determined that the detection was a true positive and developed a plan to isolate the C2 connection and remove the persistent RAT from the endpoint. The customer’s defined policies then determine whether these actions can proceed autonomously or require human approval. Security teams use this same flow to handle similar security events across different data sources instead of rebuilding a manual process for each alert type.&lt;/p&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Amazon Bedrock helps us manage capacity as part of the platform, so customers can focus on their security operations and the results they need.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Stephen Collins, Chief Technology Officer (CTO) and Co-Founder, Sevii&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;h2 id="how-adr-keeps-autonomous-actions-safe"&gt;How ADR keeps autonomous actions safe&lt;/h2&gt; 
+&lt;p&gt;Customers govern Cyber Warrior actions through Sevii Guards, the platform’s own policy controls. Customers classify the assets they protect and assign Warrior permissions to those asset classes. These permissions define which actions Warriors can perform during investigation and remediation. Sevii also uses proprietary prompt guarding and structured output controls to enforce model constraints and validate output.&lt;/p&gt; 
+&lt;p&gt;When a Cyber Warrior proposes an action outside its Sevii Guards permissions, ADR requests customer approval and presents the planned steps. ADR stores decisions in its proprietary audit engine and case management system. These records can be securely streamed to customer-owned third-party storage.&lt;/p&gt; 
+&lt;p&gt;Customers access the platform using verified identities and MFA. Sevii’s role-based access control (RBAC) lets authorized customer users stop all or selected autonomous actions and roll back remediations through human override controls.&lt;/p&gt; 
+&lt;h2 id="proven-at-scale"&gt;Proven at scale&lt;/h2&gt; 
+&lt;p&gt;Built for large, heterogeneous environments, ADR has run on Amazon Bedrock in production since August 2026. According to Sevii’s measurements, the platform processed over 600,000 detections and completed over 110,000 remediations over a 30-day reporting period. Sevii also reports an average hunt time of approximately 8 minutes, with the average customer environment containing more than 600,000 endpoints.&lt;/p&gt; 
+&lt;p&gt;At one education customer, a remediation had previously taken 3 days per endpoint and required a technician to re-image a machine. According to Sevii, the customer now completes this remediation through ADR in 15 minutes on its production deployment on Amazon Bedrock. The customer’s EDR tool had detected malicious use of an application prohibited by customer policy. A Cyber Warrior investigated the detection, confirmed it was a true positive, and identified the artifacts requiring remediation. The affected asset’s policy allowed autonomous remediation, so the Warrior proceeded without requesting human approval. It isolated the asset, terminated the associated processes, and removed the associated files. The Cyber Warrior then assessed the endpoint for remaining threats and removed its isolation.&lt;/p&gt; 
+&lt;blockquote&gt;
+ &lt;p&gt;&lt;em&gt;“Defenders cannot keep pace with growing attack speed and volume through staffing alone. Sevii’s Levl 6 ADR platform, built on Amazon Bedrock, helps customers achieve machine-speed and scale security outcomes with predictable per-asset pricing.”&lt;/em&gt;&lt;/p&gt; 
+ &lt;p&gt;— Curt Aubley, CEO and Co-Founder, Sevii&lt;/p&gt;
+&lt;/blockquote&gt; 
+&lt;p&gt;Cyber Warriors take on the repetitive, time-sensitive work of connecting evidence, testing hypotheses, and performing approved remediation. Security leaders can focus their expertise on policy, risk decisions, and continuous improvement while the platform applies those decisions at operational speed. This approach expands the team’s capacity, and customers keep oversight through the policies they define.&lt;/p&gt; 
+&lt;p&gt;To learn more about securing agentic AI workloads, see &lt;a href="https://aws.amazon.com/blogs/security/the-agentic-ai-security-scoping-matrix-a-framework-for-securing-autonomous-ai-systems" target="_blank" rel="noopener"&gt;The Agentic AI Security Scoping Matrix: A framework for securing autonomous AI systems&lt;/a&gt;. To learn more about ADR, &lt;a href="https://aws.amazon.com/marketplace/pp/prodview-p5r3cxcwgq53y" target="_blank" rel="noopener"&gt;explore Sevii on AWS Marketplace&lt;/a&gt;.&lt;/p&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the authors&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/Stephen-Headshot.jpg" alt="Stephen Collins" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Stephen Collins&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Stephen is CTO and Cofounder of Sevii, where he leads the engineering vision and development of its Autonomous Defense &amp;amp; Remediation platform. An entrepreneur with experience developing high-performance systems and working with teams from Google, Microsoft, and Apple, Stephen brings deep expertise in AI, advanced computing, and large-scale infrastructure. His focus is developing autonomous AI technologies that enable organizations to detect, investigate, and remediate cyber threats at machine speed and scale.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/Curt-Headshot.jpg" alt="Curt Aubley" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Curt Aubley&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Curt is CEO and Cofounder of Sevii, where he leads the company’s mission to advance autonomous cyber defense. A former U.S. Army officer with nearly three decades of cybersecurity leadership experience, Curt has held leadership roles at Lockheed Martin, CrowdStrike, Intel, McAfee, and Deloitte, helping build and operate global security operations centers protecting critical infrastructure and enterprises. His focus is enabling defenders to outpace AI-powered adversaries at machine speed and scale.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21580-arnie.png" alt="Arnie Shimo" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Arnie Shimo&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Arnie is CSO and Cofounder of Sevii, where he leads security strategy and ensures its autonomous cyber defense capabilities address real-world operational challenges. A U.S. Navy combat veteran with decades of cybersecurity experience across national security, critical infrastructure, and enterprise environments, Arnie has held senior leadership and architecture roles at Deloitte, CrowdStrike, Deepwatch, Consolidated Nuclear Security, and Lockheed Martin. His focus is delivering autonomous security capabilities that meet the operational demands of cybersecurity practitioners.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21580-muna.jpg" alt="Muna Aden" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Muna Aden&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Muna is a Solutions Architect at AWS, where she works with early-stage startups to build and scale their products. She focuses on helping founders leverage AI in ways that create meaningful, accessible impact. Outside of her customer work, Muna is passionate about expanding pathways into tech by mentoring and educating university students.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Trust in Depth at work: Let agents do more, on your terms</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/trust-in-depth-at-work-let-agents-do-more-on-your-terms/</link>
+		
+		<dc:creator><![CDATA[Shawn Bice]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 16:43:51 +0000</pubDate>
+				<category><![CDATA[Announcements]]></category>
+		<category><![CDATA[Intermediate (200)]]></category>
+		<category><![CDATA[Thought Leadership]]></category>
+		<guid isPermaLink="false">23d299a4d278026248fe73102acbcebf28f05fc7</guid>
+
+					<description>AI agents can now act on a company's behalf, and their value grows with the responsibility you can safely give them. Following one airline-rebooking rule through the four questions of Trust in Depth, this post shows how AWS Greenlight, AWS IAM for agents, and enforcement outside the agent let you delegate work that's hard to undo.</description>
+										<content:encoded>&lt;p&gt;AI agents can now move money, make consequential decisions, and act on a company’s behalf. Their value grows with the responsibility we can safely give them. So what work are we ready to trust agents with?&lt;/p&gt; 
+&lt;p&gt;In my &lt;a href="https://aws.amazon.com/blogs/machine-learning/trust-in-depth-giving-agents-more-autonomy-without-losing-control/" target="_blank" rel="noopener"&gt;first post&lt;/a&gt;, I introduced Trust in Depth, a way to earn the confidence to give agents more autonomy without losing control. Earning that confidence starts with understanding what makes an agent’s work hard to trust.&lt;/p&gt; 
+&lt;p&gt;Giving an agent a job means trusting more than a single decision. Agents work in loops: taking a step, seeing what happened, and deciding what to do next. They might repeat that process hundreds or thousands of times on the way to a goal, and they can take different paths.&lt;/p&gt; 
+&lt;p&gt;Say an agent gets each step right 99.9 percent of the time. That sounds great. But if none of its mistakes were caught, a 1,000-step task would finish correctly only about 37 percent of the time. Agents can catch many of their own mistakes, but not all, and some steps, like canceling a reservation, can’t be undone. The system must account for what happens when a step goes wrong.&lt;/p&gt; 
+&lt;p&gt;One response is keeping a person in the loop to approve every step. But approvals slow the work and can become a rubber stamp. Writing the rules into the prompt isn’t enough either. A prompt guides the agent. It does not enforce a rule.&lt;/p&gt; 
+&lt;p&gt;It’s tempting to think the answer is a sandbox: put the agent on one machine and lock it down. For one agent, that can work, but no company runs one agent. A company runs thousands, built by different teams, calling each other and the same systems, while the models, prompts, and rules around them keep changing. One agent’s mistake can become the next agent’s input. Trusting agents at that scale is a different problem from trusting one. No single control solves this.&lt;/p&gt; 
+&lt;p&gt;Trust in Depth answers this at four points across an agent’s lifecycle. Scope sets what the agent can reach and the rules it must follow. Know ties every action to a specific agent and who authorized it. Bound enforces those rules outside the agent, where it can’t change them. Observe shows what the agent did so the team can learn from it.&lt;/p&gt; 
+&lt;p&gt;Let’s look at how this works in practice, using the airline rebooking example from the AWS &lt;a href="http://www.youtube.com/watch?v=Q4zmoZfJdEs&amp;amp;t=5532s" target="_blank" rel="noopener"&gt;re:Invent keynote&lt;/a&gt; by AWS CEO Matt Garman.&lt;/p&gt; 
+&lt;h2 id="what-an-airline-can-hand-to-an-agent"&gt;What an airline can hand to an agent&lt;/h2&gt; 
+&lt;p&gt;A family of four needs to rebook a flight: two parents and two small kids, one of them an infant. The airline’s AI rebooking agent takes the change. It has a lot to get right. The parents want to sit with their kids. Status benefits and paid bags should carry over to the new booking, and layovers can’t run too long. But one thing matters more than the rest: All four of them end up on the same plane.&lt;/p&gt; 
+&lt;p&gt;A person at the ticket counter brings experience to these decisions. An AI agent working through many possible combinations, and able to take different paths, needs rules it can rely on. One risk is the order of operations. If the agent cancels the original reservation first and the new booking then fails, the family is stranded at the gate.&lt;/p&gt; 
+&lt;h2 id="scope-the-job-you-are-ready-to-delegate"&gt;Scope the job you are ready to delegate&lt;/h2&gt; 
+&lt;p&gt;The airline wants an agent to rebook travelers when their plans change, using its flight search, reservation, seating, and baggage tools. When building the agent, the airline’s team defines what the agent can access, the conditions it must meet before changing the reservation, and when it should ask for help. That turns a request to rebook a family into a job with clear authority and limits. The hard part is stating those conditions precisely, including the order the agent can act in, because that’s where a rebooking can go wrong.&lt;/p&gt; 
+&lt;p&gt;Turning those conditions into rules is where &lt;a href="https://aws.amazon.com/greenlight/" target="_blank" rel="noopener"&gt;AWS Greenlight&lt;/a&gt; (preview), a new automated reasoning service, comes in. Greenlight uses AI to draft the rules an agent must follow and automated reasoning to check how they combine before the agent goes live. It starts from a deny-by-default baseline and builds rules from what the airline already has: its rebooking procedures, its security standards, and the calls the agent has already made.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22601-1.gif" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22601-1.gif" alt="AWS Greenlight drafting rebooking rules from a deny-by-default baseline and reconciling them before the agent goes live" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 1: AWS Greenlight drafts and reconciles the rebooking rules before the agent goes live&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;Testing covers the cases someone thought to try, and across thousands of rules, roles, and tools, no one can think of them all. Automated reasoning uses mathematical logic to check whether a rule holds across the paths the agent’s tools and rules allow. AWS has used automated reasoning for more than a decade to prove that AWS Identity and Access Management (IAM), Amazon Virtual Private Cloud (Amazon VPC), and other critical systems work as intended.&lt;/p&gt; 
+&lt;p&gt;For the rebooking agent, automated reasoning found the path that strands the family, where the agent cancels the original reservation before the new booking is confirmed. Each call was allowed on its own. Greenlight recommended a new rule: never cancel the original reservation until every passenger is confirmed on the new flight. Before the team accepts the rule, Greenlight shows the scenarios and recorded calls it would block, so they can confirm it won’t stop work the agent should do.&lt;/p&gt; 
+&lt;p&gt;Not every requirement becomes a rule. “Seat the infant with a parent” can be stated precisely. “Handle an upset traveler with care” can’t, so it stays with evaluation and human judgment.&lt;/p&gt; 
+&lt;h2 id="know-which-agent-acted-and-who-authorized-it"&gt;Know which agent acted and who authorized it&lt;/h2&gt; 
+&lt;p&gt;The rebooking agent is unlikely to be the airline’s only agent. A large company might run thousands of agents, plus the assistants running on employees’ laptops while they sit in meetings. Each one acts on someone’s behalf. An agent no one knows about is an agent no one controls.&lt;/p&gt; 
+&lt;p&gt;With &lt;span&gt;&lt;a href="https://aws.amazon.com/iam/agents/" target="_blank" rel="noopener noreferrer"&gt;AWS IAM for agents&lt;/a&gt;&lt;/span&gt; (preview), each agent gets a verifiable identity of its own, issued at runtime. The airline can use the IAM roles and policies it already has to scope access to that specific agent, and the identity ties each action to the agent that took it. Because IAM for agents issues industry-standard credentials, the same identity follows the agent when it calls services outside AWS.&lt;/p&gt; 
+&lt;p&gt;AWS CloudTrail already records AWS API calls for compliance and auditing. Now those records include agent identity for supported activity, so security and compliance teams can see which agent acted, who authorized it, and what it was authorized to do.&lt;/p&gt; 
+&lt;p&gt;Together, the identity and the record are how you govern thousands of agents rather than one box. That matters when a traveler calls to ask what happened to their reservation, and it matters more when an auditor asks.&lt;/p&gt; 
+&lt;h2 id="bound-the-agent-with-rules-it-cant-change"&gt;Bound the agent with rules it can’t change&lt;/h2&gt; 
+&lt;p&gt;Approved rules do nothing until something enforces them. When the team turns them on, Greenlight adds them to an enforcement point outside the agent: the policy engine in &lt;a href="https://aws.amazon.com/bedrock/agentcore/" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore&lt;/a&gt; Gateway, or &lt;a href="https://strandsagents.com/box/" target="_blank" rel="noopener"&gt;Strands Box&lt;/a&gt;, an open source sandbox that runs the agent and decides each action it takes. The gateway or sandbox checks each call against the rules before it runs, and blocks calls that break them. Greenlight writes and checks the rules but does not enforce them.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22601-2.gif" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22601-2.gif" alt="Enforcement engine denying the agent’s attempt to cancel the original reservation before the new booking is confirmed" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 2: The enforcement point blocks the agent’s cancel-first call until every passenger is confirmed on the new flight&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;Here is the rebooking with the rules in place. The agent, working fast, tries to cancel the family’s original reservation first. The enforcement engine denies the call because no new booking is confirmed for all four passengers. The agent changes course. It books the new flight for the whole family, confirms all four tickets, and seats the infant with a parent. Then it cancels the original reservation, and that call goes through.&lt;/p&gt; 
+&lt;p&gt;No one had to approve those steps. The airline’s people could focus on the cases that needed their judgment. The agent kept the freedom to find its own path, and the one path that strands a family was closed. Because the agent can reach the booking tools only through the gateway or sandbox, the rule holds no matter who asks. If the family asks the agent to cancel their original flight first, or a crafted message tries to talk it into canceling early, the call is still denied. The agent cannot override the rule through its own prompt or plan.&lt;/p&gt; 
+&lt;p&gt;The agent’s inputs and responses need boundaries too. Amazon Bedrock Guardrails filters what the agent tells the traveler, whereas the gateway or sandbox governs what it does. The two work together.&lt;/p&gt; 
+&lt;h2 id="observe-what-happened-and-decide-what-comes-next"&gt;Observe what happened and decide what comes next&lt;/h2&gt; 
+&lt;p&gt;After each run, the team needs to see what the agent did and why. With tracing turned on, AgentCore Gateway records each decision in &lt;a href="https://aws.amazon.com/cloudwatch/omni/" target="_blank" rel="noopener"&gt;Amazon CloudWatch Omni&lt;/a&gt;, including the reason and the rule that decided it. That lets the team reconstruct the run: each call the agent tried, what was allowed or refused, and the final itinerary. Omni brings those decisions together with the agent’s tool calls and quality in one view, and CloudTrail shows which agent made each AWS API call.&lt;/p&gt; 
+&lt;p&gt;An agent’s behavior can change even when no one touches its code. Swap in a new model, rewrite a prompt, or add a tool, and the same agent can act differently. At scale, no team can audit its agents by hand, so the evidence must keep up on its own. &lt;a href="https://aws.amazon.com/assurance/" target="_blank" rel="noopener"&gt;AWS Assurance&lt;/a&gt;, an AI-powered compliance service, provides continuous or daily monitoring across more than 600 AWS resource types, including AI agents built on Amazon Bedrock AgentCore. It records how each agent is set up and what it can reach, versions that evidence, and maps it to more than 15 &lt;a href="https://docs.aws.amazon.com/assurance/latest/userguide/frameworks.html" target="_blank" rel="noopener"&gt;compliance frameworks&lt;/a&gt; and the airline’s custom ones. When an auditor asks whether the rebooking agent meets a requirement, the supporting evidence is already assembled for review.&lt;/p&gt; 
+&lt;p&gt;The rules must keep up with those changes too. When the agent takes on new tools or new kinds of work, the team can bring Greenlight its latest traces. Greenlight proposes updated rules for the team to compare and approve. A new case, such as a child flying alone, gets a rule the same way the first one did: drafted, checked, and approved by a person.&lt;/p&gt; 
+&lt;h2 id="safety-you-design-trust-you-earn"&gt;Safety you design, trust you earn&lt;/h2&gt; 
+&lt;p&gt;For the family, success is a new itinerary that keeps them together. For the airline, success is work it can confidently hand over to its rebooking agent. Trust in Depth makes that possible: a defined job, clear authority, rules that hold while the agent works, and evidence the team can act on.&lt;/p&gt; 
+&lt;p&gt;I think of safety as a property of the system, and trust as a property of the relationship between an agent’s operators and the people who rely on it. You can design protections into a system. Trust you must earn, by showing again and again that your agents did what you approved.&lt;/p&gt; 
+&lt;p&gt;Getting one agent to stay within the rules is a demo. Keeping thousands of agents within the rules, on every call, as the models, tools, and rules around them change, is the real work. The next hard part is the handoffs. A rebooking agent might call a payments agent, which calls a loyalty agent, and the rules must hold across the whole chain. That’s the bar we’re building toward: evidence that every agent, and every handoff, stayed within the rules you set.&lt;/p&gt; 
+&lt;p&gt;Start with work you want an agent to take on. Find an action that’s hard to undo and the rule that controls it. If that rule only lives in the prompt, move it somewhere the agent can’t change or get around. Then give the agent more room as the evidence builds.&lt;/p&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the author&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-22601-3.jpg" alt="Shawn Bice" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Shawn Bice&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Shawn is Vice President of AI Trust Services at Amazon Web Services (AWS), where he leads the Automated Reasoning Group, the team behind AWS Greenlight, which uses mathematical proof to show that AI agents stay within the rules their teams set. He has spent nearly 30 years leading security, data, and product organizations, including as Corporate Vice President at Microsoft and President of Products &amp;amp; Technology at Splunk. He began his career as a U.S. Army officer in the 25th Infantry Division.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>How Churchill Downs prepared Paddock PRO for Derby scale on Amazon Bedrock</title>
 		<link>https://aws.amazon.com/blogs/machine-learning/how-churchill-downs-prepared-paddock-pro-for-derby-scale-on-amazon-bedrock/</link>
 		
@@ -782,11 +1226,11 @@ when {
 					<description>Moving an AI agent from prototype to production raises hard questions: where to run the code it generates, how to keep session state across components, and how to keep sensitive data off the internet. This post shares how Deep Insight answers them with code execution on AWS Fargate, Amazon S3 as a shared data hub, and a layered VPC security design.</description>
 										<content:encoded>&lt;p&gt;Production AI agents need an execution environment that manages resources, preserves state, and limits access to data and tools. Designing that environment is part of harness engineering. This three-part series uses Deep Insight, a multi-agent system that turns uploaded CSV data and analysis questions into DOCX reports, to explore the engineering choices involved.&lt;/p&gt; 
 &lt;p&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/four-layers-of-context-engineering-for-production-ai-agents-how-deep-insight-applies-them-in-working-code/" target="_blank" rel="noopener"&gt;Part 2&lt;/a&gt; covered context engineering for agents working over extended sessions. This post explains how workload separation, external storage, and layered security can support those agents in production. It uses Deep Insight to illustrate the implementation of these principles and examines the behavior observed in one execution.&lt;/p&gt; 
-&lt;p&gt;&lt;strong&gt;View the blog series&lt;/strong&gt;&lt;/p&gt; 
+&lt;h2 id="blog-series-overview"&gt;Blog series overview&lt;/h2&gt; 
 &lt;ul&gt; 
- &lt;li&gt;Part 1: &lt;a href="https://aws.amazon.com/blogs/machine-learning/5-production-challenges-in-multi-agent-systems-and-how-deep-insight-solved-them/" target="_blank" rel="noopener"&gt;5 production challenges in multi-agent systems and how Deep Insight solved them&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;Part 2: &lt;a href="https://aws.amazon.com/blogs/machine-learning/four-layers-of-context-engineering-for-production-ai-agents-how-deep-insight-applies-them-in-working-code/" target="_blank" rel="noopener"&gt;Four layers of context engineering for production AI agents: how Deep Insight applies them in working code&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;Part 3: Harness engineering in practice: moving Deep Insight from dev to production.&lt;/li&gt; 
+ &lt;li&gt;Part 1: &lt;a href="https://aws.amazon.com/blogs/machine-learning/5-production-challenges-in-multi-agent-systems-and-how-deep-insight-solved-them/" target="_blank" rel="noopener"&gt;Five production challenges in multi-agent systems and how Deep Insight solved them.&lt;/a&gt;&lt;/li&gt; 
+ &lt;li&gt;Part 2: &lt;a href="https://aws.amazon.com/blogs/machine-learning/four-layers-of-context-engineering-for-production-ai-agents-how-deep-insight-applies-them-in-working-code/" target="_blank" rel="noopener"&gt;Four layers of context engineering for production AI agents: How Deep Insight applies them in working code&lt;/a&gt;.&lt;/li&gt; 
+ &lt;li&gt;Part 3: &lt;a href="https://aws.amazon.com/blogs/machine-learning/harness-engineering-in-practice-moving-deep-insight-from-development-to-production/" target="_blank" rel="noopener"&gt;Harness engineering in practice: moving Deep Insight from dev to production&lt;/a&gt;.&lt;/li&gt; 
 &lt;/ul&gt; 
 &lt;h2 id="the-gap-between-agent-reasoning-and-production-reliability"&gt;The gap between agent reasoning and production reliability&lt;/h2&gt; 
 &lt;p&gt;Between late 2024 and early 2026, AI agents moved past the proof of concept (PoC) stage and met the practical challenges of production. &lt;a href="https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027" target="_blank" rel="noopener"&gt;Gartner&lt;/a&gt; projects a third of enterprise software will incorporate agentic AI by 2028. During the same period, guidance such as Anthropic’s “&lt;a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener"&gt;Building Effective Agents&lt;/a&gt;” and interoperability standards like &lt;a href="https://www.anthropic.com/news/model-context-protocol" target="_blank" rel="noopener"&gt;Model Context Protocol (MCP)&lt;/a&gt; and &lt;a href="https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/" target="_blank" rel="noopener"&gt;Agent-to-Agent (A2A)&lt;/a&gt; took shape. Alongside reasoning and orchestration, teams also need to address production infrastructure and operations.&lt;/p&gt; 
@@ -1789,7 +2233,7 @@ return "\n".join(results)&lt;/code&gt;&lt;/pre&gt;
  &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/14/ML-22511-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/14/ML-22511-2.png" alt="Amazon Bedrock Gateway identifying, allowing, budgeting and recording requests from callers to approved models" width="800"&gt;&lt;/a&gt;
  &lt;p class="wp-caption-text"&gt;Figure 2: Amazon Bedrock Gateway identifies, authorizes, budgets and records every request before it reaches a model&lt;/p&gt;
 &lt;/div&gt; 
-&lt;p&gt;With budget control in place, &lt;a href="https://aws.amazon.com/bedrock/smart-routing/" target="_blank" rel="noopener"&gt;smart routing in Amazon Bedrock&lt;/a&gt;, also in gated preview, lowers what each request costs. It sends each request to the model that offers the right balance of price and performance. It weighs how complex the task is, what each model does well, and your cost and quality goals. Complex tasks go to frontier models, and simpler tasks go to more cost-efficient models. Early results show comparable quality at 40 to 50% lower inference cost than always using the most capable model in the family. On its internal benchmark, Monday.com matched the quality of its most capable models at an average of 57% lower cost. You can run a router in shadow mode on live traffic to see its choices and projected savings before you switch. In the gated preview, smart routing works with models from Anthropic and OpenAI.&lt;/p&gt; 
+&lt;p&gt;With budget control in place, &lt;a href="https://aws.amazon.com/bedrock/smart-routing/" target="_blank" rel="noopener"&gt;smart routing in Amazon Bedrock&lt;/a&gt;, also in gated preview, can lower total inference costs. It sends each request to the model that offers the right balance of price and performance. It weighs how complex the task is, what each model does well, and your cost and quality goals. Complex tasks go to frontier models, and simpler tasks go to more cost-efficient models. Early results show comparable quality at 40 to 50% lower inference cost than always using the most capable model in the family. On its internal benchmark, Monday.com matched the quality of its most capable models at an average of 57% lower cost. You can run a router in shadow mode on live traffic to see its choices and projected savings before you switch. In the gated preview, smart routing works with models from Anthropic and OpenAI.&lt;/p&gt; 
 &lt;p&gt;Routing picks among models. We also added a new one built for agent work. &lt;a href="https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/" target="_blank" rel="noopener"&gt;Amazon Ergo&lt;/a&gt;, an open-weight model now generally available on Amazon Bedrock, helps agents plan steps, use tools and check their work. It works for agents that build a software feature, process invoices or triage customer support requests.&lt;/p&gt; 
 &lt;h2 id="agents-that-cost-what-you-expect"&gt;Agents that cost what you expect&lt;/h2&gt; 
 &lt;p&gt;Inference is only part of an agent’s bill. Agents also use compute, memory, tools and evaluations, and the mix changes with every session. Because agents decide at runtime which models and tools to use and how many steps to take, one session can cost far more than another. Builders can’t easily see what a session or an agent costs, and administrators can’t see which agents drive spend across the organization. Teams need to see cost at every level, from a single tool call to the whole fleet, and lower it where it matters.&lt;/p&gt; 
@@ -1799,12 +2243,12 @@ return "\n".join(results)&lt;/code&gt;&lt;/pre&gt;
  &lt;p class="wp-caption-text"&gt;Figure 3: How AgentCore provides full visibility for agent cost, from a single agent to the whole fleet&lt;/p&gt;
 &lt;/div&gt; 
 &lt;p&gt;While builders tune one agent at a time, platform administrators need to know which agents drive spend across the whole organization. They also need to know who owns those agents and whether they are approved for production. &lt;a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/" target="_blank" rel="noopener"&gt;Fleet cost in AWS Agent Registry&lt;/a&gt;, now in preview, gives them that view. It shows cost and usage for the fleet, for each agent and for each resource, including runtimes, gateways, and models, across every account. Cost appears on each agent’s record next to its owner and approval status, so administrators can find the agents driving high costs and their owners in one place. When an agent needs a closer look, they can open it in AgentCore observability to see what drove the cost.&lt;/p&gt; 
-&lt;p&gt;Seeing cost is the first step. Lowering it is the next. Evaluations used to require a trade-off: the more sessions you scored, the more you paid to perform those evaluations. AgentCore evaluations has cut prices for built-in evaluators by 10x and custom evaluators by 3x, so teams can evaluate every session instead of a sample.&lt;/p&gt; 
+&lt;p&gt;Seeing cost is the first step. Lowering it is the next. To keep evaluation costs down, many teams score only a sample of sessions. AgentCore evaluations has cut prices for built-in evaluators by 10x and custom evaluators by 3x, so evaluating every session is now practical.&lt;/p&gt; 
 &lt;p&gt;Context is the other big cost driver. Many agents carry their whole working state into every model request, so they pay for the same tokens again on each step. &lt;a href="https://strandsagents.com/blog/introducing-strands-stash/" target="_blank" rel="noopener"&gt;Strands Stash&lt;/a&gt;, a new open-source workspace for agents, cuts that cost by sending the model only what each step needs. Large tool results are saved to the workspace, and the model sees a short preview with a path to the full content. It also saves what the agent learns, so the next session picks up where the last one left off.&lt;/p&gt; 
 &lt;h2 id="controls-that-hold-from-one-agent-to-the-whole-fleet"&gt;Controls that hold, from one agent to the whole fleet&lt;/h2&gt; 
 &lt;p&gt;Cost is one reason agents stall before production. Governance is another. Agents are now built by teams across the company, often by people who have never shipped software. Platform admins are left with basic questions they can’t answer: Which agents exist? Which are ready for production? How do I stop one that misbehaves? Security teams face a different problem: their existing tools can’t reach agents, so they choose between the controls they trust and getting agents to production.&lt;/p&gt; 
 &lt;p&gt;Across Amazon Bedrock and AgentCore, we put these controls in the platform, so they apply the same way to every agent instead of being rebuilt in each team’s code. We expanded these controls to more in-depth layers: knowing which agents exist, deciding what they’re allowed to do, limiting what they can reach, and checking what they say.&lt;/p&gt; 
-&lt;p&gt;Governance starts with knowing what’s running. &lt;a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/" target="_blank" rel="noopener"&gt;Fleet view in AWS Agent Registry&lt;/a&gt; gives admins one list of every agent across their AWS organization, kept current automatically. It now covers agents on AgentCore runtime, Amazon Quick, Amazon Elastic Kubernetes Service (Amazon EKS) and AWS DevOps Agent. It can also surface shadow agents running on Amazon EKS that were never registered (preview). Admins can add their own risk data to each record, use it to approve agents for production, and quarantine a misbehaving agent with one click. Each record also shows the identity the agent runs with through integration with &lt;a href="https://aws.amazon.com/iam/agents/" target="_blank" rel="noopener"&gt;AWS IAM for agents&lt;/a&gt; (preview).&lt;/p&gt; 
+&lt;p&gt;Governance starts with knowing what’s running. &lt;a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/" target="_blank" rel="noopener"&gt;Fleet view in AWS Agent Registry&lt;/a&gt; gives admins one list of every agent across their AWS organization, kept current automatically. It now covers agents on AgentCore runtime, Amazon Quick, Amazon Elastic Kubernetes Service (Amazon EKS) and AWS Ops Agent. It can also surface shadow agents running on Amazon EKS that were never registered (preview). Admins can add their own risk data to each record, use it to approve agents for production, and quarantine a misbehaving agent with one click. Each record also shows the identity the agent runs with through integration with &lt;a href="https://aws.amazon.com/iam/agents/" target="_blank" rel="noopener"&gt;AWS IAM for agents&lt;/a&gt; (preview).&lt;/p&gt; 
 &lt;p&gt;Next, security teams need their policies applied to every one of those agents. &lt;a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-policy-3-p-guardrails/" target="_blank" rel="noopener"&gt;Third-party guardrails in AgentCore policy&lt;/a&gt; let security teams bring the providers they already use, including Check Point, Netskope, Rubrik, SentinelOne and Zscaler, with CrowdStrike coming soon. The provider checks agent prompts, model responses and tool interactions with the detectors the security team already relies on. AgentCore policy then uses that result to make the final allow or deny decision. Enforcement runs outside the agent’s code, so agents can’t bypass it and developers don’t rebuild it for every app.&lt;/p&gt; 
 &lt;p&gt;A policy says what an agent may do. &lt;a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-runtime-strands-box/" target="_blank" rel="noopener"&gt;Strands Box on AgentCore Runtime&lt;/a&gt; makes sure it can’t do anything else with layered isolation for deployed agents. Each session runs in its own microVM where &lt;a href="https://strandsagents.com/box/" target="_blank" rel="noopener"&gt;Strands Box&lt;/a&gt; checks every file path, command, HTTP request and Model Context Protocol (MCP) tool call against your policy. Tool credentials are added outside the agent by AgentCore gateway, so the agent never holds them. You can test an agent locally under the same policy it will use in production, then deploy it in a few commands.&lt;/p&gt; 
 &lt;div style="width: 810px" class="wp-caption alignnone"&gt;
@@ -1830,7 +2274,6 @@ return "\n".join(results)&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;Together, these new capabilities give teams what they need to run agents in production: costs they can see and control, governance that scales across the fleet, and controls that let agents complete real work. In the coming weeks, we’ll publish technical deep dives on some of the key launches above.&lt;/p&gt; 
 &lt;p&gt;Explore &lt;a href="https://aws-samples.github.io/sample-amazon-bedrock-central/" target="_blank" rel="noopener"&gt;Amazon Bedrock&lt;/a&gt;, deploy agents with the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-get-started-cli.html" target="_blank" rel="noopener"&gt;AgentCore CLI&lt;/a&gt;, or build your first agent with the &lt;a href="https://strandsagents.com/" target="_blank" rel="noopener"&gt;Strands Harness SDK&lt;/a&gt;.&lt;/p&gt; 
 &lt;p&gt;Interested in learning how Amazon Bedrock can support your team? &lt;a href="https://pages.awscloud.com/Amazon-Bedrock-Contact-Us.html" target="_blank" rel="noopener"&gt;Connect with us&lt;/a&gt; to start the conversation.&lt;/p&gt; 
-&lt;p&gt;&amp;nbsp;&lt;/p&gt; 
 &lt;hr style="width: 100%"&gt; 
 &lt;h2&gt;About the author&lt;/h2&gt; 
 &lt;footer&gt; 
@@ -3997,576 +4440,6 @@ Returned look: [D1, J1, S1]&lt;/code&gt;&lt;/pre&gt;
   &lt;/div&gt; 
   &lt;h3 class="lb-h4"&gt;Nina Rhone&lt;/h3&gt; 
   &lt;p style="overflow: hidden"&gt;Nina is an AI engineer at GUESS. After graduating from MIT, she led the AI Stylist initiative from concept to production, partnering with AWS to bring GenAI and personalized fashion discovery to the customer experience.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>Enable safe agentic payments through your agent with AgentCore payments</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/enable-safe-agentic-payments-through-your-agent-with-agentcore-payments/</link>
-		
-		<dc:creator><![CDATA[Madhu Samhitha Vangara]]></dc:creator>
-		<pubDate>Wed, 09 Dec 2026 17:59:42 +0000</pubDate>
-				<category><![CDATA[Advanced (300)]]></category>
-		<category><![CDATA[Amazon Bedrock AgentCore]]></category>
-		<category><![CDATA[Announcements]]></category>
-		<guid isPermaLink="false">129951ed9999fb03ecd3cd7cec838531ebf111fc</guid>
-
-					<description>Amazon Bedrock AgentCore payments brings agentic checkout to your shopping agent. Add payments across Stripe, PayPal, and Amazon Pay through one API, with hosted buyer approval, signed mandates, and built-in observability, so your agent can complete a purchase in the same conversation.</description>
-										<content:encoded>&lt;p&gt;As agentic commerce gains momentum merchants are adding AI agents to their sites and apps to help their customers to look for a flight, a concert ticket, or a pair of running shoes. Many work with consulting partners and ISVs to build them. Today, however, most agentic shopping solutions stop at discovery. Buyers then have to navigate to separate part of the website or app to complete the purchase. Merchants want to close the loop by adding payments directly within the agentic experience to complete the transaction in the same conversation. Adding payment support to these agents requires integrating with payment service providers (PSP) and wallet providers that merchants use, and each integration carries complexity. Agents that can accept payments also need deterministic guardrails, buyer approval and observability. A chargeback due to incorrect agent execution of payments carries cost and loss of customer trust. Payment credentials have to stay out of reach of a model that can be prompt-injected. You also need a record of what the buyer approved before any money moves. Agentic commerce needs trust controls built for agents. Amazon Bedrock AgentCore payments bridges the gap from discovery to checkout, so your shopping agent can complete a purchase right in the conversation. The real breakthrough isn’t just convenience, it’s the comprehensive trust controls that AgentCore payments provides for agentic commerce.&lt;/p&gt; 
-&lt;h2 id="why-we-built-agentcore-payments-for-developers"&gt;Why we built AgentCore payments for developers&lt;/h2&gt; 
-&lt;p&gt;AI agents can hallucinate, which then requires developers to implement explicit buyer authorization mechanisms to obtain consent before executing any charge. In addition, if you build a shopping agent, you must securely store payment provider credentials, implement custom authentication flows (non-OAuth) with key rotation, and configure least-privilege IAM policies to invoke those APIs safely. Developers must also build comprehensive logging, custom monitoring dashboards, and auditability into their APIs to diagnose payment errors, trace agent actions end-to-end, and retrieve historical transaction records for audit purposes. Each PSP and wallet exposes different APIs and offerings that must be individually learned and integrated. Payment flows vary across providers, geographies, and payment methods, requiring bespoke orchestration logic for retries, idempotency, and failure handling. This is critical for different use cases from buyer present at payment and pre-approved deferred agentic use cases (for example, “buy a particular item when it is back in stock”), where the buyer’s approval must be secured upfront and make sure later charge stays within what the buyer agreed to, even when the buyer isn’t present. This workflow is unique to payment provider or wallet.&lt;/p&gt; 
-&lt;p&gt;We extend the provider-agnostic, purpose-built payments infrastructure from &lt;a href="https://aws.amazon.com/blogs/machine-learning/technical-deep-dive-agentcore-payments-and-innovation-in-agentic-commerce/" target="_blank" rel="noopener"&gt;AgentCore payments for agentic micropayments&lt;/a&gt; to agentic commerce. &lt;a href="https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-payments-agentic-e-commerce/" target="_blank" rel="noopener"&gt;Now generally available&lt;/a&gt;, AgentCore payments gives developers a managed solution to support agentic checkout for merchants intending to build agents that can take payments across multiple payment service providers and wallets. AgentCore payments provides a scalable, unified API with plug-and-play credentials of existing payment service providers and wallets, isolated least-privilege access between the merchant agent and the checkout backend, buyer approval widget hosting to capture buyer approval, as well as observability across Amazon Bedrock AgentCore.&lt;/p&gt; 
-&lt;h2 id="introducing-traditional-commerce-with-amazon-bedrock-agentcore-payments"&gt;Introducing traditional commerce with Amazon Bedrock AgentCore payments&lt;/h2&gt; 
-&lt;p&gt;In this post, you’re a merchant building a shopping agent for your own site or app, or a partner building one for merchants. Amazon Bedrock AgentCore payments now extends to agentic commerce and helps you add payments to your AI agent through your payment service provider and wallets in a few lines of code.&lt;/p&gt; 
-&lt;p&gt;With Amazon Bedrock AgentCore payments, you can add checkout to the agent you run. The agent builds the cart. When the buyer is ready to check out, your agent’s checkout tool creates a payment intent from your catalog. A widget hosted by AgentCore shows the buyer the merchant, the total, and the item count. AgentCore payments signs the approval before a payment can start. Your payment provider credentials stay in &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html" target="_blank" rel="noopener"&gt;AgentCore identity&lt;/a&gt;, a capability of Amazon Bedrock AgentCore, and one API works across Stripe, PayPal, and Amazon Pay. Merchants keep their existing payment relationships and merchant of record arrangements. Buyers can also pre-approve a purchase up to a set amount for later, such as “buy this particular item if the price drops below $150” (at launch, pre-approved purchase works with Stripe). Your backend completes the purchase without the buyer present, and AgentCore payments rejects any charge above the approved amount. The following diagram illustrates the capabilities of AgentCore payments and how it interacts with related AgentCore services.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-1.png" alt="Architecture diagram showing your environment (agent, checkout backend, checkout page) connecting to Amazon Bedrock AgentCore (payments API, Identity, buyer approval widget, telemetry) and your wallet or PSP, with money moving from the provider to you outside AWS" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: AgentCore payments architecture and how it interacts with related Amazon Bedrock AgentCore services&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;Let’s look at some of the key features of AgentCore payments for traditional commerce use cases.&lt;/p&gt; 
-&lt;h3 id="payment-intent"&gt;Payment intent&lt;/h3&gt; 
-&lt;p&gt;A &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce-create-intent.html" target="_blank" rel="noopener"&gt;payment intent&lt;/a&gt; is one record for one purchase. When the buyer is ready to check out, your agent’s checkout tool creates the payment intent from the cart, using prices from your catalog. The tool is your code, not the model, and it returns only the intent ID and status to the agent. The intent then tracks the purchase through approval, payment, and capture, whichever payment provider you use. The buyer enters their card or other payment details directly in the payment provider’s own hosted payment form, or signs in to their wallet (such as Amazon Pay) so those details never pass through the agent.&lt;/p&gt; 
-&lt;h3 id="policy-guardrails-on-the-agents-tools"&gt;Policy guardrails on the agent’s tools&lt;/h3&gt; 
-&lt;p&gt;For another layer of defense, put &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html" target="_blank" rel="noopener"&gt;AgentCore policy&lt;/a&gt; in front of your agent’s payment tools. These are tools you write for your agent, such as a buy tool that hands the cart to your backend. These tools call AgentCore payments, so your agent doesn’t need its own payment provider integration. Your agent reaches them through AgentCore gateway, a capability of Amazon Bedrock AgentCore, where a Cedar policy checks each call before it runs. For example, you can cap how many of an item one order can buy.&lt;/p&gt; 
-&lt;p&gt;AgentCore policy can &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-natural-language.html" target="_blank" rel="noopener"&gt;draft a rule from a sentence&lt;/a&gt;, and you review the draft before you attach it. For example, “Don’t allow anyone to buy more than 10 of an item in one order” becomes:&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-auto"&gt;forbid (
-  principal,
-  action == AgentCore::Action::"store___buy",
-  resource == AgentCore::Gateway::"&amp;lt;your gateway ARN&amp;gt;"
-)
-when { context.input has quantity &amp;amp;&amp;amp; context.input.quantity &amp;gt; 10 };&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;Policy only sees calls that go through the gateway, so give the agent’s role access to the gateway only. Policy sets the rules for the calls, and the buyer’s approval then fixes the amount for each purchase.&lt;/p&gt; 
-&lt;h3 id="buyer-approval-widget"&gt;Buyer approval widget&lt;/h3&gt; 
-&lt;p&gt;Agents are non-deterministic, and trust is one of a merchant’s most important assets. Amazon Bedrock AgentCore payments provides a hosted approval step where the buyer approves what they want to buy. The widget shows the buyer the merchant, the total, and the item count before you charge anything. After your agent’s checkout tool creates the payment intent, the buyer approves it. The approval runs outside the agent’s control, and AgentCore payments signs and stores it as a payment mandate. Your merchant backend, not the agent, requests the approval link and sends it only to the buyer’s page.&lt;/p&gt; 
-&lt;p&gt;The approval link opens a widget hosted by AgentCore, embedded in your checkout page or chat UI in the buyer’s browser. This widget reads the merchant, the total, and the item count from the stored payment intent, so neither the agent nor the merchant’s page can change the details shown inside the widget. The approval ends in one of three fixed outcomes: confirmed, rejected, or expired. The buyer confirms by choosing Approve in the widget. Only a confirmed approval for the current cart lets the payment start.&lt;/p&gt; 
-&lt;p&gt;AgentCore payments also adds guards that make it harder for your agent, or any other automated client, to approve on the buyer’s behalf. Each link works for one payment intent version. It binds to the first page that opens it and expires if the buyer doesn’t open it within 5 minutes. The widget detects and refuses automated browsers, and AWS WAF Bot Control blocks known bots before they reach it. The Approve button waits until the buyer has seen the terms. AWS CloudTrail records each &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt; call, so you can see which IAM principal asked for each link.&lt;/p&gt; 
-&lt;p&gt;These checks make a self-approval much harder, but they don’t prove that a person clicked. Treat the approval as a record of the terms that the link holder accepted.&lt;/p&gt; 
-&lt;h4 id="in-the-implementation-how-the-approval-link-resists-copying-and-replay"&gt;In the implementation: how the approval link resists copying and replay&lt;/h4&gt; 
-&lt;ul&gt; 
- &lt;li&gt;The approval token sits after the &lt;code&gt;#&lt;/code&gt; in the URL. Browsers don’t send that part to servers, so it stays out of your logs and AgentCore payments keeps only a SHA-256 hash of it.&lt;/li&gt; 
- &lt;li&gt;The &lt;code&gt;parentOrigin&lt;/code&gt; you pass to &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt; becomes the widget’s &lt;code&gt;frame-ancestors&lt;/code&gt; policy, the browser rule that lists which sites can embed a page. Another site can’t embed the widget, even with a copied link.&lt;/li&gt; 
- &lt;li&gt;A second Approve on the same session creates no second mandate. If your backend requests a new link for the same intent with a new &lt;code&gt;clientToken&lt;/code&gt;, the old session closes.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-2.png" alt="Screenshot of the AnyCompany shopping assistant with the hosted buyer approval widget showing the merchant, four items, and a $141.52 total before checkout" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 2: The &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-buyer-approval.html" target="_blank" rel="noopener"&gt;hosted buyer approval&lt;/a&gt; widget showing the merchant, item count, and total before the buyer approves checkout&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h3 id="signed-mandates-that-gate-every-payment"&gt;Signed mandates that gate every payment&lt;/h3&gt; 
-&lt;p&gt;A mandate is a signed record of what the buyer approved. When the buyer approves, AgentCore payments signs the mandate as an ES256 JSON Web Signature (JWS) from its own stored copy of the payment intent. The mandate binds the merchant, the amount, the payment intent, and a hash of the cart, so any change to the line items breaks the match. AgentCore payments stores the mandate and checks it before any payment starts. Starting the payment (&lt;code&gt;InitiatePaymentIntent&lt;/code&gt;) fails unless a confirmed, unexpired mandate matches the current cart.&lt;/p&gt; 
-&lt;p&gt;Neither the agent nor the checkout backend can create or change a mandate. The mandate does not leave AgentCore payments. The approval expires 15 minutes after the buyer approves, so an old approval can’t start a payment later.&lt;/p&gt; 
-&lt;h4 id="in-the-implementation-mandate-binding"&gt;In the implementation: mandate binding&lt;/h4&gt; 
-&lt;p&gt;The cart hash covers each line item’s SKU, quantity, and amount, plus the total and the merchant. AgentCore payments checks it twice: before &lt;code&gt;InitiatePaymentIntent&lt;/code&gt; starts the provider session, and again before &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt; moves money. If the cart changed or the approval expired in between, the call fails before it reaches your payment provider.&lt;/p&gt; 
-&lt;h2 id="challenges"&gt;Challenges&lt;/h2&gt; 
-&lt;p&gt;To build capabilities that work for agent developers, the team mapped out key challenges and questions merchants face when adding checkout to their own shopping agent.&lt;/p&gt; 
-&lt;h3 id="what-if-a-prompt-injection-changes-the-cart"&gt;What if a prompt injection changes the cart?&lt;/h3&gt; 
-&lt;p&gt;Say a product review on the page tells the agent to add a second item, or to raise the quantity. The agent can put whatever it likes into the cart. But the buyer sees the new total and item count in the widget before you charge anything, and the approval binds to that version of the intent. If a Cedar policy sits in front of the agent’s tools, a forbid rule can also stop the call before the intent exists, for example an order for more than 10 of one item.&lt;/p&gt; 
-&lt;p&gt;This diagram explains how the buyer approval and the payment intent move together. &lt;code&gt;InitiatePaymentIntent&lt;/code&gt; runs only when a signed mandate is confirmed for the current intent version. A rejected or expired approval, a new intent, or a cart change needs a new approval from the buyer.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-3.png" alt="Diagram of buyer approval states (required, in progress, confirmed, rejected or expired) and payment intent states (created, initiated, authorized, captured), with a signed mandate gating the move to initiated" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 3: How buyer approval and the payment intent move together, with a signed mandate gating the start of payment&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h3 id="how-does-my-agent-complete-a-buyers-checkout-journey"&gt;How does my agent complete a buyer’s checkout journey?&lt;/h3&gt; 
-&lt;p&gt;The following diagram shows the buyer’s checkout journey and which calls your agent and your merchant backend make. The model only ever talks to your tools. Your checkout tool turns the cart into a payment intent and hands the intent ID to your merchant backend. From there the backend drives steps that touch money, and it runs the deterministic code, with no model in it. The approval link and payment provider’s interface are surfaced on the buyer’s browser.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-4.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-4.png" alt="Sequence diagram of the checkout journey across the buyer, shopping agent, agent tools, checkout backend, checkout page SDK, AgentCore payments, and the wallet or PSP, from the buy request through create, approve, initiate, authorize, and capture" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 4: The buyer checkout journey and which calls the agent and the merchant backend make&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h3 id="how-do-i-securely-store-my-credentials"&gt;How do I securely store my credentials?&lt;/h3&gt; 
-&lt;p&gt;You store your payment service provider or wallet credentials once, as a payment credential provider in AgentCore identity. The token vault keeps them in AWS Secrets Manager, or in your own Secrets Manager secret if you prefer. When the checkout backend calls &lt;code&gt;InitiatePaymentIntent&lt;/code&gt;, &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt;, or &lt;code&gt;CapturePaymentIntent&lt;/code&gt;, AgentCore payments retrieves the credentials for that connector and calls the payment service provider or wallet provider itself. The keys don’t pass through the agent or the buyer’s browser.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-5.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-5.png" alt="Diagram showing PSP and wallet credentials stored in AgentCore identity, with the shopping agent and checkout code on separate IAM roles and neither the agent nor the buyer approval widget holding PSP keys or card data" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 5: Where payment credentials live and the boundaries that keep PSP keys and card data away from the agent&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h3 id="how-do-i-audit-my-agents-actions-and-measure-checkout-success"&gt;How do I audit my agent’s actions and measure checkout success?&lt;/h3&gt; 
-&lt;p&gt;&lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-observability.html" target="_blank" rel="noopener"&gt;AgentCore payments&lt;/a&gt; publishes metrics, logs, and spans to Amazon CloudWatch in your account, so you don’t need to instrument your code. When there is a payment intent or a buyer approval changes status, the service writes one log event and increments &lt;code&gt;PaymentIntentCount&lt;/code&gt; or &lt;code&gt;BuyerApprovalCount&lt;/code&gt;. Both metrics carry the status, the connector, and the capture strategy as dimensions. Together, they give you the checkout funnel. You can see how many intents your agent created, how many buyers approved, rejected, or let the approval expire, and how many payments were captured. &lt;code&gt;TransactionCount&lt;/code&gt; and &lt;code&gt;SpendAmount&lt;/code&gt; cover the calls that moved money, broken down by connector and currency.&lt;/p&gt; 
-&lt;p&gt;To follow a single purchase, turn on &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-payments-metrics.html" target="_blank" rel="noopener"&gt;AgentCore observability&lt;/a&gt; . Each payment intent call then produces a span tagged with the payment intent ID, so you can trace one purchase from &lt;code&gt;CreatePaymentIntent&lt;/code&gt; to the last capture. AWS CloudTrail records each &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt; call as a data event, which shows which principal asked for each approval link.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-6.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-6.png" alt="Diagram linking the signed mandate (consent), the payment intent (record), and telemetry (metrics, logs, and traces) by one payment intent ID, built on Amazon Bedrock AgentCore, Amazon CloudWatch, AWS CloudTrail, and AWS KMS" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 6: How the signed mandate, payment intent, and telemetry connect through one payment intent ID&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h3 id="trust-in-depth"&gt;Trust in depth&lt;/h3&gt; 
-&lt;p&gt;Amazon Bedrock AgentCore payments was built with multiple &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-security-best-practices.html" target="_blank" rel="noopener"&gt;layers of defense&lt;/a&gt; in mind to help the agent safely execute with deterministic guardrails. If a model gets past one guardrail, the next one still stops an unsafe or unapproved operation. The layers limit what the agent can do and leave money movement to your deterministic backend.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-7.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-7.png" alt="Diagram dividing responsibilities among the agent’s tools (CreatePaymentIntent, GetPaymentIntent), the merchant backend (CreateBuyerApprovalUrl, InitiatePaymentIntent, AuthorizePaymentIntent, CapturePaymentIntent, CancelPaymentIntent), and AgentCore, which hosts the buyer approval widget and enforces the userId, mandate, and credential rules" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 7: How payment operations divide across the agent’s tools, the merchant backend, and Amazon Bedrock AgentCore&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h4 id="your-payment-provider-or-wallet-credentials-do-not-leave-agentcore"&gt;Your payment provider or wallet credentials do not leave AgentCore&lt;/h4&gt; 
-&lt;p&gt;AgentCore payments reads your keys from AgentCore identity only when it calls your payment provider. Payment intent API doesn’t return them.&lt;/p&gt; 
-&lt;h4 id="the-buyers-payment-details-do-not-pass-through-the-agent"&gt;The buyer’s payment details do not pass through the agent&lt;/h4&gt; 
-&lt;p&gt;The buyer enters a card, wallet, or other payment method in your payment provider’s own form, or signs in to their wallet on your checkout page. Those details go straight from the buyer’s browser to the payment provider. AgentCore payments stores only the payment provider’s payment reference, and your agent sees only the payment intent ID and its status. If a buyer pastes a card number into the chat anyway, have your chat frontend strip it before the model or any memory store sees it.&lt;/p&gt; 
-&lt;h4 id="the-agent-cant-change-the-amount-or-the-payment-method"&gt;The agent can’t change the amount or the payment method&lt;/h4&gt; 
-&lt;p&gt;The buyer approves a specific merchant and total, and the mandate binds a hash of the cart. You can’t edit a payment intent after you create it. If the cart changes, you create a new intent and get a new approval. &lt;code&gt;InitiatePaymentIntent&lt;/code&gt; fails unless the approval matches the current version. Payment intent calls don’t accept a payment method, so the agent can’t swap in a different card. At capture time, AgentCore payments checks that the captured, pending, and requested amounts together stay within the authorized amount before it calls the payment provider. For a saved payment method, each charge stops at the limit the buyer approved.&lt;/p&gt; 
-&lt;h4 id="every-call-leaves-an-audit-trail"&gt;Every call leaves an audit trail&lt;/h4&gt; 
-&lt;p&gt;The Policy guardrails section earlier covers the checks at the gateway. AWS CloudTrail records every AgentCore payments call with the IAM principal that made it, including each &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt; as a data event. Status-change logs and spans tagged with the payment intent ID let you trace a purchase from the first tool call to the last capture.&lt;/p&gt; 
-&lt;h4 id="what-stops-each-event"&gt;What stops each event&lt;/h4&gt; 
-&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
- &lt;tbody&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Event&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;What stops it&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;A prompt injection changes the cart&lt;/td&gt; 
-   &lt;td&gt;The buyer sees the merchant and total before approving. The mandate binds a hash of the cart, and the payment won’t start if the cart changed.&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;The agent approves its own purchase&lt;/td&gt; 
-   &lt;td&gt;You keep the approval link out of the agent’s tools. The widget refuses automated and headless browsers and self-identified AI agents, and AWS WAF Bot Control blocks known bots.&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Someone copies the approval link&lt;/td&gt; 
-   &lt;td&gt;The first page to open it claims the session, and only your page can embed it. An unopened link expires 5 minutes after you create it.&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;An old approval is reused&lt;/td&gt; 
-   &lt;td&gt;The approval expires 15 minutes after the buyer approves, and a second Approve creates no second mandate.&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;The agent’s credentials leak&lt;/td&gt; 
-   &lt;td&gt;The agent does not hold payment provider keys, and its IAM role can’t start or capture a payment.&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;One buyer’s agent acts for another buyer&lt;/td&gt; 
-   &lt;td&gt;Each intent belongs to the &lt;code&gt;userId&lt;/code&gt; that created it. You set &lt;code&gt;userId&lt;/code&gt; from the signed-in session, not from model output.&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;A retry charges twice&lt;/td&gt; 
-   &lt;td&gt;Captures are idempotent on &lt;code&gt;clientToken&lt;/code&gt;, and the amount check runs before capture.&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;A purchase exceeds your limit&lt;/td&gt; 
-   &lt;td&gt;A Cedar forbid rule at the gateway blocks the call. The buyer’s approved total and the save-and-reuse limit cap the charge.&lt;/td&gt; 
-  &lt;/tr&gt; 
- &lt;/tbody&gt; 
-&lt;/table&gt; 
-&lt;h3 id="what-your-agent-can-and-cannot-touch"&gt;What your agent can and cannot touch&lt;/h3&gt; 
-&lt;p&gt;&lt;strong&gt;Your agent can:&lt;/strong&gt;&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Create a payment intent through its checkout tool, from a cart priced by your catalog.&lt;/li&gt; 
- &lt;li&gt;Read an intent’s status.&lt;/li&gt; 
- &lt;li&gt;Cancel an intent before the payment starts.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;&lt;strong&gt;Your agent can’t:&lt;/strong&gt;&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;See your payment service provider or wallet keys.&lt;/li&gt; 
- &lt;li&gt;See the buyer’s payment details.&lt;/li&gt; 
- &lt;li&gt;Create or change a mandate.&lt;/li&gt; 
- &lt;li&gt;Start a payment without a confirmed approval for the current cart.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;In this approach, we recommend these practices to enforce these layers of defense:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;&lt;strong&gt;Give the agent and the checkout &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-iam-roles.html#payments-iam-checkout" target="_blank" rel="noopener"&gt;backend separate IAM roles&lt;/a&gt; –&lt;/strong&gt;&amp;nbsp;The agent’s role allows creating, reading, and canceling intents through its tools. &lt;code&gt;CreateBuyerApprovalUrl&lt;/code&gt;, &lt;code&gt;InitiatePaymentIntent&lt;/code&gt;, &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt;, and &lt;code&gt;CapturePaymentIntent&lt;/code&gt; belong to the backend. 
-  &lt;ol type="1"&gt; 
-   &lt;li&gt;Your agent’s tools get the operations that set up a purchase and report on it. The agent calls a tool, and the tool code calls AgentCore payments. Run the tools in your own code, for example an AWS Lambda function behind AgentCore gateway. Don’t give the agent runtime role any payment permissions.&lt;/li&gt; 
-   &lt;li&gt;Your merchant backend gets the operations that get buyer approval, start checkout, and move money. The agent never calls the backend. It hands the buyer off to your checkout page with the payment intent ID, and your checkout page calls the backend.&lt;/li&gt; 
-  &lt;/ol&gt; &lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Tie each agent session to one buyer –&lt;/strong&gt;&amp;nbsp;Each intent belongs to the &lt;code&gt;userId&lt;/code&gt; that created it, and AgentCore payments rejects calls from any other &lt;code&gt;userId&lt;/code&gt;. Pass the signed-in buyer’s ID, not one the model picks, so a hallucinated &lt;code&gt;userId&lt;/code&gt; can’t reach another buyer’s intents.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Keep the approval link away from the agent –&lt;/strong&gt;&amp;nbsp;Your backend sends the link only to the checkout page, not to the agent. Block approval URLs from the agent’s browser and HTTP tools. Apply security best practices and keep approval and money movement in your merchant backend.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Build the cart from your catalog, not from model output –&lt;/strong&gt;&amp;nbsp;AgentCore payments checks that the line items, plus any shipping, tax, and discount, add up to the total. Your catalog is the source of truth for prices.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Put AgentCore policy in front of the agent’s payment tools –&lt;/strong&gt;&amp;nbsp;A Cedar forbid rule caps what any single call can request. Let the agent reach its payment tools only through the gateway, and try new rules in &lt;code&gt;LOG_ONLY&lt;/code&gt; mode first.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Check status on your server before you fulfill –&lt;/strong&gt;&amp;nbsp;The SDK result comes from the buyer’s browser, so confirm it on your server. Call &lt;code&gt;GetPaymentIntent&lt;/code&gt; and confirm &lt;code&gt;CAPTURED&lt;/code&gt;, or &lt;code&gt;AUTHORIZED&lt;/code&gt; for a hold, before you ship anything.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Limit your tools to narrowing what the buyer approved –&lt;/strong&gt;&amp;nbsp;A tool can lower a limit or drop an item, but no tool the model calls should raise an amount, add an item, or approve anything. Anything that widens the purchase goes back through a new payment intent and a new approval.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;h2 id="getting-started-with-amazon-bedrock-agentcore-payments"&gt;Getting started with Amazon Bedrock AgentCore payments&lt;/h2&gt; 
-&lt;p&gt;To get started, see the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-prerequisites.html" target="_blank" rel="noopener"&gt;prerequisites&lt;/a&gt; in the developer guide. You can set up and use AgentCore payments through multiple interfaces:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;AWS SDK for Python (Boto3) and other languages.&lt;/li&gt; 
- &lt;li&gt;AWS Management Console.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://github.com/aws/bedrock-agentcore-sdk-python" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore SDK&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;AgentCore payments open source GitHub samples for learning.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;The following section highlights code snippets that demonstrate the process of setting up and using Amazon Bedrock AgentCore payments.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-8.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-8.png" alt="Eight-step payment flow: create intent, request approval, buyer approval, approval check, initiate payment, buyer pays, authorize, and capture" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 8: The eight steps of an AgentCore payments checkout, from creating the intent to capturing the funds&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h3 id="payment-processing"&gt;Payment processing&lt;/h3&gt; 
-&lt;p&gt;In this example, your agent has a checkout tool that creates the payment intent. Your merchant backend runs the rest of the code samples.&lt;/p&gt; 
-&lt;h3 id="creating-a-payment-intent"&gt;Creating a payment intent&lt;/h3&gt; 
-&lt;p&gt;With credentials and a connector set up, you’re ready to create a payment intent. A payment intent has the following lifecycle.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-9.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-9.png" alt="Payment intent lifecycle across created, buyer approval confirmed, initiated, payment out, authorized, and captured, split into a buyer-approval phase and a payment phase with INSTANT and FUTURE notes" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 9: The payment intent lifecycle, from buyer approval through authorize and capture&lt;/p&gt;
-&lt;/div&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-auto"&gt;# python -m pip install --upgrade bedrock-agentcore boto3
-from bedrock_agentcore.payments import PaymentManager
- 
-PAYMENT_MANAGER_ARN = "&amp;lt;your payment manager ARN&amp;gt;"
-USER_ID = "&amp;lt;signed-in buyer ID&amp;gt;"  # Resolve from the authenticated session.
- 
-payments = PaymentManager(
-    payment_manager_arn=PAYMENT_MANAGER_ARN,
-    region_name="us-east-1",
-)
- 
-# Step 1: Called by your agent's checkout tool using trusted catalog prices.
-# Persist client_token before the first call; reuse it for the same create.
-def create_intent(client_token):
-    intent = payments.create_payment_intent(
-        payment_connector_id="&amp;lt;your payment connector ID&amp;gt;",
-        capture_strategy="FUTURE", # INSTANT | FUTURE | SETUP
-        checkout_details={
-            "merchant": {
-                "name": "Example Store",
-                "website": "https://shop.example.com",
-            },
-            "lineItems": [
-                {
-                    "sku": "TRAIL-SHOE-42",
-                    "quantity": 1,
-                    "amount": {"value": "42.00", "currency": "USD"},
-                },
-            ],
-            "totalAmount": {"value": "42.00", "currency": "USD"},
-            "amountMode": "EXACT", # EXACT | UPTO
-            "returnUrl": "https://shop.example.com/checkout/return",
-        },
-        user_id=USER_ID,
-        client_token=client_token,
-    )
-    return intent["paymentIntentId"]&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;Each intent has a fixed version, and the buyer’s approval binds to that version. If the cart changes, the checkout tool creates a new payment intent, which needs a new approval. This keeps your agent from getting approval for one cart and charging for another.&lt;/p&gt; 
-&lt;h3 id="collect-buyer-approval"&gt;Collect buyer approval&lt;/h3&gt; 
-&lt;p&gt;After your agent has set up a cart and the user is ready to check out, create the approval URL and mount the widget with the Buyer Approval SDK. The buyer approval widget will collect buyer authorization from the buyer.&lt;/p&gt; 
-&lt;p&gt;We provide a Buyer Approval SDK which can be installed with&lt;/p&gt; 
-&lt;p&gt;&lt;code&gt;npm install @aws/buyer-approval-sdk-agentcore-payments&lt;/code&gt;.&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-auto"&gt;# Step 2: Backend only. Send the link to the buyer's page, not the model.
-def request_approval(intent_id, client_token):
-    result = payments.create_buyer_approval_url(
-        payment_intent_id=intent_id,
-        parent_origin="https://shop.example.com",
-        user_id=USER_ID,
-        client_token=client_token,
-    )
-    return result["buyerApprovalUrl"]
- 
- 
-# Step 4: Confirm approval on the backend after the browser widget completes.
-def approval_confirmed(intent_id):
-    intent = payments.get_payment_intent(
-        payment_intent_id=intent_id,
-        user_id=USER_ID,
-    )
-    return intent["buyerApprovalStatus"] == "BUYER_APPROVAL_CONFIRMED"&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;You then show this buyer authorization URL to the buyer with the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-buyer-approval.html" target="_blank" rel="noopener"&gt;Buyer Approval SDK&lt;/a&gt;, which mounts the widget so the buyer can approve. The widget refuses browsers that report automation control and headless browsers, and the Approve button waits until the buyer has seen the terms. These checks make it harder for an agent to approve its own purchase, but they don’t prove that a person clicked.&lt;/p&gt; 
-&lt;h3 id="authorize-and-capture-the-payment"&gt;Authorize and capture the payment&lt;/h3&gt; 
-&lt;p&gt;The payment intent has &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce.html#payments-agentic-commerce-capture-strategies" target="_blank" rel="noopener"&gt;three capture strategies&lt;/a&gt; today. For more details, see the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce-authorize-capture.html" target="_blank" rel="noopener"&gt;authorize and capture documentation&lt;/a&gt;:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;code&gt;INSTANT&lt;/code&gt;: The intent will request the buyer to pay now and collect the funds. This is what most agents will use when a buyer is ready to purchase an item.&lt;/li&gt; 
- &lt;li&gt;&lt;code&gt;FUTURE&lt;/code&gt;: Authorize at checkout, but capture later during a delayed fulfillment. This supports pre-orders that are launching very soon, or charge later when it’s fulfilled.&lt;/li&gt; 
- &lt;li&gt;&lt;code&gt;SETUP&lt;/code&gt;: Save a payment method for later charging. At launch, this works with Stripe.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;After the buyer completes payment in your payment service provider or wallet form, your checkout backend calls &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt;. With &lt;code&gt;INSTANT&lt;/code&gt;, your payment service provider or wallet captures the funds and the intent moves to &lt;code&gt;CAPTURED&lt;/code&gt;. With &lt;code&gt;FUTURE&lt;/code&gt;, your payment service provider or wallet holds the funds and the intent moves to &lt;code&gt;AUTHORIZED&lt;/code&gt;. Call &lt;code&gt;CapturePaymentIntent&lt;/code&gt; when you fulfill the order. Before you start fulfillment, call &lt;code&gt;GetPaymentIntent&lt;/code&gt;. Confirm that the intent is &lt;code&gt;CAPTURED&lt;/code&gt;, or &lt;code&gt;AUTHORIZED&lt;/code&gt; for a hold you’ll capture later.&lt;/p&gt; 
-&lt;h4 id="in-the-implementation-retries-and-concurrent-captures"&gt;In the implementation: retries and concurrent captures&lt;/h4&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Before a capture reaches your payment provider, AgentCore payments checks that the captured, pending, and requested amounts together don’t exceed the authorized amount.&lt;/li&gt; 
- &lt;li&gt;It then reserves the capture with a conditional write. The write succeeds only if nothing else changed the intent since it was read, so a second capture running at the same time fails with a &lt;code&gt;ConflictException&lt;/code&gt; before it reaches the provider.&lt;/li&gt; 
- &lt;li&gt;&lt;code&gt;InitiatePaymentIntent&lt;/code&gt; and &lt;code&gt;AuthorizePaymentIntent&lt;/code&gt; send your payment provider an idempotency key derived from the payment intent. The provider uses this key to recognize a repeated request. A retry after a timeout returns the stored result instead of making a second provider call.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-10.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-10.png" alt="Eight-step SETUP intent flow with Stripe: SETUP intent, pre-approve, initiate setup, save the card, confirm saved, buyer is away, charge later, and outcome" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 10: How a SETUP intent saves a payment method and charges it later within the approved ceiling, at launch for Stripe&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;The preceding figure shows how a SETUP intent will work in the payment intent lifecycle, at launch for Stripe.&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-auto"&gt;# Step 5: Backend only, after confirmed approval.
-def initiate(intent_id, client_token):
-    result = payments.initiate_payment_intent(
-        payment_intent_id=intent_id,
-        user_id=USER_ID,
-        client_token=client_token,
-    )
-    # Deliver the structured provider data to your checkout UI, not the model.
-    return result["partnerIntentData"]
- 
- 
-# Step 7: Backend only, after the buyer completes the provider's checkout.
-# Pass the matching provider callback when required; otherwise leave it None.
-def authorize(intent_id, client_token, partner_callback_result=None):
-    return payments.authorize_payment_intent(
-        payment_intent_id=intent_id,
-        user_id=USER_ID,
-        client_token=client_token,
-        partner_callback_result=partner_callback_result,
-    )
- 
- 
-# Step 8: Backend only. For this FUTURE flow, capture at fulfillment.
-# A retry must reuse the same token and request. None requests the remainder.
-def capture(intent_id, client_token, amount=None):
-    return payments.capture_payment_intent(
-        payment_intent_id=intent_id,
-        user_id=USER_ID,
-        client_token=client_token,
-        capture_amount=(
-            {"value": amount, "currency": "USD"} if amount is not None else None
-        ),
-    )&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;Clean up the resources after use, and see &lt;a href="https://aws.amazon.com/bedrock/agentcore/pricing/" target="_blank" rel="noopener"&gt;AgentCore pricing&lt;/a&gt; for more details on cost.&lt;/p&gt; 
-&lt;h2 id="how-partners-and-customers-are-putting-agentcore-payments-to-work"&gt;How partners and customers are putting AgentCore payments to work&lt;/h2&gt; 
-&lt;p&gt;AWS Partners and customers are integrating with AgentCore payments to provide these capabilities to merchants.&lt;/p&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“With the &lt;a href="https://www.aboutamazon.com/news/aws/aws-agentic-shopping-assistant-retailers" target="_blank" rel="noopener"&gt;Agentic Shopping Assistant on AWS,&lt;/a&gt; shoppers can already search by text, image or voice, get personalized recommendations, and build a cart in one conversation. Amazon Bedrock AgentCore payments helps retailers bring checkout into that same conversation. The shopper confirms the order total in a hosted approval step and enters payment details in the payment provider’s secure form, so those details don’t pass through the agent. Retailers get this without building a separate integration for each payment provider. It’s a faster path from an assistant that recommends products to one shoppers can buy from.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Vince Koh, Worldwide Head of Digital Commerce, AWS&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“We are excited to collaborate with AWS as a launch partner for Amazon Bedrock AgentCore payments. This innovation simplifies payment integration through a unified API supporting three payment strategies – INSTANT, FUTURE, and SETUP – while bringing enterprise-grade security through IAM-based credential delegation and secure secrets management. At Quantiphi, we have leveraged this capability as part of our solution suite, thus enabling AI agents to move beyond recommendations to securely execute authorized transactions. Beyond traditional e-commerce, this opens up exciting possibilities for micro-transactions, pay-per-use services, in-agent purchases, and seamless monetization of AI-driven experiences. Together with AWS, we are bringing the future of secure, scalable, and autonomous commerce to our customers.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Sanchit Jain, Global AWS Field Technical Leader, Quantiphi.&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“Shoppers shouldn’t have to leave the experience that helped them find the right product just to buy it. By bringing AgentCore payments into the Zoovu Product Discovery Platform, we’re closing that gap for good. For the first time, Zoovu can guide buyers from the first question, through a confident comparison, all the way to a completed purchase in a single, seamless journey. We’re thrilled to work with AWS to make agentic commerce real for the world’s leading brands and retailers.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Jonathan Taylor, CEO, Zoovu&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“The next evolution of agentic commerce isn’t just helping shoppers discover the right products, it’s enabling them to act on those recommendations. An agent is only as good as what it retrieves, and Algolia’s retrieval intelligence puts the most relevant products in front of it, in context and in real time. By pairing that with Amazon Bedrock AgentCore payments, we’re helping retailers bridge the gap between product discovery and purchase, creating a more seamless path to conversion. As a design partner, we’re working with AWS to make these experiences possible while giving retailers the flexibility to use their existing payment providers and maintain control over their customer relationships.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Etienne Martin, VP of Product, Algolia&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“Agents represent a growing share of e-commerce and Amazon Bedrock AgentCore payments provides resilient payment infrastructure that builds on existing payment partners like Stripe or PayPal while simultaneously removing complexity around reimplementation or integration. E-commerce leaders are leaning in and our savviest customers are already implementing this.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Randall Hunt, CTO, Caylent&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“Supporting more payment methods in AgentCore payments will help buyers and sellers across the ecosystem adopt agentic commerce. In addition, AgentCore payments has natively integrated with AWS SDK, AWS Secrets Manager and Amazon CloudWatch, so organisations can deploy payment-enabled agents securely with readiness for observability from day one.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Dr.&amp;nbsp;Binqi Zhang, Managing Director &amp;amp; AWS Alliance Lead, PwC Australia&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;h2 id="building-with-langchain-and-langgraph"&gt;Building with LangChain and LangGraph&lt;/h2&gt; 
-&lt;p&gt;If you build agents with LangChain or LangGraph, you don’t have to write the payment-intent plumbing yourself. LangChain already ships &lt;code&gt;AgentCorePaymentsMiddleware&lt;/code&gt;, which lets LangChain agents pay for APIs through AgentCore payments, with spending limits enforced by AgentCore rather than by the prompt (&lt;a href="https://www.langchain.com/blog/langchain-agentcore-payments" target="_blank" rel="noopener"&gt;LangChain blog&lt;/a&gt;). LangChain has now added a second middleware, &lt;code&gt;AgentCorePaymentsCheckoutMiddleware&lt;/code&gt; in the &lt;code&gt;langchain-aws package&lt;/code&gt;, which enables accepting payments for agentic commerce with Stripe. You add it to your agent’s middleware list in create_agent, and it takes the agent’s cart through checkout with AgentCore payments and Stripe. The model sends only SKUs and quantities, and your code sets every price. The middleware creates the payment intent and pauses the agent while the buyer approves and pays on your checkout page. After the buyer pays, the payment is authorized with AgentCore, which verifies it with Stripe, and the agent reports the result when your backend resumes it. The agent never holds payment provider keys, card details, or the buyer approval link. The middleware brings its own checkout tools, so your existing tools don’t change; add a checkpointer so the agent can pause during checkout. To get started, see &lt;a href="https://docs.langchain.com/oss/python/integrations/middleware/aws#agentcore-payments-checkout" target="_blank" rel="noopener"&gt;LangChain’s AgentCore payments checkout documentation&lt;/a&gt;.&lt;/p&gt; 
-&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
-&lt;p&gt;Agentic commerce is no longer a glimpse of the future. The agents are ready to reason, discover, and recommend. AgentCore payments bridges the gap to transact with purpose-built infrastructure for payments and takes the payment in the same conversation. With provider-agnostic APIs, credential isolation backed by AgentCore identity, hosted buyer approval, signed mandates, and built-in observability, you can turn an agent that only &lt;em&gt;recommends&lt;/em&gt; into one that &lt;em&gt;transacts&lt;/em&gt; across Amazon Pay, PayPal, and Stripe, in USD and EUR, keeping existing payment relationships and merchant of record arrangements. Integration effort per payment service provider and wallets can reduce from months to days, so you can scale across merchants and payment providers without rebuilding payments each time.&lt;/p&gt; 
-&lt;p&gt;For merchants, you meet buyers on the new conversational storefront and capture agent-driven demand, while keeping control over disputes, fraud, and chargebacks. For ISVs and consulting partners looking to integrate agentic payments, it’s a purpose-built managed service for agentic checkout in the same conversation, turning payments from a months-long cost center into a differentiator you can take to market in days.&lt;/p&gt; 
-&lt;p&gt;AgentCore payments for traditional commerce is available. Start building agents that can check out within a conversation with an agent that you can trust. Explore the hands-on learning resources from the open source GitHub samples.&lt;/p&gt; 
-&lt;h2 id="resources-to-learn-more"&gt;Resources to learn more&lt;/h2&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/agentcore-payments-now-supports-agentic-commerce-with-stripe-paypal-and-amazon-pay/" target="_blank" rel="noopener"&gt;AgentCore payments launch blog post&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://github.com/awslabs/agentcore-samples/tree/main/01-features/08-agents-that-transact/agentic-commerce" target="_blank" rel="noopener"&gt;AgentCore payments GitHub samples&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce.html" target="_blank" rel="noopener"&gt;AgentCore payments documentation&lt;/a&gt;.&lt;/li&gt; 
- &lt;li&gt;&lt;a href="https://github.com/aws/bedrock-agentcore-sdk-python" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore SDK&lt;/a&gt;.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;h3 id="acknowledgements"&gt;Acknowledgements&lt;/h3&gt; 
-&lt;p&gt;Amogha Subramanya D A, Bhavya Gupta, Aanchal Arora, Khusbu Mishra from AgentCore payments engineering. Sudhir Gupta, Veena Vasudevan, Kalyani Koppisetti from AWS Partners. Dave Connelly, Anil Nadiminti, Joel Ponukumatla, Madhavi Evana, Samuel KK for Github samples.&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-11.png" alt="WenChuan Lee" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;WenChuan Lee&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;WenChuan is a Senior Software Development Engineer at AWS specializing in payments, fraud and massively distributed systems that operate on a global scale. From building CLIs, simplifying agentic development to modernizing monolithic systems, he focuses on building for the customer. With over a decade of experience solving problems at Amazon for retail payments, he is currently engineering foundational AI services that help builders develop agentic applications at scale. Out of work, he enjoys tinkering with DIY, smart home automation, and actively mentors junior engineers growing into their next level.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-12.png" alt="Madhu Samhitha Vangara" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Madhu Samhitha Vangara&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Madhu is a Worldwide Generative AI Specialist Solution Architect at AWS, focusing on agentic AI go-to-market for Amazon Bedrock AgentCore and Strands Agents. She brings a deep understanding of enterprise business value, with previous industry experience at Juniper Networks, VMware, Barclays, and IGCAR. She translates emerging AI capabilities and research into measurable outcomes for customers. She is a speaker at AI conferences such as AWS re:Invent, NVIDIA GTC, and AI Summit, where she specializes in multi-agent systems, agent observability, large language models (LLMs), partner network, and production-grade agentic AI. She holds a master’s in computer science from UMass Amherst. Outside work, she’s a trained Indian classical dancer and an art enthusiast.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/08/ML-22380-13.png" alt="Anubhav Mangal" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Anubhav Mangal&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Anubhav is a Principal Product Manager at Amazon Web Services with Amazon Bedrock AgentCore, and was formerly Sr.&amp;nbsp;Manager, Product Management at AWS Marketplace. He has spent his career in technology and consulting across India and the US. He has a Masters in Computer Science and a Masters in Business Administration. Outside of work, he enjoys reading fiction, hiking, baking, and follows soccer and Formula One.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>AgentCore payments now supports agentic commerce, with Stripe, PayPal and Amazon Pay</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/agentcore-payments-now-supports-agentic-commerce-with-stripe-paypal-and-amazon-pay/</link>
-		
-		<dc:creator><![CDATA[Preethi C N]]></dc:creator>
-		<pubDate>Wed, 09 Dec 2026 17:59:36 +0000</pubDate>
-				<category><![CDATA[Amazon Bedrock AgentCore]]></category>
-		<category><![CDATA[Announcements]]></category>
-		<category><![CDATA[Intermediate (200)]]></category>
-		<guid isPermaLink="false">47980a944781f144d25d6be462e45e4684d23192</guid>
-
-					<description>AgentCore payments, a capability of Amazon Bedrock AgentCore, now supports agentic commerce. Merchants can build shopping agents that complete a sale inside a chat window, with Stripe, PayPal, and Amazon Pay at launch, while the buyer approves every charge.</description>
-										<content:encoded>&lt;p&gt;Last week at AWS re:Invent, we expanded AgentCore payments, a capability of Amazon Bedrock AgentCore, to support agentic commerce. AgentCore payments has been generally available since August for agents that pay for APIs, Model Context Protocol (MCP) servers and content. Now merchants, software companies and their partners can build shopping agents that complete a sale inside a chat window, with Stripe, PayPal and Amazon Pay at launch. The buyer approves every charge, and AgentCore payments makes sure the agent can’t change it.&lt;/p&gt; 
-&lt;p&gt;Online shopping is becoming a conversation. Instead of searching through the websites, shoppers now describe what they want, such as “a floor lamp under $80” or “two movie tickets for Friday night”, and an agent comes back with the right product or service. Retailers are launching shopping assistants on their own sites and apps, ticketing platforms are letting fans pick seats by chat or voice, and software providers are adding agents to the storefronts they power. &lt;a href="https://www.forrester.com/blogs/predictions-2027-digital-commerce-enters-its-post-click-era/" target="_blank" rel="noopener"&gt;Forrester&lt;/a&gt; expects one in three commerce service providers to launch agentic commerce platforms in 2027.&lt;/p&gt; 
-&lt;p&gt;But most shopping agents today aren’t able to close the sales after recommending the right products. When the buyer is ready to pay, the agent sends them to a separate payment window. The buyer leaves the conversation, re-enters their details, and the experience that felt like talking to a great salesperson turns back into a web form. That handoff happens at the worst possible time. Checkout is already where online stores lose the most sales. About 70 percent of online carts are abandoned before purchase (&lt;a href="https://baymard.com/blog/cart-abandonment-rate" target="_blank" rel="noopener"&gt;Baymard Institute&lt;/a&gt;), and every extra step at checkout gives buyers another reason to leave.&lt;/p&gt; 
-&lt;p&gt;There’s a good reason shopping agents haven’t closed the sale themselves. Letting an agent take payment raises the hardest questions in commerce. How do you know the buyer, not the agent, agreed to the charge? How do you keep payment credentials out of the agent’s reach? How do you stop an agent from spending more than it should? And how do you do all of that across every payment provider your merchants already use, when each integration takes months? Answering them takes payment infrastructure built for agents, where the agent completes the purchase while the buyer stays in control.&lt;/p&gt; 
-&lt;h2 id="from-the-agent-that-finds-the-deal-to-the-agent-that-closes-the-sale"&gt;From the agent that finds the deal to the agent that closes the sale&lt;/h2&gt; 
-&lt;p&gt;With new capabilities in AgentCore payments, the conversation continues through a successful checkout. The merchant’s agent helps the shopper find the product and builds the cart. The shopper reviews that exact cart, approves it, and pays through Stripe, PayPal or Amazon Pay without leaving the conversation. Shoppers get flexible ways to pay, from cards and digital wallets to options like PayPal Pay Later, so merchants can bring the checkout choices their customers already use into the conversation. The agent confirms the order in the same thread.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-1.png" alt="In-chat checkout where a shopping agent builds a cart, the shopper approves it, and pays through Stripe, PayPal, or Amazon Pay without leaving the conversation" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: What AgentCore payments handles for agentic commerce, and the AgentCore capabilities it works with.&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;The sale also doesn’t need to happen all at once. Merchants choose when to charge, and AgentCore payments makes sure the total never exceeds what the shopper approved:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;At checkout: The merchant charges as soon as the shopper approves.&lt;/li&gt; 
- &lt;li&gt;As items ship: The shopper approves the full order once, and the merchant charges when it ships. This works for split shipments, pre-orders, back-ordered items and event tickets.&lt;/li&gt; 
- &lt;li&gt;Later, within a pre-approved amount: The shopper pre-approves purchases up to a set amount, so the merchant can complete the sale later without asking again, for example when an item drops in price. This option is available with Stripe at launch.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;div style="width: 640px;" class="wp-video"&gt;
- &lt;video class="wp-video-shortcode" id="video-146714-1" width="640" height="360" preload="metadata" controls="controls"&gt;
-  &lt;source type="video/mp4" src="https://d2908q01vomqb2.cloudfront.net/artifacts/DBSBlogs/ml-22512/Final+AC+payments+workflow.mp4?_=1"&gt;
- &lt;/video&gt;
-&lt;/div&gt; 
-&lt;p&gt;Figure 2: Agentic checkout with AgentCore payments, from request to confirmed order, without leaving the conversation.&lt;/p&gt; 
-&lt;p&gt;Developers building shopping agents can integrate AgentCore payments into their agent’s workflow on any surface, with the agent and checkout running in their own environment or on AWS. They connect the payment providers they want to support with their own credentials, using the AgentCore Python SDK, CLI, or console. When the shopper is ready to buy, the agent calls a checkout tool that internally creates a payment intent, one record that tracks the purchase from cart to capture. The shopper approves the cart in a hosted approval step, then pays in the payment provider’s own secure form, so card details never touch the agent or the merchant’s systems. You can choose how each payment is captured: immediately, at fulfillment for pre-orders, or by saving the buyer’s payment method for a later charge. Developers use the same AgentCore payments APIs for each supported provider, so adding a provider builds on the integration they already have. With AgentCore policy, merchants can add rules that check each call the agent makes to its tools through AgentCore gateway, a capability of Amazon Bedrock AgentCore, such as blocking checkout for carts above a set amount.&lt;/p&gt; 
-&lt;h2 id="trust-in-depth-enforced-by-the-platform-that-developers-are-already-building-on"&gt;Trust in depth, enforced by the platform that developers are already building on&lt;/h2&gt; 
-&lt;p&gt;Amazon Bedrock AgentCore is the platform to build, connect and optimize agents at scale, with security enforced at the infrastructure layer that agents can’t bypass. AgentCore payments is native to that platform. Every purchase is governed by the same identity, policy and observability controls that govern everything else the agent does. Builders integrate once, and every charge is approved by the shopper, kept within the limits they set, and backed by a signed record of what was agreed.&lt;/p&gt; 
-&lt;p&gt;That gives builders trust at every layer of a transaction:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Know who is acting, and keep secrets out of reach:&lt;/strong&gt; Each agent has its own identity, and it works only with a reference to the purchase. Merchant payment credentials are stored in AgentCore identity, a capability of Amazon Bedrock AgentCore, backed by AWS Secrets Manager, and AgentCore payments calls the payment provider itself, so the keys never pass through the agent or the buyer’s browser. The buyer enters their card or other payment details directly in the payment provider’s own hosted payment form, so those details never pass through the agent.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Bound what the agent can do:&lt;/strong&gt; The agent can suggest a cart, but only the buyer can approve it. If the cart changes, the buyer must approve again. Merchants can also set their own limits, such as a cap on how much any single purchase can be, and AgentCore checks those limits before every payment. With AgentCore policy, merchants add rules checked before every payment action, such as blocking purchases above a set amount.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Observe:&lt;/strong&gt; Metrics, logs and traces flow to AgentCore observability, a capability of Amazon Bedrock AgentCore, with no extra instrumentation, so teams can trace any purchase from cart to close, and see where buyers approve, reject or drop off.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Prove:&lt;/strong&gt; When the buyer approves, AgentCore payments signs a record of exactly what they agreed to: the merchant, item count, and the total. No payment can start without a matching record, and every step is logged, giving merchants an audit trail from approval to capture.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-3.png" alt="AgentCore payments trust layers: agent identity, spending limits, observability, and a signed record of the buyer’s approval" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 3: Every purchase is governed by agent identity, spending limits, observability, and a signed record of the buyer’s approval&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h2 id="built-with-the-leading-payment-providers-that-shoppers-trust"&gt;Built with the leading payment providers that shoppers trust&lt;/h2&gt; 
-&lt;p&gt;We built AgentCore payments in close partnership with the leading payment providers that buyers already trust, starting with Stripe, PayPal and Amazon Pay. Each has been investing in agentic commerce. Stripe developed the Link Wallet for Agents to bring agentic commerce to the 300 million users and more than 1 million businesses on Link, and its optimizations in agentic checkout led to a 42 percent reduction in token consumption. PayPal launched &lt;a href="https://www.paypal.ai/" target="_blank" rel="noopener"&gt;PayPal Agentic Commerce Services&lt;/a&gt; to help AI agents, merchants and consumers interact confidently. Amazon Pay brings a checkout experience millions of shoppers already rely on. Together, we’re working toward one vision: agents that shoppers can trust with their purchases.&lt;/p&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“Shopping agents become much more useful when they can actually complete the purchase on your behalf. With Stripe and Amazon Bedrock AgentCore, developers now have a straightforward way to build in-chat checkout that both buyers and merchants can trust.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Kevin Miller, Head of Payments and Risk, Stripe&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“Trust is essential to make payments a natural part of what AI agents can do. With PayPal in AgentCore payments, consumers can pay in a way they know and trust with clear authorization and control over every purchase – helping turn AI conversation into completed sales.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Mike Edmonds, VP of Agentic Commerce, PayPal&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“Merchants building shopping agents with AgentCore Payments can now offer Amazon Pay at checkout. Customers get a familiar way to pay, backed by the trust and security of Amazon Pay.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Sandeep Gupta, VP, Amazon Pay&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;p&gt;For builders, this partnership replaces months of work with one integration. Shoppers pay the way they already do. Merchants keep their existing payment relationships and merchant of record arrangements and keep their current fraud, refund and dispute processes, adding the signed buyer approval from AgentCore payments as evidence.&lt;/p&gt; 
-&lt;h2 id="agentic-checkout-for-every-merchant"&gt;Agentic checkout for every merchant&lt;/h2&gt; 
-&lt;p&gt;An agent that can close a sale needs a lot of infrastructure behind it: provider integrations, secure credential storage, buyer approval, signed records, spending controls and audit trails. Few merchants have the teams to build that alone. AgentCore payments takes care of it, so commerce software companies, commerce platforms and consulting partners can bring agentic checkout to every brand they serve, from global retailers to small and mid-size brands. Forrester expects &lt;a href="https://www.forrester.com/blogs/predictions-2027-digital-commerce-enters-its-post-click-era/" target="_blank" rel="noopener"&gt;one in three commerce service providers to launch agentic commerce platforms in 2027&lt;/a&gt;, and AgentCore payments gives them the payment foundation to do it.&lt;/p&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“Our collaboration with Quantiphi and AWS on AgentCore payments marks an exciting step toward transforming how we deliver intelligent, AI-powered commerce experiences. With Quantiphi as our trusted implementation partner, we are leveraging this innovation to simplify payment orchestration through 1 unified API, 3 payment strategies, and 6 standardized lifecycle stages. The combination of secure credential delegation, automated transaction management, and built-in idempotency brings greater security, reliability, and operational efficiency to our payment workflows. We see the potential to reduce payment integration and operational effort by 30–40 percent, while creating a scalable foundation for autonomous commerce. We look forward to exploring the possibilities this innovation unlocks for Elevate and our customers.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Jim Caruso, CIO, Elevate&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;blockquote&gt;
- &lt;p&gt;&lt;em&gt;“We built LoanPro so lenders can manage loans with clear rules and a full record of every action. That turns out to be exactly what an AI agent needs to act safely. AgentCore payments added secure payments on top. Now our agent can go from explaining a borrower’s options to acting on them in the same conversation. The borrower approves every payment, card details never reach the agent, and our developers had it running in less than a day. That lets us focus on helping borrowers stay ahead.”&lt;/em&gt;&lt;/p&gt; 
- &lt;p&gt;— Colin Terry, Chief Product Officer, LoanPro&lt;/p&gt;
-&lt;/blockquote&gt; 
-&lt;h2 id="where-were-headed"&gt;Where we’re headed&lt;/h2&gt; 
-&lt;p&gt;Earlier this year, we gave agents the ability to pay for the tools, data and content they use. Today, agents can sell on behalf of the brands they represent. Next, we’re expanding to more payment providers and regions, and continuing to invest in AgentCore identity, policy and payments capabilities so AgentCore can be the trusted foundation for agents that transact on their own.&lt;/p&gt; 
-&lt;p&gt;Shopping is becoming a conversation. With AgentCore payments, the agent that finds the deal can now close the sale, and every brand can end that conversation with a purchase the shopper trusts and the merchant can prove.&lt;/p&gt; 
-&lt;h2 id="get-started"&gt;Get started&lt;/h2&gt; 
-&lt;p&gt;AgentCore payments for agentic commerce is available today in US East (N. Virginia), US East (Ohio), US West (Oregon), Europe (Ireland) and Europe (Paris). To get started, open the AgentCore console, read the &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce.html" target="_blank" rel="noopener"&gt;documentation&lt;/a&gt;, and see the &lt;a href="https://aws.amazon.com/blogs/machine-learning/enable-safe-agentic-payments-through-your-agent-with-agentcore-payments" target="_blank" rel="noopener"&gt;technical deep dive blog&lt;/a&gt; or a step-by-step build of a shopping agent that completes purchases. To connect your payment provider, follow the getting started guide for &lt;span&gt;&lt;a href="https://docs.stripe.com/agentic-commerce" target="_blank" rel="noopener noreferrer"&gt;Stripe&lt;/a&gt;&lt;/span&gt;, &lt;span&gt;&lt;a href="https://www.paypal.ai/" target="_blank" rel="noopener noreferrer"&gt;PayPal&lt;/a&gt;&lt;/span&gt; or &lt;span&gt;&lt;a href="https://pay.amazon.com/" target="_blank" rel="noopener noreferrer"&gt;Amazon Pay&lt;/a&gt;&lt;/span&gt;.&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-4.png" alt="Preethi CN" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Preethi CN&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/preethi-cn-a3064460/" target="_blank" rel="noopener"&gt;Preethi&lt;/a&gt; is Director of AgentCore in the Agentic AI organization, with over 20 years of expertise in embedded and cloud software development. In her 14 years at Amazon, she has architected large-scale distributed systems and driven AI innovations across Retail, Alexa, and AWS, delivering breakthroughs in multimodal AI. She led speech recognition for Alexa, Computer Vision services at AWS, and generative AI transformation that revolutionized how organizations extract insights from unstructured content at scale. As a technical advisor to the Agentic AI Organization, she has provided strategic oversight across AWS Quick, Kiro, and AWS Transform. Most recently, she crafted the vision and led the launch of AgentCore, the platform for building, connecting, and optimizing production-ready AI agents at scale.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/09/ML-22512-5.jpg" alt="Phoebe Do" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Phoebe Do&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/phoebe-do-6710a386/" target="_blank" rel="noopener"&gt;Phoebe&lt;/a&gt; is a Sr. Technical Product Marketing Manager at AWS, focusing on Amazon Bedrock AgentCore. She has led launches for several frontier agent-building capabilities, including AgentCore payments, AWS Agent Registry, AgentCore harness, and temporal policies, helping organizations build, deploy, and govern AI agents at scale. Before AWS, she spent a decade in go-to-market and commercial strategy for AI and technology companies at Gong and Simon-Kucher. She is based in New York.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		<enclosure length="180692" type="video/mp4" url="https://d2908q01vomqb2.cloudfront.net/artifacts/DBSBlogs/ml-22512/Final+AC+payments+workflow.mp4"/>
-
-			</item>
-		<item>
-		<title>Odyssey’s path to real-time world model inference on Amazon EC2 P6-B200</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/odysseys-path-to-real-time-world-model-inference-on-amazon-ec2-p6-b200/</link>
-		
-		<dc:creator><![CDATA[Fabian Güra]]></dc:creator>
-		<pubDate>Tue, 08 Dec 2026 21:36:23 +0000</pubDate>
-				<category><![CDATA[Advanced (300)]]></category>
-		<category><![CDATA[Amazon EC2]]></category>
-		<category><![CDATA[Customer Solutions]]></category>
-		<guid isPermaLink="false">420afc335a9f1c87c758ce88561028b50c671543</guid>
-
-					<description>World models demand real-time inference, making latency a product constraint. Learn how Odyssey, working with AWS Forward Deployed Engineering, closed the performance gap migrating real-time world model inference from NVIDIA H100 to NVIDIA B200 on Amazon EC2 P6-B200 instances, improving the Blackwell speedup over Hopper from 1.6x to 2.1x.</description>
-										<content:encoded>&lt;p&gt;&lt;em&gt;This post was written with Fabian Güra and Jeff Hawke from Odyssey.&lt;/em&gt;&lt;/p&gt; 
-&lt;p&gt;Interactive applications such as robotics control and generative AI gaming demand real-time inference: In these scenarios, low latency is a product requirement, not only a performance target. Upgrading to the latest and fastest hardware looks like a clear win. However, a straight lift-and-shift often fails to deliver the expected performance gains, and closing that gap requires deliberate performance optimization. World models are one of the fastest-growing use cases facing this challenge. They are a new class of generative AI systems that simulate the evolution of a coherent world. They often do so by continuously generating a physically and temporally consistent visual experience conditioned on user or agent actions.&lt;/p&gt; 
-&lt;p&gt;&lt;a href="https://odyssey.systems/" target="_blank" rel="noopener"&gt;Odyssey&lt;/a&gt; is an AI lab building foundation world models: causal, multimodal systems that learn to understand and simulate the world. Earlier in 2026, they released Odyssey-2 Max, a higher-fidelity iteration on their previous Odyssey-2 Pro model. NVIDIA H100 GPUs could serve Odyssey-2 Pro efficiently while meeting the real-time SLA. However, Odyssey-2 Max requires 6x more floating-point operations (FLOPs) per generation step and achieved only 6.3 frames per second (FPS) on the same hardware, well below the 16 FPS target. Shifting to NVIDIA B200 GPUs (available as &lt;a href="https://aws.amazon.com/ec2/instance-types/p6/" target="_blank" rel="noopener"&gt;Amazon Elastic Compute Cloud (Amazon EC2) P6-B200 instances&lt;/a&gt;) looked like a natural, fast path to the 16 FPS target. On paper, &lt;a href="https://developer.nvidia.com/blog/nvidia-hgx-b200-reduces-embodied-carbon-emissions-intensity" target="_blank" rel="noopener"&gt;the NVIDIA B200 delivers 2.3x more half-precision dense compute than the NVIDIA H100&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;A straight lift-and-shift to P6-B200 instances achieved 10.0 FPS, 1.6x over the NVIDIA H100 baseline, well short of the 2.3x increase the specifications suggest is possible. This is a recurring pattern we’ve seen customers face: Migrating workloads onto newer GPUs often captures only a fraction of the available speedup.&lt;/p&gt; 
-&lt;p&gt;Compute is a major part of the serving cost for real-time generative models, so any unrealized performance directly raises the cost per generated frame. Optimizing throughput and latency is what makes real-time streaming both feasible and economical.&lt;/p&gt; 
-&lt;p&gt;Odyssey partnered with the AWS Forward Deployed Engineering (FDE) to accelerate their migration to NVIDIA Blackwell. We framed the engagement from the lift-and-shift NVIDIA B200 baseline (10 FPS) to Odyssey’s target SLA (16 FPS) as a two-phase project:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Phase 1 would close the native-precision efficiency gap and verify that the hardware delivers a speedup commensurate with its theoretical capability.&lt;/li&gt; 
- &lt;li&gt;Phase 2, if the target SLA was not reached, would explore further optimizations involving either quality-performance trade-offs (quantization) or added complexity (model or sequence parallelism).&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;In this post, we provide more details on our approach for Phase 1: profiling the baseline, identifying what was leaving performance on the table, and applying both GPU-agnostic fixes and Blackwell-specific optimizations. The result was going from a 1.6x improvement (10 FPS) over NVIDIA H100 (6.3 FPS) to a 2.1x improvement (13.3 FPS), close to the theoretical 2.3x increase as expected from the specs. Odyssey’s team later implemented Phase 2 approaches to bridge the remaining FPS gap, by shifting to optimized MXFP8 kernels with minimal quality impact.&lt;/p&gt; 
-&lt;h2 id="identifying-performance-bottlenecks"&gt;Identifying performance bottlenecks&lt;/h2&gt; 
-&lt;p&gt;Before taking any action, we needed to understand where and how the performance was lost. To skip environment setup and focus on the optimization work, we launched our Amazon EC2 P6-B200 instance from an &lt;a href="https://aws.amazon.com/ai/machine-learning/amis/" target="_blank" rel="noopener"&gt;AWS Deep Learning AMIs&lt;/a&gt; (DLAMI) that provides a pre-configured CUDA toolkit installation with GPU-optimized frameworks. We then profiled the denoiser of Odyssey-2 Max diffusion model, compiled using &lt;a href="https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html" target="_blank" rel="noopener"&gt;Torch Compile&lt;/a&gt; in a PyTorch 2.9.1 (CUDA 12.9) environment using system-level profiling tools such as &lt;a href="https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" target="_blank" rel="noopener"&gt;PyTorch’s profiler&lt;/a&gt;. The main insights from the profiling data were as follows:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;GPU idle for 18% of the time. B200 executes kernels so quickly that there are fewer opportunities to hide kernel-launch overhead behind the execution of preceding kernels. The faster the GPU and the smaller the workload, the worse this becomes. For reference, we also ported the 6x less compute-intensive Odyssey-2 Pro to NVIDIA B200, and profiles showed up to 70% idle time.&lt;/li&gt; 
- &lt;li&gt;Missed kernel-fusion opportunities. In-depth analysis of launched kernels revealed that Torch Compile missed several fusion opportunities for operations such as layer normalization.&lt;/li&gt; 
- &lt;li&gt;Potential kernel upgrades. Although the most resource-intensive operations (GEMMs, attention) were confirmed to dispatch to cuDNN Blackwell (SM100) kernels, recently released alternatives such as &lt;a href="https://arxiv.org/abs/2603.05451" target="_blank" rel="noopener"&gt;FlashAttention-4&lt;/a&gt; (FA4) warranted evaluation on the model.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;&lt;strong&gt;Note:&lt;/strong&gt; We observed that same-stream kernel slices in PyTorch Perfetto traces frequently overlapped by small amounts, causing &lt;a href="https://ui.perfetto.dev/" target="_blank" rel="noopener"&gt;Perfetto UI&lt;/a&gt;’s data-preprocessing pipeline to drop them during trace loading and heavily distorting any subsequent analysis. We suspect these overlaps are Kineto or CUPTI timestamp artifacts. To work around this, we wrote a custom script that uses a sweep-line algorithm to correctly handle overlapping slices when computing profiling statistics.&lt;/p&gt; 
-&lt;h2 id="addressing-performance-bottlenecks"&gt;Addressing performance bottlenecks&lt;/h2&gt; 
-&lt;p&gt;Based on the profiling insights, we tackled each of the identified issues:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Kernel-launch overhead&lt;/strong&gt;. A common solution is to record all submitted kernels in a CUDA Graph. All recorded kernels are then submitted to the device at once on each graph to replay, paying the launch cost only once. We performed the necessary code adaptations to meet CUDA Graphs constraints (notably static shapes and memory buffer addresses) and enabled it through Torch Compile’s “reduce-overhead” mode. System profiles confirmed that idle time dropped to 0.4%.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Kernel-fusion opportunities&lt;/strong&gt;. We both streamlined the traced code path to enable more aggressive compiler optimizations and used fused kernels from external libraries. For example, we enabled fused AdaLN kernels from &lt;a href="https://docs.sglang.io/docs/sglang-diffusion/index" target="_blank" rel="noopener"&gt;SGLang Diffusion&lt;/a&gt; on the model.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Attention kernels&lt;/strong&gt;. We microbenchmarked cuDNN and FA4 attention kernels and opted for the latter, which provided 3.8% higher throughput (see following section).&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Overall, these improvements delivered a 24.6% reduction in end-to-end latency while remaining in native half precision. In terms of frame rate, the model went from 10.0 to 13.3 FPS, a 2.1x improvement over NVIDIA H100 and close to the theoretical 2.3x increase expected from the specs. Phase 1 did not reach Odyssey’s initial 16 FPS target, but it established a clear path for Phase 2. Profiling data showed that GEMM kernels now account for 47% of total kernel time, making lower-precision matrix multiplications (for example, MXFP8, which provides 2x more compute throughput) a strong candidate to bridge the remaining FPS gap.&lt;/p&gt; 
-&lt;h2 id="evaluating-flashattention-4-on-blackwell"&gt;Evaluating FlashAttention-4 on Blackwell&lt;/h2&gt; 
-&lt;p&gt;While profiling showed that PyTorch dispatched to cuDNN SM_100 kernels by default, we wanted to explore whether the newly released FA4 kernel, designed specifically for the NVIDIA B200 and B300 GPU architectures, could deliver better performance.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/27/ML-21902-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/27/ML-21902-1.png" alt="Chart comparing FA4 and cuDNN attention throughput in TFLOPS across sequence lengths for CUDA 12.9 and CUDA 13.0" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: Measured compute throughput (TFLOPS) of FA4 and cuDNN attention backends as a function of sequence length (total tokens = 32k) under CUDA 12.9 and CUDA 13.0 environments&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;Figure 1 compares the measured compute throughput in TFLOPS for the cuDNN and FA4 attention backends across sequence lengths and software environments. In the reference PyTorch 2.9.1 (CUDA 12.9) environment, FA4 was noticeably slower than cuDNN, achieving roughly 17% lower throughput on average across the tested sequence lengths. The root cause lies in the CUDA version: Upgrading to CUDA 13.0 (which also required moving to PyTorch 2.10.0) closed the gap, most likely because the updated compiler toolchain generates more efficient code for FA4’s tightly scheduled software pipeline on Blackwell. In the upgraded environment, FA4 was 3.8% faster than cuDNN on Odyssey-2 Max shapes, and we adopted it going forward. A key takeaway from this investigation is that on the latest hardware, the dependency version set matters: Significant performance gains can come with each upgrade.&lt;/p&gt; 
-&lt;h2 id="reducing-compilation-time-using-regional-compilation"&gt;Reducing compilation time using regional compilation&lt;/h2&gt; 
-&lt;p&gt;In the baseline setup, the full denoising loop is traced and compiled as a single graph using Torch Compile, resulting in a 466-second compilation time that penalizes both development iterations and cold starts. Our approach builds on the regional compilation techniques described in &lt;a href="https://pytorch.org/blog/torch-compile-and-diffusers-a-hands-on-guide-to-peak-performance/" target="_blank" rel="noopener"&gt;this HuggingFace and Meta post&lt;/a&gt;. We refactored the model implementation to allow adjusting the size of the compiled region and to assess the resulting compile-time compared to runtime trade-offs. In principle, a smaller compiled region should compile faster, but the increased overhead from more regions running in eager mode could hurt runtime. We tested three scenarios, from the largest to the smallest compiled region: full loop compilation (the reference), full model compilation, and DiT block compilation. Full model and DiT block compilation completed in 191 seconds (a 2.4x reduction) and 24 seconds (a 19.4x reduction) respectively. Most notably, all three scenarios yielded the same runtime. The runtime was constant in the Odyssey-2 Max case on NVIDIA B200, because the GPU is busy enough that launch overhead is fully overlapped with compute across all tested configurations. We therefore demonstrated that compilation time can be reduced by nearly 20x with no runtime penalty.&lt;/p&gt; 
-&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
-&lt;p&gt;In this post, we explored why lifting and shifting model code to the latest hardware does not automatically deliver the expected performance gains. While the root causes of the performance gap depend on the model architecture and the maturity of its implementation, addressing them requires quantitative insights derived from thorough profiling.&lt;/p&gt; 
-&lt;p&gt;Working with the latest hardware is also a reminder of two things. First, these GPUs are fast enough that framework overhead can surface as a significant bottleneck. Second, keeping your dependencies up to date is one of the most effective ways to benefit from the rapidly improving architecture-aware high-performance kernels.&lt;/p&gt; 
-&lt;p&gt;Based on these insights, we helped Odyssey make a significant stride toward serving their Odyssey-2 Max model at real-time latency. By cutting overhead with CUDA Graphs, maximizing kernel-fusion opportunities, and adopting Blackwell-specific kernels, we increased Odyssey-2 Max inference throughput by 33% on NVIDIA B200, a 2.1x improvement over NVIDIA H100. Additionally, by reducing the size of the compiled region, we achieved 1/20th of the original compilation time. Since this work, Odyssey has released &lt;a href="https://odyssey.systems/meet-odyssey-3" target="_blank" rel="noopener"&gt;Odyssey 3&lt;/a&gt;, carrying forward learnings from the Odyssey 2 work described in this post.&lt;/p&gt; 
-&lt;p&gt;To get started with P6-B200 instances for your generative AI inference workloads, visit the &lt;a href="https://aws.amazon.com/ec2/instance-types/p6/" target="_blank" rel="noopener"&gt;Amazon EC2 P6 instances page&lt;/a&gt;. To launch your instances with a ready-to-use software stack, see &lt;a href="https://aws.amazon.com/ai/machine-learning/amis/" target="_blank" rel="noopener"&gt;AWS Deep Learning AMIs&lt;/a&gt;.&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/27/ML-21902-2.jpg" alt="Fabian Güra" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Fabian Güra&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Fabian is a Distinguished Engineer at Odyssey. He and his teams research the scaling laws for physically accurate World Models, and how these scaled models generalize towards capabilities in real-time Physical AI applications.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/27/ML-21902-3.jpg" alt="Jeff Hawke" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Jeff Hawke&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Jeff is co-founder and CTO of Odyssey, a frontier AI lab developing foundation world models. Prior to Odyssey, Jeff spent 15 years developing AI in autonomous driving, including pioneering visual policy learning as VP Technology at Wayve. He holds degrees in engineering and computer science from the University of Auckland, Georgia Tech, and completed his doctorate at the University of Oxford.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full wp-image-146531" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/07/saubia4.jpg" alt="" width="576" height="768"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Saubia Khan&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Saubia is a Senior Frontier AI Solutions Architect who recently moved to London from the sunny city of Dubai. Her focus is deep in all things new in the AI space, where she is passionate about making it easier for her customers to build and deploy their AI solutions on AWS.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/11/27/ML-21902-5.jpg" alt="Pierre Lienhart" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Pierre Lienhart&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Pierre is a Senior Machine Learning Engineer with the AWS Forward Deployed Engineering (FDE) in London. He partners with model providers and AI companies to unlock the full potential of their inference workloads across AWS Trainium and GPU platforms, helping them serve models faster and at lower cost in production.&lt;/p&gt; 
  &lt;/div&gt; 
 &lt;/footer&gt;</content:encoded>
 					
