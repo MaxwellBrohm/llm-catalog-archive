@@ -2,11 +2,45 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://status.openai.com/</id>
     <title>OpenAI status</title>
-    <updated>2026-12-17T05:52:01.030Z</updated>
+    <updated>2026-12-18T05:22:37.464Z</updated>
     <generator>incident.io</generator>
     <link rel="alternate" href="https://status.openai.com/"/>
     <subtitle>OpenAI status page updates</subtitle>
     <icon>https://storage.googleapis.com/incident-io-status-page-logos/01H537TKYPX5W42WRCKR1AGPFT/openai-1/v0bc3jd3.png</icon>
+    <entry>
+        <title type="html"><![CDATA[Issue creating new support requests]]></title>
+        <id>https://status.openai.com//incidents/01MA37A2APHTRAC9CNQQN6MNJP</id>
+        <link href="https://status.openai.com//incidents/01MA37A2APHTRAC9CNQQN6MNJP"/>
+        <updated>2026-12-18T04:06:59.593Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Monitoring</b><br/><br/>New support requests continue to be processed. We are working to identify and recover requests affected by the earlier disruption. Some customers may experience longer response times than usual. We will provide further updates as our recovery efforts progress.]]></summary>
+        <content type="html"><![CDATA[<b>Status: Monitoring</b><br/><br/>New support requests continue to be processed. We are working to identify and recover requests affected by the earlier disruption. Some customers may experience longer response times than usual. We will provide further updates as our recovery efforts progress.]]></content>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Elevated errors with ChatGPT Work conversations]]></title>
+        <id>https://status.openai.com//incidents/01MA3JF2R6SXKN7GE5E1319J6Q</id>
+        <link href="https://status.openai.com//incidents/01MA3JF2R6SXKN7GE5E1319J6Q"/>
+        <updated>2026-12-18T03:28:23.781Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>On December 17, between 6:02 PM and 7:01 PM PST, some users experienced errors or timeouts during ChatGPT Work conversations.
+
+The issue has been resolved, and error rates have returned to normal. We apologize for the disruption.]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>On December 17, between 6:02 PM and 7:01 PM PST, some users experienced errors or timeouts during ChatGPT Work conversations.
+
+The issue has been resolved, and error rates have returned to normal. We apologize for the disruption.]]></content>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Elevated errors with ChatGPT conversations]]></title>
+        <id>https://status.openai.com//incidents/01MA2FKGW2GF5JCKBP5WPB5PNC</id>
+        <link href="https://status.openai.com//incidents/01MA2FKGW2GF5JCKBP5WPB5PNC"/>
+        <updated>2026-12-17T18:25:41.357Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All affected services are operating normally again.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+          </ul>]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All affected services are operating normally again.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>Conversations (Operational)</li>
+          </ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Some private plugin skills may not load in ChatGPT]]></title>
         <id>https://status.openai.com//incidents/01M9XP3AVEKE64AMNNWTR9T4TC</id>
@@ -1672,14 +1706,6 @@ Thank you for your patience while we worked to restore service.]]></content>
         <id>https://status.openai.com//incidents/01M2V76GEPJB0HQGRA0QERRZ3T</id>
         <link href="https://status.openai.com//incidents/01M2V76GEPJB0HQGRA0QERRZ3T"/>
         <updated>2026-09-19T01:10:40.364Z</updated>
-        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.]]></summary>
-        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[SSO sign-in and SCIM provisioning issues]]></title>
-        <id>https://status.openai.com//incidents/01M2VBZB1RYSMXHZNRA25ZJ36X</id>
-        <link href="https://status.openai.com//incidents/01M2VBZB1RYSMXHZNRA25ZJ36X"/>
-        <updated>2026-09-18T23:18:55.220Z</updated>
         <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.]]></summary>
         <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.]]></content>
     </entry>
