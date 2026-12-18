@@ -66,18 +66,29 @@
 - [Send requests](https://docs.together.ai/docs/dedicated-endpoints/requests.md): After deploying a model, send requests using the shared inference API.
 - [Metrics and dashboards](https://docs.together.ai/docs/dedicated-endpoints/monitoring.md): Monitor endpoint and deployment metrics using the Together AI console, Grafana, or the Prometheus-compatible metrics endpoint.
 - [Run your own Grafana](https://docs.together.ai/docs/dedicated-endpoints/grafana.md): Scrape dedicated endpoint metrics into your own Prometheus and Grafana, import the prebuilt dashboard, and alert on errors.
-- [Overview](https://docs.together.ai/docs/dedicated-container-inference.md): Deploy your own containers on Together's managed GPU infrastructure with automatic scaling, job queues, and built-in observability.
-- [Quickstart](https://docs.together.ai/docs/containers-quickstart.md): Deploy your first container with dedicated container inference and send it a job through the managed queue in 20 minutes.
-- [Image generation with FLUX.2](https://docs.together.ai/docs/dedicated-containers-image.md): Deploy a FLUX.2 image generation model on Together's managed GPU infrastructure with dedicated container inference.
-- [Video generation with Wan 2.1](https://docs.together.ai/docs/dedicated-containers-video.md): Deploy a multi-GPU video generation model on Together's managed GPU infrastructure using dedicated containers.
-- [Serve an OpenAI-compatible endpoint](https://docs.together.ai/docs/dedicated-containers-openai.md): Deploy a custom model behind an OpenAI-compatible endpoint using dedicated containers.
-- [Deploy a prebuilt vLLM image](https://docs.together.ai/docs/dedicated-containers-vllm.md): Serve a model from the stock vLLM Docker image with dedicated container inference.
-- [Architecture](https://docs.together.ai/docs/together-deployments.md): Architecture, deployment lifecycle, and core concepts for dedicated container inference.
-- [Request routing](https://docs.together.ai/docs/deployments-request-routing.md): The dedicated container inference routing layer authenticates each request to your deployment and forwards it to a ready replica.
-- [Jig CLI](https://docs.together.ai/docs/deployments-jig.md): Build, push, and deploy containers to Together's managed GPU infrastructure.
-- [Sprocket SDK](https://docs.together.ai/docs/deployments-sprocket.md): Sprocket is a Python SDK for building inference workers that support both synchronous and asynchronous requests via Together's platform.
-- [Queue API](https://docs.together.ai/docs/deployments-queue.md): Submit, monitor, and manage asynchronous jobs for your dedicated container inference deployments.
-- [Sprocket SDK reference](https://docs.together.ai/reference/dci-reference-sprocket.md): API reference for Sprocket classes, functions, and configuration.
+- [Overview](https://docs.together.ai/docs/dedicated-containers/overview.md): Run your own inference container on Together GPUs, with a managed job queue, an HTTP endpoint, and autoscaling.
+- [Dedicated container inference quickstart](https://docs.together.ai/docs/dedicated-containers/quickstart.md): Deploy a sample Sprocket worker with Jig, send it a job through the queue, and read the result.
+- [Concepts](https://docs.together.ai/docs/dedicated-containers/concepts.md): Understand how dedicated container inference delivers requests to your container, which resources it uses, and how deployments run and scale.
+- [Pricing](https://docs.together.ai/docs/dedicated-containers/pricing.md): Look up on-demand GPU rates for dedicated container inference, and see when a replica starts and stops billing.
+- [Write a Sprocket worker](https://docs.together.ai/docs/dedicated-containers/sprocket-workers.md): Wrap your model in a Sprocket worker that takes queue jobs or serves HTTP requests, on one GPU or several.
+- [Build an image](https://docs.together.ai/docs/dedicated-containers/build-images.md): Build and push your deployment's container image with Jig, from pyproject.toml or your own Dockerfile.
+- [Deploy an existing image](https://docs.together.ai/docs/dedicated-containers/existing-images.md): Deploy a prebuilt container image, such as a vLLM or SGLang release, with Jig.
+- [Configure a deployment](https://docs.together.ai/docs/dedicated-containers/configure.md): Set a deployment's hardware, port and health check, environment variables, secrets, and shutdown grace period.
+- [Load model weights](https://docs.together.ai/docs/dedicated-containers/model-weights.md): Download model weights at startup, mount a volume or Together model, or bake weights into the image.
+- [Autoscaling](https://docs.together.ai/docs/dedicated-containers/autoscaling.md): Configure replica bounds, autoscaling metrics, and scaling to zero for dedicated container inference.
+- [Submit jobs to the queue](https://docs.together.ai/docs/dedicated-containers/queue.md): Submit jobs, poll for results, and manage pending jobs with the Python SDK or REST API.
+- [Call the HTTP endpoint](https://docs.together.ai/docs/dedicated-containers/http-endpoint.md): Send HTTP requests to any route your container serves, including an OpenAI-compatible API, through the deployment's endpoint URL.
+- [Request routing](https://docs.together.ai/docs/dedicated-containers/request-routing.md): The dedicated container inference routing layer authenticates each request to your deployment and forwards it to a ready replica.
+- [Split traffic between deployments](https://docs.together.ai/docs/dedicated-containers/split-traffic.md): Serve several dedicated container inference deployments from one endpoint URL for canary, blue-green, A/B, and shadow tests.
+- [Manage deployments](https://docs.together.ai/docs/dedicated-containers/manage.md): List, inspect, update, roll back, and delete dedicated container inference deployments with Jig, the Python SDK, and the API.
+- [Monitor and troubleshoot deployments](https://docs.together.ai/docs/dedicated-containers/monitoring.md): Check status, read logs and metrics, and fix common build, deploy, request, and runtime problems in dedicated container inference deployments.
+- [Production checklist](https://docs.together.ai/docs/dedicated-containers/production-checklist.md): Verify a deployment's image, secrets, scaling, health checks, requests, monitoring, and cost before it serves production traffic.
+- [Generate images with FLUX.2](https://docs.together.ai/docs/dedicated-containers/examples/flux2-images.md): Serve FLUX.2 as a queue worker on one GPU and generate images from Python or cURL.
+- [Generate video on multiple GPUs](https://docs.together.ai/docs/dedicated-containers/examples/wan-video.md): Serve Wan 2.1 text-to-video across two GPUs with torchrun, and download the MP4 file each job returns.
+- [Serve an OpenAI-compatible API](https://docs.together.ai/docs/dedicated-containers/examples/openai-compatible.md): Serve FLUX.2 through an OpenAI-compatible Images API with a Sprocket HTTP worker and the OpenAI SDK.
+- [Serve a model with vLLM](https://docs.together.ai/docs/dedicated-containers/examples/vllm.md): Deploy and autoscale the stock vLLM image with Jig, then call it with an OpenAI client.
+- [Jig configuration reference](https://docs.together.ai/reference/jig-configuration.md): Reference for every key Jig reads from pyproject.toml or jig.toml to build and deploy a container.
+- [Sprocket SDK reference](https://docs.together.ai/reference/sprocket.md): Reference for Sprocket's classes, run function, HTTP routes, CLI arguments, and environment variables.
 - [Overview](https://docs.together.ai/docs/post-training/overview.md): Train models on Together AI GPUs from a training loop you build with the Python SDK or the post-training cookbook.
 - [Supervised fine-tuning quickstart](https://docs.together.ai/docs/post-training/quickstart-sft.md): Run your first post-training session with supervised fine-tuning on instruction-following data, then download the trained weights.
 - [Reinforcement learning with GRPO quickstart](https://docs.together.ai/docs/post-training/quickstart-rl.md): Train a model to solve grade-school math with GRPO, monitor the run, and retrieve the trained model.
@@ -419,7 +430,7 @@
 - [Login](https://docs.together.ai/reference/cli/auth.md): Log in to the Together CLI with your browser.
 - [Projects](https://docs.together.ai/reference/cli/projects.md): List the Together AI projects the CLI's credentials can access.
 - [Whoami](https://docs.together.ai/reference/cli/whoami.md): Show the project and organization for the credentials the Together CLI uses.
-- [Jig CLI reference](https://docs.together.ai/reference/cli/jig.md): Reference for Jig CLI commands, pyproject.toml configuration, and environment variables for dedicated container inference.
+- [Jig CLI reference](https://docs.together.ai/reference/cli/jig.md): Reference for Jig commands, flags, and environment variables for building and managing dedicated container inference deployments.
 - [Changelog](https://docs.together.ai/docs/changelog.md)
 - [Deprecations](https://docs.together.ai/docs/deprecations.md): Together AI's model lifecycle policy, including upgrades, redirects, and deprecation schedules.
 
