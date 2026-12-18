@@ -1,0 +1,191 @@
+{
+  "generated_at": "2026-12-18T20:06:59.007Z",
+  "alert": {
+    "floor_bits": 8,
+    "ids": [],
+    "next_state": {
+      "alerted": [
+        "c901de6af9dabeee39e9d583bcc22b23dd15a8c3:stealth_listing:stealth/crouton-alpha",
+        "c9f513af85fc50ea244ab1b415de9d0447223c11:retirement_floor::----",
+        "bcd3d6efe05c3d6376d82c93abbe1c03bdf258dd:retirement_floor:claude-opus-4-5-20251101",
+        "d8e3e9a18facad91971c88a997bcd260f5bae883:stealth_listing:stealth/tinsel-alpha"
+      ]
+    }
+  },
+  "floor_bits": 4.5,
+  "funnel": {
+    "seen": 13415,
+    "postableType": 1072,
+    "notOnCooldown": 1072,
+    "aboveFloor": 12
+  },
+  "candidates": [
+    {
+      "id": "dcc3ffe9822f6d47ae7464a68882dc631bd0026b:incident_opened:https://status.openai.com//incidents/01MA2FKGW2GF5JCKBP5WPB5PNC",
+      "type": "incident_opened",
+      "sentence": "The openai-status feed listed an incident titled \"Elevated errors with ChatGPT conversations\" at \"https://status.openai.com//incidents/01MA2FKGW2GF5JCKBP5WPB5PNC\".",
+      "source": "openai-status",
+      "stamp": {
+        "iso": "2026-12-18T05:22:25.000Z",
+        "kind": "origin"
+      },
+      "bits": 6.21,
+      "why": [
+        "incident_opened is rare in the archive: +6.21 bits"
+      ],
+      "entities": [
+        "subject:incident_opened:https://status.openai.com//incidents/01MA2FKGW2GF5JCKBP5WPB5PNC"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The openai-status feed listed an incident titled \"Elevated errors with ChatGPT conversations\" at \"https://status.openai.com//incidents/01MA2FKGW2GF5JCKBP5WPB5PNC\".\n\nhttps://diffwire.dev/changes/dcc3ffe9822f6d47ae7464a68882dc631bd0026b.html",
+        "url": "https://diffwire.dev/changes/dcc3ffe9822f6d47ae7464a68882dc631bd0026b.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20openai-status%20feed%20listed%20an%20incident%20titled%20%22Elevated%20errors%20with%20ChatGPT%20conversations%22%20at%20%22https%3A%2F%2Fstatus.openai.com%2F%2Fincidents%2F01MA2FKGW2GF5JCKBP5WPB5PNC%22.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2Fdcc3ffe9822f6d47ae7464a68882dc631bd0026b.html"
+      },
+      "why_here": "broadcast, once the vendor's own audience has it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "dcc3ffe9822f6d47ae7464a68882dc631bd0026b:incident_opened:https://status.openai.com//incidents/01MA37A2APHTRAC9CNQQN6MNJP",
+      "type": "incident_opened",
+      "sentence": "The openai-status feed listed an incident titled \"Issue creating new support requests\" at \"https://status.openai.com//incidents/01MA37A2APHTRAC9CNQQN6MNJP\".",
+      "source": "openai-status",
+      "stamp": {
+        "iso": "2026-12-18T05:22:25.000Z",
+        "kind": "origin"
+      },
+      "bits": 6.21,
+      "why": [
+        "incident_opened is rare in the archive: +6.21 bits"
+      ],
+      "entities": [
+        "subject:incident_opened:https://status.openai.com//incidents/01MA37A2APHTRAC9CNQQN6MNJP"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The openai-status feed listed an incident titled \"Issue creating new support requests\" at \"https://status.openai.com//incidents/01MA37A2APHTRAC9CNQQN6MNJP\".\n\nhttps://diffwire.dev/changes/dcc3ffe9822f6d47ae7464a68882dc631bd0026b.html",
+        "url": "https://diffwire.dev/changes/dcc3ffe9822f6d47ae7464a68882dc631bd0026b.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20openai-status%20feed%20listed%20an%20incident%20titled%20%22Issue%20creating%20new%20support%20requests%22%20at%20%22https%3A%2F%2Fstatus.openai.com%2F%2Fincidents%2F01MA37A2APHTRAC9CNQQN6MNJP%22.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2Fdcc3ffe9822f6d47ae7464a68882dc631bd0026b.html"
+      },
+      "why_here": "broadcast, once the vendor's own audience has it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "dcc3ffe9822f6d47ae7464a68882dc631bd0026b:incident_opened:https://status.openai.com//incidents/01MA3JF2R6SXKN7GE5E1319J6Q",
+      "type": "incident_opened",
+      "sentence": "The openai-status feed listed an incident titled \"Elevated errors with ChatGPT Work conversations\" at \"https://status.openai.com//incidents/01MA3JF2R6SXKN7GE5E1319J6Q\".",
+      "source": "openai-status",
+      "stamp": {
+        "iso": "2026-12-18T05:22:25.000Z",
+        "kind": "origin"
+      },
+      "bits": 6.21,
+      "why": [
+        "incident_opened is rare in the archive: +6.21 bits"
+      ],
+      "entities": [
+        "subject:incident_opened:https://status.openai.com//incidents/01MA3JF2R6SXKN7GE5E1319J6Q"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The openai-status feed listed an incident titled \"Elevated errors with ChatGPT Work conversations\" at \"https://status.openai.com//incidents/01MA3JF2R6SXKN7GE5E1319J6Q\".\n\nhttps://diffwire.dev/changes/dcc3ffe9822f6d47ae7464a68882dc631bd0026b.html",
+        "url": "https://diffwire.dev/changes/dcc3ffe9822f6d47ae7464a68882dc631bd0026b.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20openai-status%20feed%20listed%20an%20incident%20titled%20%22Elevated%20errors%20with%20ChatGPT%20Work%20conversations%22%20at%20%22https%3A%2F%2Fstatus.openai.com%2F%2Fincidents%2F01MA3JF2R6SXKN7GE5E1319J6Q%22.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2Fdcc3ffe9822f6d47ae7464a68882dc631bd0026b.html"
+      },
+      "why_here": "broadcast, once the vendor's own audience has it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "09ff7f55410a77ae366b0c45c30b944a3c80bc9d:model_removed:meta/muse-spark-1.2-contributor",
+      "type": "model_removed",
+      "sentence": "The catalog id \"meta/muse-spark-1.2-contributor\" left OpenRouter's catalog.",
+      "source": "openrouter-models",
+      "stamp": {
+        "iso": "2026-12-17T23:22:14.000Z",
+        "kind": "origin"
+      },
+      "bits": 5.75,
+      "why": [
+        "model_removed is rare in the archive: +5.75 bits"
+      ],
+      "entities": [
+        "model:model/openrouter:meta/muse-spark-1.2-contributor",
+        "lab:lab/meta"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The catalog id \"meta/muse-spark-1.2-contributor\" left OpenRouter's catalog.\n\nhttps://diffwire.dev/changes/09ff7f55410a77ae366b0c45c30b944a3c80bc9d.html",
+        "url": "https://diffwire.dev/changes/09ff7f55410a77ae366b0c45c30b944a3c80bc9d.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20catalog%20id%20%22meta%2Fmuse-spark-1.2-contributor%22%20left%20OpenRouter's%20catalog.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2F09ff7f55410a77ae366b0c45c30b944a3c80bc9d.html"
+      },
+      "why_here": "broadcast, once the discussion venues have had it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "a2df41dde669b8422165db2b2c1cbd8ad34ff875:model_removed:~google/gemini-hydrogen-latest",
+      "type": "model_removed",
+      "sentence": "The catalog id \"~google/gemini-hydrogen-latest\" left OpenRouter's catalog.",
+      "source": "openrouter-models",
+      "stamp": {
+        "iso": "2026-12-18T20:01:45.000Z",
+        "kind": "origin"
+      },
+      "bits": 5.75,
+      "why": [
+        "model_removed is rare in the archive: +5.75 bits"
+      ],
+      "entities": [
+        "model:model/openrouter:~google/gemini-hydrogen-latest",
+        "lab:lab/google"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The catalog id \"~google/gemini-hydrogen-latest\" left OpenRouter's catalog.\n\nhttps://diffwire.dev/changes/a2df41dde669b8422165db2b2c1cbd8ad34ff875.html",
+        "url": "https://diffwire.dev/changes/a2df41dde669b8422165db2b2c1cbd8ad34ff875.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20catalog%20id%20%22~google%2Fgemini-hydrogen-latest%22%20left%20OpenRouter's%20catalog.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2Fa2df41dde669b8422165db2b2c1cbd8ad34ff875.html"
+      },
+      "why_here": "broadcast, once the discussion venues have had it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    }
+  ]
+}
