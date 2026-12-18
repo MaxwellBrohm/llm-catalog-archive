@@ -16160,7 +16160,7 @@ export E2B_API_KEY="your-e2b-api-key"
 
 #### 3. Create your first simple and fast Code Interpreter application that generates and executes code to analyze data:
 
-Running the below code will create a secure sandbox environment, generate Python code using `llama-3.3-70b-versatile` powered by Groq, execute the code, and display the results. When you go to your 
+Running the below code will create a secure sandbox environment, generate Python code using `openai/gpt-oss-120b` powered by Groq, execute the code, and display the results. When you go to your 
 [E2B Dashboard](https://e2b.dev/dashboard), you'll see your sandbox's data. 
 
 ```python
@@ -16183,11 +16183,11 @@ Std Dev: 1.8"""
 
 def main():
     # Create sandbox instance (by default, sandbox instances stay alive for 5 mins)
-    sbx = Sandbox()
+    sbx = Sandbox.create()
     
     # Get code from Groq
     response = client.chat.completions.create(
-        model="llama-3.1-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": "Generate random numbers and show their mean and standard deviation"}
