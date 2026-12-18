@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1223 pages - /docs - Content included below
-- German (Deutsch) (de) - 476 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 476 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 476 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 476 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 476 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 476 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 476 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 476 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 476 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 476 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 476 pages - /docs/id - Visit website for content
+- English (en) - 1246 pages - /docs - Content included below
+- German (Deutsch) (de) - 499 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 499 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 499 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 499 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 499 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 499 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 499 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 499 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 499 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 499 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 499 pages - /docs/id - Visit website for content
 
 ---
 
@@ -299,6 +299,8 @@ The full documentation is available in the following languages on https://platfo
 - [Administering Claude](https://platform.claude.com/docs/en/manage-claude/administering-claude.md)
 - [Analytics APIs](https://platform.claude.com/docs/en/manage-claude/analytics-api.md)
 - [API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.md)
+- [Apply for access](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/apply.md) - Apply for Enterprise Frontier Safeguards
+- [Apply from a vendor's link](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/apply-from-a-link.md)
 - [Retention and encryption](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/attestation-retention.md) - Attestation retention and encryption
 - [Check events against results](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/check-events-against-results.md) - Check stored Security posture events against current results
 - [Check eligibility](https://platform.claude.com/docs/en/manage-claude/user-profiles/check-eligibility.md) - Check which end customers are eligible
@@ -310,6 +312,8 @@ The full documentation is available in the following languages on https://platfo
 - [FAQ](https://platform.claude.com/docs/en/manage-claude/compliance-faq.md) - Compliance API FAQ
 - [Configure Inference hooks](https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration.md)
 - [Create and use user profiles](https://platform.claude.com/docs/en/manage-claude/user-profiles/attribute-requests.md) - Create user profiles and attribute requests
+- [Customer eligibility](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-eligibility-rules.md) - Customer eligibility rules for Enterprise Frontier Safeguards
+- [Bucket lookup and files](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-customer-bucket-setup-files.md) - Customer-held bucket lookup, linked workspaces, and setup files
 - [Overview](https://platform.claude.com/docs/en/manage-claude/cmek.md) - Customer-managed encryption keys
 - [Overview](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/customer-owned-storage.md) - Customer-owned storage
 - [Microsoft Foundry data handling](https://platform.claude.com/docs/en/manage-claude/microsoft-foundry-data-handling.md) - Data handling on Claude in Microsoft Foundry
@@ -317,11 +321,16 @@ The full documentation is available in the following languages on https://platfo
 - [Design your integration](https://platform.claude.com/docs/en/manage-claude/compliance-integration-patterns.md) - Design your compliance integration
 - [Detect changes](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/detect-changes.md) - Detect changes in Security posture
 - [Build an integration](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint.md) - Develop an Inference hooks integration
+- [End EFS for a customer](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-offboard.md) - End Enterprise Frontier Safeguards for a customer
 - [Enterprise key scopes](https://platform.claude.com/docs/en/manage-claude/enterprise-admin-api-key-scopes.md) - Enterprise Admin API key scopes
 - [FAQ](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/faq.md) - Enterprise Frontier Safeguards FAQ
 - [Amazon Bedrock](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock.md) - Enterprise Frontier Safeguards on Amazon Bedrock
 - [Google Cloud's Agent Platform](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform.md) - Enterprise Frontier Safeguards on Google Cloud's Agent Platform
+- [Status fields and events](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-status-fields-and-events.md) - Enterprise Frontier Safeguards status fields and events
+- [Offering examples](https://platform.claude.com/docs/en/manage-claude/user-profiles/promptable-offerings/examples.md) - Examples of promptable and non-promptable offerings
 - [File checks (beta)](https://platform.claude.com/docs/en/manage-claude/inference-hooks-file-checks.md)
+- [For your internal organization](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-internal-organization.md) - Get Enterprise Frontier Safeguards for your internal organization
+- [Offering guardrails](https://platform.claude.com/docs/en/manage-claude/user-profiles/promptable-offerings/guardrails.md) - Guardrails that make an offering non-promptable
 - [Errors](https://platform.claude.com/docs/en/manage-claude/compliance-errors.md) - Handle Compliance API errors
 - [How it works](https://platform.claude.com/docs/en/manage-claude/cmek-how-it-works.md) - How CMEK works
 - [How to sign users in](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude-flow.md) - How to sign users in (EAP)
@@ -330,6 +339,7 @@ The full documentation is available in the following languages on https://platfo
 - [Chat and session tags](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags.md) - Include chat and session tags in a report
 - [Overview](https://platform.claude.com/docs/en/manage-claude/inference-hooks.md) - Inference hooks
 - [IP allowlisting (beta)](https://platform.claude.com/docs/en/manage-claude/ip-allowlist.md) - IP allowlisting
+- [End-customer applications](https://platform.claude.com/docs/en/manage-claude/user-profiles/end-customer-applications.md) - Let end customers apply for zero data retention
 - [Overview](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude.md) - Let people sign in with Claude (EAP)
 - [From your connector](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-from-your-connector.md) - Let people sign up from your connector (EAP)
 - [Limit key to workspaces](https://platform.claude.com/docs/en/manage-claude/cmek-aws-kms-workspaces.md) - Limit an AWS KMS key to specific workspaces
@@ -341,21 +351,28 @@ The full documentation is available in the following languages on https://platfo
 - [Bundle plugins](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-plugins.md) - Manage a Claude Tag Bundle's plugins
 - [Bundle repositories](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-repositories.md) - Manage a Claude Tag Bundle's repositories
 - [Manage](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/external-storage-manage.md) - Manage customer-owned storage
+- [Manage EFS customers](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-manage-customers.md) - Manage customers on Enterprise Frontier Safeguards
 - [Manage customers](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/manage-customers.md) - Manage linked customers
 - [IP allowlist API (beta)](https://platform.claude.com/docs/en/manage-claude/ip-allowlist-api.md) - Manage the IP allowlist with the Admin API
 - [Manage user profiles](https://platform.claude.com/docs/en/manage-claude/user-profiles/manage-profiles.md)
 - [Map events to OCSF](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/ocsf-mapping.md) - Map Security posture events to OCSF
 - [Endpoints and parameters](https://platform.claude.com/docs/en/manage-claude/oauth-apps/endpoints-and-parameters.md) - OAuth endpoints and parameters
+- [On Amazon Bedrock](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-amazon-bedrock.md) - Offer Enterprise Frontier Safeguards on Amazon Bedrock
+- [On Google Cloud (Google managed)](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-claude-on-google-cloud.md) - Offer Enterprise Frontier Safeguards on Claude Models on Google Cloud (Google managed)
+- [Overview](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms.md) - Offer Enterprise Frontier Safeguards to your customers
+- [Onboard a customer](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-onboard.md) - Onboard a customer to Enterprise Frontier Safeguards
 - [Overview](https://platform.claude.com/docs/en/manage-claude/opentelemetry.md) - OpenTelemetry tracing for the Claude API
 - [Organization webhooks (beta)](https://platform.claude.com/docs/en/manage-claude/organization-webhooks.md) - Organization webhooks
 - [Overview](https://platform.claude.com/docs/en/manage-claude/plugins-api.md) - Plugins API
 - [Project IDs](https://platform.claude.com/docs/en/manage-claude/project-tags/project-ids.md) - Project IDs for project tags
 - [Rules and limits](https://platform.claude.com/docs/en/manage-claude/project-tags/rules-and-limits.md) - Project tag rules and limits
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/project-tags/troubleshooting.md) - Project tags troubleshooting
+- [Promptable offerings](https://platform.claude.com/docs/en/manage-claude/user-profiles/promptable-offerings.md) - Promptable and non-promptable offerings
 - [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed.md) - Query the Activity Feed
 - [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api.md)
 - [Refused saves](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/refused-saves.md) - Refused saves on the Security posture page
 - [Overview](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags.md) - Report usage and cost by project and project tag
+- [Offering requirements](https://platform.claude.com/docs/en/manage-claude/user-profiles/promptable-offerings/requirements.md) - Requirements for promptable and non-promptable offerings
 - [Chats, files, and projects](https://platform.claude.com/docs/en/manage-claude/compliance-content-data.md) - Retrieve and delete chats, files, and projects
 - [Session transcripts](https://platform.claude.com/docs/en/manage-claude/compliance-sessions.md) - Retrieve session transcripts
 - [Overview](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/flagged-cases.md) - Review Safety Cases
@@ -368,6 +385,7 @@ The full documentation is available in the following languages on https://platfo
 - [Results reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference.md) - Security posture results reference
 - [Verification Portal links](https://platform.claude.com/docs/en/manage-claude/user-profiles-verification-portal.md) - Send an end customer a link to the Verification Portal
 - [Send events to your SIEM](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/send-events.md) - Send Security posture events to your SIEM
+- [Customer-held bucket setup](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-customer-bucket-set-up.md) - Set up a customer's own bucket and key
 - [Claude Platform on AWS](https://platform.claude.com/docs/en/manage-claude/cmek-claude-platform-on-aws.md) - Set up CMEK on Claude Platform on AWS
 - [AWS KMS](https://platform.claude.com/docs/en/manage-claude/cmek-aws-kms.md) - Set up CMEK with AWS KMS
 - [Azure Key Vault](https://platform.claude.com/docs/en/manage-claude/cmek-azure-key-vault.md) - Set up CMEK with Azure Key Vault
@@ -380,6 +398,7 @@ The full documentation is available in the following languages on https://platfo
 - [Get Claude API spans](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api.md) - Set up OpenTelemetry with the Claude API
 - [Set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access.md)
 - [Set up your app](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/set-up-your-app.md) - Set up your app for Linked billing
+- [Set up your organization](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-set-up.md) - Set up your organization to offer Enterprise Frontier Safeguards
 - [Setup](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude-setup.md) - Set up your sign-in app (EAP)
 - [Sign-in connections](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude-connections.md) - Sign-in connections (EAP)
 - [Scopes, tokens, and claims](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude-scopes-tokens-and-claims.md) - Sign-in scopes, tokens, and claims (EAP)
@@ -387,12 +406,15 @@ The full documentation is available in the following languages on https://platfo
 - [Test and publish](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/test-and-publish.md) - Test and publish your app
 - [Connector testing](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-from-your-connector-test.md) - Test and turn on sign-up from your connector (EAP)
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/cmek-troubleshooting.md) - Troubleshoot CMEK
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-troubleshooting.md) - Troubleshoot Enterprise Frontier Safeguards for your customers
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags/troubleshooting.md) - Troubleshoot reports by project and project tag
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/plugins-api/troubleshooting.md) - Troubleshoot the Plugins API
 - [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md)
 - [Usage and Cost API (legacy)](https://platform.claude.com/docs/en/manage-claude/usage-cost-api.md)
 - [Use a key with EFS](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/customer-managed-keys.md) - Use a customer-managed key
+- [Customer-held bucket](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-customer-bucket.md) - Use a customer's own bucket and key
 - [Per-customer credentials](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/credential-for-each-customer.md) - Use a separate credential for each customer
+- [Whole-application profile](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-whole-application.md) - Use one user profile for your whole application
 - [Cyber Verification Program](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/cyber-verification-program.md) - Use the Cyber Verification Program with Enterprise Frontier Safeguards
 - [Cloud platforms](https://platform.claude.com/docs/en/manage-claude/user-profiles/platforms.md) - Use user profiles on a cloud platform
 - [User management](https://platform.claude.com/docs/en/manage-claude/user-management.md)
@@ -403,6 +425,7 @@ The full documentation is available in the following languages on https://platfo
 - [Coverage: Claude Platform](https://platform.claude.com/docs/en/manage-claude/cmek-coverage-claude-platform.md) - What CMEK covers on Claude Platform
 - [Rotate, disable, delete](https://platform.claude.com/docs/en/manage-claude/cmek-key-lifecycle.md) - What happens when you rotate, disable, or delete your encryption key
 - [What your customers see](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/what-your-customers-see.md)
+- [Workspaces and platforms](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules.md) - Workspace and platform rules for offering Enterprise Frontier Safeguards
 - [Workspaces](https://platform.claude.com/docs/en/manage-claude/workspaces.md)
 
 ### Best practices
