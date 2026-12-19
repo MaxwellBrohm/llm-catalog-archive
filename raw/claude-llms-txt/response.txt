@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1246 pages - /docs - Content included below
-- German (Deutsch) (de) - 499 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 499 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 499 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 499 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 499 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 499 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 499 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 499 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 499 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 499 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 499 pages - /docs/id - Visit website for content
+- English (en) - 1257 pages - /docs - Content included below
+- German (Deutsch) (de) - 510 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 510 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 510 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 510 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 510 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 510 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 510 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 510 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 510 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 510 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 510 pages - /docs/id - Visit website for content
 
 ---
 
@@ -73,6 +73,7 @@ The full documentation is available in the following languages on https://platfo
 - [Change tools or instructions](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions.md) - Change tools or instructions without failing the prefix check
 - [Check a tunnel](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/check-a-tunnel.md) - Check an MCP tunnel in Claude Enterprise
 - [Citations](https://platform.claude.com/docs/en/build-with-claude/citations.md)
+- [Classify content](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/classify-content.md) - Classifying content with structured outputs
 - [Amazon Bedrock (mantle)](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md) - Claude in Amazon Bedrock (bedrock-mantle)
 - [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md) - Claude in Microsoft Foundry
 - [Anthropic-managed](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed.md) - Claude Models on Google Cloud (Anthropic managed)
@@ -80,6 +81,7 @@ The full documentation is available in the following languages on https://platfo
 - [Amazon Bedrock (runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy.md) - Claude on Amazon Bedrock (bedrock-runtime)
 - [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws.md)
 - [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool.md)
+- [With strict tool use](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/combine-with-strict-tool-use.md) - Combining JSON outputs and strict tool use
 - [Keep thinking blocks valid](https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks.md) - Compaction and preserved thinking
 - [Threshold compaction](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md) - Compaction at a token threshold
 - [Compact in the background](https://platform.claude.com/docs/en/build-with-claude/compaction-background.md) - Compaction in the background
@@ -97,11 +99,13 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/effort.md) - Effort
 - [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings.md)
 - [Extended thinking (legacy)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking.md) - Extended thinking
+- [Extract data](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/extract-data.md) - Extracting data with structured outputs
 - [Fallback credit](https://platform.claude.com/docs/en/build-with-claude/fallback-credit.md)
 - [Fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode.md)
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files.md)
 - [Fine-grained tool streaming](https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming.md)
 - [Fix the 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation.md) - Fix a thinking block bound to a different conversation
+- [Format API responses](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/format-api-responses.md) - Formatting API responses with structured outputs
 - [Get your API key](https://platform.claude.com/docs/en/get-api-key.md) - Get your Claude API key
 - [Handle async tool output safely](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely.md)
 - [Streaming refusals](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals.md) - Handle streaming refusals
@@ -156,7 +160,9 @@ The full documentation is available in the following languages on https://platfo
 - [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md)
 - [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming.md) - Streaming messages
 - [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md)
-- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md) - Structured outputs
+- [Schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules.md) - Structured outputs schema rules
+- [SDK helpers](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/sdk-helpers.md) - Structured outputs SDK helpers
 - [Task budgets (beta)](https://platform.claude.com/docs/en/build-with-claude/task-budgets.md) - Task budgets
 - [Text editor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md)
 - [Text watermark](https://platform.claude.com/docs/en/build-with-claude/text-watermark.md)
@@ -169,6 +175,7 @@ The full documentation is available in the following languages on https://platfo
 - [Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md)
 - [Tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching.md)
 - [Troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/troubleshooting.md) - Troubleshoot MCP tunnels
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting.md) - Troubleshooting structured outputs
 - [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting.md) - Troubleshooting thinking
 - [Troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use.md) - Troubleshooting tool use
 - [Tutorial: Build a tool-using agent](https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent.md)
@@ -179,6 +186,7 @@ The full documentation is available in the following languages on https://platfo
 - [Microsoft Entra ID](https://platform.claude.com/docs/en/manage-claude/wif-providers/azure.md) - Use WIF with Microsoft Entra ID
 - [Okta](https://platform.claude.com/docs/en/manage-claude/wif-providers/okta.md) - Use WIF with Okta
 - [SPIFFE](https://platform.claude.com/docs/en/manage-claude/wif-providers/spiffe.md) - Use WIF with SPIFFE
+- [Raw JSON schema](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/raw-json-schema.md) - Using a raw JSON schema for structured outputs
 - [Skills in the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide.md) - Using Agent Skills with the API
 - [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages.md)
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/vision.md) - Vision
@@ -343,10 +351,13 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude.md) - Let people sign in with Claude (EAP)
 - [From your connector](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-from-your-connector.md) - Let people sign up from your connector (EAP)
 - [Limit key to workspaces](https://platform.claude.com/docs/en/manage-claude/cmek-aws-kms-workspaces.md) - Limit an AWS KMS key to specific workspaces
+- [Setup](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts/setup.md) - Link a cloud account
 - [Link and bill a customer](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer.md)
 - [Buttons](https://platform.claude.com/docs/en/manage-claude/oauth-apps/buttons.md) - Link your Claude organization button
 - [Overview](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing.md) - Linked billing
 - [Errors](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/errors.md) - Linked billing errors
+- [Overview](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts.md) - Linked cloud accounts
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts/troubleshooting.md) - Linked cloud accounts troubleshooting
 - [Organizations, users, roles, groups, and settings](https://platform.claude.com/docs/en/manage-claude/compliance-org-data.md) - List organizations, users, roles, groups, and settings
 - [Bundle plugins](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-plugins.md) - Manage a Claude Tag Bundle's plugins
 - [Bundle repositories](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-repositories.md) - Manage a Claude Tag Bundle's repositories
