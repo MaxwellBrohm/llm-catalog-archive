@@ -12,7 +12,7 @@
 	<atom:link href="https://pytorch.org/blog/feed/" rel="self" type="application/rss+xml" />
 	<link>https://pytorch.org/blog/</link>
 	<description></description>
-	<lastBuildDate>Thu, 17 Dec 2026 19:50:22 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 18 Dec 2026 19:21:57 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -28,6 +28,207 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>Capturing a Diffusion Trajectory in a CUDA Graph Inside a Running Speech Service</title>
+		<link>https://pytorch.org/blog/capturing-a-diffusion-trajectory-in-a-cuda-graph-inside-a-running-speech-service/</link>
+		
+		<dc:creator><![CDATA[Nathan Harmon (Diffio AI)]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 21:55:35 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=220683</guid>
+
+					<description><![CDATA[<p>TL;DR torch.cuda.graph is simple to use in an isolated benchmark. Our harder lesson came when we moved a captured graph into a service where other work runs on other threads....</p>
+<p>The post <a href="https://pytorch.org/blog/capturing-a-diffusion-trajectory-in-a-cuda-graph-inside-a-running-speech-service/">Capturing a Diffusion Trajectory in a CUDA Graph Inside a Running Speech Service</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<h3>TL;DR</h3>
+<p><code>torch.cuda.graph</code> is simple to use in an isolated benchmark. Our harder lesson came when we moved a captured graph into a service where other work runs on other threads. Using PyTorch 2.9 and NVIDIA CUDA 12.8 on one NVIDIA RTX PRO 6000 Blackwell GPU, a captured diffusion trajectory cut our median request time for a minute of input from 16.445 s to 12.916 s, about 21 percent, and the decoded audio samples matched the baseline on all 232 evaluation clips. This post covers what broke, what we changed and how we checked the result.</p>
+<h2>Motivation</h2>
+<p>I build <a href="https://diffio.ai/">Diffio AI</a>, which removes noise from speech recordings and is built to keep the speaker’s voice and words. Our 3.5 model has an autoregressive language-model path and a diffusion component. A diffusion loop launches the same GPU kernels over and over, so launch overhead is a natural target. A CUDA graph records a GPU execution sequence so it can be replayed with stable memory addresses, which reduces that repeated overhead.</p>
+<h2>What we captured</h2>
+<p>We captured the deterministic diffusion trajectory and made three choices around it.</p>
+<ul>
+<li><strong>Randomness stays outside.</strong> The initial random noise is drawn outside capture, so the graph records only the deterministic work.</li>
+<li><strong>Inputs stay private.</strong> Graph inputs live in private buffers, with a single denoising scheduler using them.</li>
+<li><strong>Lookups stay on the CPU.</strong> Moving decoder cache indices to the CPU avoided repeated GPU-to-CPU lookups.</li>
+</ul>
+<p>The shape of the API is short. This is a sketch of the documented call, not our production code:</p>
+<pre><code class="language-python">graph = torch.cuda.CUDAGraph()
+with torch.cuda.graph(graph, capture_error_mode="thread_local"):
+    output = denoising_trajectory(private_inputs)
+
+graph.replay()
+</code></pre>
+<h2>The failure isolated code did not show</h2>
+<p>The graph worked in isolation. It failed once it ran inside the integrated service, because word alignment performed CUDA work on another thread during capture. Under the default global capture mode, that other thread’s work tripped the error checks for unsafe operations.</p>
+<p>Thread-local capture restricts those checks to the capturing thread, and that resolved the failure we observed. We kept the single scheduler and the private buffers alongside it.</p>
+<p>The caution matters more than the fix. We validated this as a complete configuration. Changing the capture mode alone does not make shared buffers safe: it changes what the driver checks, not what your code does. The <a href="https://docs.pytorch.org/docs/2.9/generated/torch.cuda.graph.html">capture-mode documentation</a> describes the cross-thread checks for each mode.</p>
+<h2>Results</h2>
+<table>
+<thead>
+<tr>
+<th>Median request, one minute of input</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>16.445 s</td>
+</tr>
+<tr>
+<td>Captured CUDA graph</td>
+<td>12.916 s</td>
+</tr>
+</tbody>
+</table>
+<p>This is a local-runtime measurement. It includes local transcription, alignment and generation of the output. It excludes the deployed path: storage, scoring and the gateway. It should not be read as a reduction in complete deployed request time.</p>
+<h2>How we checked the output</h2>
+<p>A faster graph is only useful if the audio is unchanged. We compared decoded PCM, the waveform’s numerical samples, against the baseline across all 232 evaluation clips with frozen transcripts. They matched on every clip.</p>
+<p>Comparing WAV file bytes would have given false differences, because metadata timestamps change between runs. Compare the samples, not the files.</p>
+<h2>What we tried and did not rely on</h2>
+<p>We also tested broader compilation. Compiling the whole language-model path cost about 117 s on first use and 62 s on a new input shape. Compile cost alone would not rule out a configuration whose compilation could finish before capture, but the configurations we tested did not establish a reduction in complete-request latency. The narrower change, a captured graph around the deterministic trajectory, is the one with a measured gain.</p>
+<h2>Practical guidance</h2>
+<ol>
+<li>Test capture in the integrated process, with its other threads running. Our isolated graph code did not reveal this failure.</li>
+<li>Treat <code>capture_error_mode</code> as part of a configuration you validate, alongside buffer ownership. It is not a safety switch.</li>
+<li>Draw per-request randomness outside capture.</li>
+<li>Verify on decoded samples with frozen conditioning inputs, on a set large enough to matter to you, instead of comparing file bytes.</li>
+<li>State the boundary of each timing. A local-runtime gain and a deployed gain are different claims.</li>
+</ol>
+<h2>Limits and next steps</h2>
+<p>These results come from one GPU type, one model and one evaluation set. They are not a general estimate for other workloads. The measurements are on the one-minute input we tested, and our deployment work beyond this stage has its own results. The full study, with its rejected experiments and raw measurements, is in our <a href="https://diffio.ai/blog/efficient-model-deployment-modal/">write-up on model deployment</a>.</p>
+<p>The post <a href="https://pytorch.org/blog/capturing-a-diffusion-trajectory-in-a-cuda-graph-inside-a-running-speech-service/">Capturing a Diffusion Trajectory in a CUDA Graph Inside a Running Speech Service</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>PyTorch and vLLM partner with Hugging Face on Xet-optimized container images</title>
+		<link>https://pytorch.org/blog/pytorch-and-vllm-partner-with-hugging-face-on-xet-optimized-container-images/</link>
+		
+		<dc:creator><![CDATA[PyTorch, vLLM and Hugging Face - With Huy Do (PyTorch Maintainer), Andrey Talman (PyTorch Maintainer), Kevin Luu (vLLM Maintainer), Simon Mo (vLLM Maintainer)]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 18:57:04 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=220681</guid>
+
+					<description><![CDATA[<p>TL;DR PyTorch and vLLM are partnering with Hugging Face on the release of the Hugging Face Xet-optimized container registry, cr.hf.co, which is now available to all. PyTorch&#8217;s nightly, CI and...</p>
+<p>The post <a href="https://pytorch.org/blog/pytorch-and-vllm-partner-with-hugging-face-on-xet-optimized-container-images/">PyTorch and vLLM partner with Hugging Face on Xet-optimized container images</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<h2>TL;DR</h2>
+<p>PyTorch and vLLM are partnering with Hugging Face on the release of the Hugging Face Xet-optimized container registry, <code>cr.hf.co</code>, which is now available to all. PyTorch&#8217;s nightly, CI and CD images and vLLM&#8217;s release and nightly images are already available there, in addition to Docker Hub and GitHub Container Registry.</p>
+<h2>Container images are big, and they change every day</h2>
+<p>A PyTorch nightly image with CUDA is around 15 GB compressed. We publish a new one every day, and for several CUDA versions. But most of the image is the same from one day to the next: CUDA, cuDNN, NCCL and the Python environment don&#8217;t really change. The main thing that changes is PyTorch itself.</p>
+<p>The problem is that classic registries don&#8217;t see this. For them, a layer is either exactly the same as before, or it is completely new. And layers are rebuilt very often: a new base image, a build step in a different order, or one file that changed is enough. Then the full layer is uploaded, stored and downloaded again. In late October, the PyTorch nightlies were rebuilt from scratch every night, and the vLLM nightlies were too during November. So for a classic registry, almost everything was new every day.</p>
+<h2>What Xet does differently</h2>
+<p>The Hugging Face registry uses Xet, the same storage that is behind the Hugging Face Hub. Xet cuts each layer into small chunks based on their content, and it keeps each chunk only once. So two nightlies of the same environment share most of their storage, even if none of their layers are exactly the same.</p>
+<p>For this to work, layers are stored uncompressed. Gzip mixes the bytes so much that two almost identical layers look totally different after compression. Xet compresses the chunks itself, after removing the duplicates.</p>
+<p>The registry uses the standard OCI protocol, so docker, podman and other OCI clients work like with any registry. There is also a <code>hf containers</code> extension for the Hugging Face CLI. It does the chunking on your machine, so a push or a pull only sends the chunks that the other side doesn&#8217;t have yet.</p>
+<h2>What it changes for PyTorch and vLLM</h2>
+<p>To see the difference, we pushed six nightlies in a row of each project to an empty repository with <code>hf containers push</code>. Then we compared it with the gzip layers that a classic registry would receive for the same images.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PyTorch (cuda13.4-cudnn9-devel)</th>
+<th>vLLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uploaded for each new nightly</td>
+<td>5.3 GB instead of 14.2 GB (−62%)</td>
+<td>6.2 GB instead of 9.8 GB (−36%)</td>
+</tr>
+<tr>
+<td>Stored for six nightlies</td>
+<td>33.2 GB instead of 85.0 GB (−61%)</td>
+<td>37.9 GB instead of 58.9 GB (−36%)</td>
+</tr>
+</tbody>
+</table>
+<p>On both sides we count compressed bytes. The nice thing is that we didn&#8217;t need to change anything in how the images are built: the nightlies had almost no identical layers, and we still ended up saving a lot, both in upload bandwidth and storage.</p>
+<h2>What it changes for users</h2>
+<p>The easiest way to get the images is with <code>hf containers pull</code>, from the <code>hf containers</code> extension of the Hugging Face CLI. You get the same images as on Docker Hub and GitHub Container Registry, and they end up in your local Docker like with <code>docker pull</code>.</p>
+<p>The main advantage is speed. Behind most classic registries there is S3 or a similar object storage, and the client opens one connection per layer. One connection has a limited speed, so a big layer takes a long time to download, whatever your bandwidth is. The Xet client downloads each layer in chunks, over many connections at the same time.</p>
+<p>For example, on a laptop with a home fiber connection, pulling a PyTorch nightly (CUDA 13.5, devel) took 9.6 minutes with <code>docker pull</code> from GitHub Container Registry, and less than 3 minutes with <code>hf containers pull</code>.</p>
+<p><code>docker pull cr.hf.co/...</code> also works, like with any other registry. But it is slower: layers are stored uncompressed, so Docker downloads more data, still over one connection per layer. To get the speed, use <code>hf containers pull</code>.</p>
+<h3>Going further: the chunk cache (experimental)</h3>
+<p>The <code>hf containers</code> extension also has a local chunk cache. It is still experimental and off by default. The cache keeps the chunks you already downloaded, so when a layer is rebuilt, you only get the parts that are new. When we followed the nightlies with the cache on, we downloaded around 25% less than from a classic registry:</p>
+<table>
+<thead>
+<tr>
+<th>Downloaded for each new nightly</th>
+<th>PyTorch</th>
+<th>vLLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classic registry (<code>docker pull</code>)</td>
+<td>10.2 GB</td>
+<td>10.0 GB</td>
+</tr>
+<tr>
+<td><code>hf containers pull</code></td>
+<td>10.0 GB</td>
+<td>13.4 GB</td>
+</tr>
+<tr>
+<td><code>hf containers pull</code> with the chunk cache</td>
+<td>7.8 GB (−24%)</td>
+<td>7.2 GB (−28%)</td>
+</tr>
+</tbody>
+</table>
+<p>It helps the most when an image is fully rebuilt. In our test, one PyTorch nightly had no layer in common with the day before. It was 15.3 GB from GitHub Container Registry, and 11.0 GB from Hugging Face with the cache. Without the cache, the download size is about the same as a classic registry, a bit more for vLLM because Xet&#8217;s compression (LZ4) is lighter than gzip.</p>
+<p>The cost is local disk. Images are kept uncompressed on disk, and the cache keeps its own copy of the chunks, so the same nightlies take more space:</p>
+<table>
+<thead>
+<tr>
+<th>Local disk after all the pulls</th>
+<th>PyTorch (4 nightlies)</th>
+<th>vLLM (6 nightlies)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classic registry</td>
+<td>114 GB</td>
+<td>211 GB</td>
+</tr>
+<tr>
+<td><code>hf containers pull</code></td>
+<td>139 GB</td>
+<td>305 GB</td>
+</tr>
+<tr>
+<td><code>hf containers pull</code> with the chunk cache</td>
+<td>193 GB</td>
+<td>405 GB</td>
+</tr>
+</tbody>
+</table>
+<p>To turn the cache on, set <code>HF_CONTAINER_CHUNK_CACHE_BYTES</code> to its maximum size before running <code>hf containers pull</code>.</p>
+<h2>How to try it</h2>
+<pre><code class="language-bash">hf extensions install hf-containers
+hf containers pull cr.hf.co/pytorch/pytorch-nightly:&lt;tag&gt;
+hf containers pull cr.hf.co/vllm/vllm:latest   # or vllm-rocm, vllm-cpu, vllm-xpu
+
+# Experimental: enable the chunk cache (here up to 100 GB)
+export HF_CONTAINER_CHUNK_CACHE_BYTES=100000000000
+
+# Any OCI client works too
+docker pull cr.hf.co/pytorch/pytorch-nightly:&lt;tag&gt;
+</code></pre>
+<h2>Next steps</h2>
+<p>For now, the images are copied from Docker Hub and GitHub Container Registry. PyTorch and vLLM are adding steps to their CI to push the images directly to the Hugging Face registry when they are built. PyTorch, vLLM, and Hugging Face will keep collaborating to ensure images and containers are always as optimized as they can through the HF registry.</p>
+<p>The post <a href="https://pytorch.org/blog/pytorch-and-vllm-partner-with-hugging-face-on-xet-optimized-container-images/">PyTorch and vLLM partner with Hugging Face on Xet-optimized container images</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>PyTorch 2.16 Release Blog</title>
 		<link>https://pytorch.org/blog/pytorch-2-16-release-blog/</link>
 		
@@ -882,125 +1083,7 @@ REGISTER_PRIVATEUSE1_PROFILER(AIUActivityProfiler);
 		
 		
 			</item>
-		<item>
-		<title>PyTorch Foundation Projects Featured in the Cloud Native AI Stack at KubeCon + CloudNativeCon North America 2026</title>
-		<link>https://pytorch.org/blog/pytorch-foundation-projects-featured-in-the-cloud-native-ai-stack-at-kubecon-cloudnativecon-north-america-2026/</link>
-		
-		<dc:creator><![CDATA[PyTorch Foundation]]></dc:creator>
-		<pubDate>Thu, 03 Dec 2026 17:00:20 +0000</pubDate>
-				<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=216227</guid>
-
-					<description><![CDATA[<p>TL;DR At KubeCon + CloudNativeCon North America 2026 in Salt Lake City, PyTorch Foundation projects showed up on the keynote stage again and again: PyTorch and DeepSpeed in Kubeflow&#8217;s graduation,...</p>
-<p>The post <a href="https://pytorch.org/blog/pytorch-foundation-projects-featured-in-the-cloud-native-ai-stack-at-kubecon-cloudnativecon-north-america-2026/">PyTorch Foundation Projects Featured in the Cloud Native AI Stack at KubeCon + CloudNativeCon North America 2026</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<h2><b>TL;DR</b></h2>
-<p><span style="font-weight: 400;">At KubeCon + CloudNativeCon North America 2026 in Salt Lake City, PyTorch Foundation projects showed up on the keynote stage again and again: PyTorch and DeepSpeed in Kubeflow&#8217;s graduation, Ray through KubeRay&#8217;s move into the CNCF, and vLLM alongside llm-d as production inference and multi-agent workloads scaled on Kubernetes. Open source AI is now running on open cloud native infrastructure, and the two communities are building it together.</span></p>
-<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-216282" src="https://pytorch.org/wp-content/uploads/2026/12/Jonathan-Bryce-KubeCon-1024x683.jpg" alt="Jonathan Bryce KubeCon" width="1024" height="683" srcset="https://pytorch.org/wp-content/uploads/2026/12/Jonathan-Bryce-KubeCon-1024x683.jpg 1024w, https://pytorch.org/wp-content/uploads/2026/12/Jonathan-Bryce-KubeCon-300x200.jpg 300w, https://pytorch.org/wp-content/uploads/2026/12/Jonathan-Bryce-KubeCon.jpg 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></span></p>
-<p><span style="font-weight: 400;">This year&#8217;s KubeCon opened with a striking number: inference traffic across the industry has grown 4x in the last eight months and agents now make up more than 70% of all inference traffic. As CNCF Executive Director, Jonathan Bryce, put it, &#8220;inference didn&#8217;t just stay a cloud-native opportunity, it&#8217;s now truly a cloud-native production workload.&#8221; That shift put the PyTorch Foundation&#8217;s community front and center. Training, reinforcement learning (RL), inference and agents all depend on projects hosted by the PyTorch Foundation, and all of them run on Kubernetes. Here is what that looked like from the keynote stage.</span></p>
-<h2><b>Kubeflow graduates from the CNCF, built together with PyTorch</b></h2>
-<p>&nbsp;</p>
-<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-216241" src="https://pytorch.org/wp-content/uploads/2026/12/Kubeflow-1024x683.jpg" alt="Kubeflow" width="1024" height="683" srcset="https://pytorch.org/wp-content/uploads/2026/12/Kubeflow-1024x683.jpg 1024w, https://pytorch.org/wp-content/uploads/2026/12/Kubeflow-300x200.jpg 300w, https://pytorch.org/wp-content/uploads/2026/12/Kubeflow.jpg 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></span></p>
-<p><span style="font-weight: 400;">The Kubeflow community announced on stage that the project has officially graduated from the CNCF, the foundation&#8217;s highest maturity level. Since launching in 2017, Kubeflow has passed 500 million downloads and grown to nearly 9,000 contributors. Kubeflow subprojects cover the full AI &amp; ML lifecycle on Kubernetes: Spark Operator for data processing, Trainer for distributed training and reinforcement learning, Katib for hyperparameter optimization, Notebooks for interactive workspaces, Pipelines for end-to-end workflows, and Hub as an AI catalog and model registry.</span></p>
-<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-216548" src="https://pytorch.org/wp-content/uploads/2026/12/KubeCon-Kubeflow-1024x768.jpg" alt="KubeCon Kubeflow" width="1024" height="768" srcset="https://pytorch.org/wp-content/uploads/2026/12/KubeCon-Kubeflow-1024x768.jpg 1024w, https://pytorch.org/wp-content/uploads/2026/12/KubeCon-Kubeflow-300x225.jpg 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></span></p>
-<p><span style="font-weight: 400;">Ron Kahn and Ekin Karabulut of NVIDIA, Andrey Velichkevich of Apple, and Vara Bonthu and Manabu McCloskey of AWS shared how they built it. The keynote credited PyTorch and DeepSpeed, highlighted two examples of cross-project collaboration demonstrating how Kubeflow is helping bridge the Cloud Native and PyTorch ecosystems:</span></p>
-<ul>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Elastic PyTorch on Kubernetes: collaboration between the communities brought TorchElastic to Kubernetes, helping make elastic distributed training a first-class support in PyTorch. This capability later became part of </span><span style="font-weight: 400;">torchrun</span><span style="font-weight: 400;">.</span></li>
-<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">Gang scheduling for PyTorchJobs: NVIDIA&#8217;s Run:ai team built on Kubeflow Trainer alongside KAI Scheduler, a CNCF sandbox project, to gang-schedule PyTorchJobs and other distributed workloads with topology awareness, so leaders and workers start together on the same rack.</span></li>
-</ul>
-<p><span style="font-weight: 400;">The lesson for PyTorch developers is practical: you can run distributed PyTorch on a project that is now provided to last without becoming a Kubernetes specialist. Projects like Kubeflow Trainer are bridging that gap, bringing together the strengths of the Cloud Native and AI communities to make distributed workloads easier to deploy, schedule, and scale.</span></p>
-<h2><b>Ray and Kubernetes come together through KubeRay</b></h2>
-<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-216258" src="https://pytorch.org/wp-content/uploads/2026/12/Robert-Nishihara-1024x683.jpg" alt="Robert Nishihara" width="1024" height="683" srcset="https://pytorch.org/wp-content/uploads/2026/12/Robert-Nishihara-1024x683.jpg 1024w, https://pytorch.org/wp-content/uploads/2026/12/Robert-Nishihara-300x200.jpg 300w, https://pytorch.org/wp-content/uploads/2026/12/Robert-Nishihara.jpg 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></span></p>
-<p><span style="font-weight: 400;">Robert Nishihara, co-founder of Anyscale and co-creator of Ray, announced that KubeRay is joining the CNCF as a sandbox project. KubeRay has been community driven from the start, with major contributions from Google, Microsoft, and many other companies.</span></p>
-<p><span style="font-weight: 400;">Ray is the distributed computing framework behind frontier-scale AI. Nishihara pointed to the GLM models, Cursor&#8217;s models, NVIDIA&#8217;s Nemotron models, and models from Reflection, Microsoft AI, Mistral, and Periodic Labs as examples built with Ray, noting that RL is one of its primary use cases.</span></p>
-<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-216549" src="https://pytorch.org/wp-content/uploads/2026/12/Ray-powers-frontier-AI-1024x768.jpeg" alt="Ray powers frontier AI" width="1024" height="768" srcset="https://pytorch.org/wp-content/uploads/2026/12/Ray-powers-frontier-AI-1024x768.jpeg 1024w, https://pytorch.org/wp-content/uploads/2026/12/Ray-powers-frontier-AI-300x225.jpeg 300w, https://pytorch.org/wp-content/uploads/2026/12/Ray-powers-frontier-AI.jpeg 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></span></p>
-<p><span style="font-weight: 400;">Nishihara&#8217;s explanation of why Ray and Kubernetes fit together is worth reiterating. A single RL workload can involve training, inference, sandboxes, and rollout agents, tightly coupled by fast weight sync and constant data movement, each with its own failure handling, hardware requirements, and topology needs. Kubernetes manages the cluster. Ray is the workload runtime inside it, providing process scheduling, coordination, data movement, and failure handling. Because the two can share information and co-evolve, they cover everything from individual workload components up to the whole cluster. CNCF&#8217;s Jonathan Bryce called it a great example of collaboration across open source communities.</span></p>
-<h2><b>vLLM and production lessons</b></h2>
-<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-216550" src="https://pytorch.org/wp-content/uploads/2026/12/CoreWeave-Open-Source-Project-Contributions-1024x768.jpeg" alt="CoreWeave Open Source Project Contributions" width="1024" height="768" srcset="https://pytorch.org/wp-content/uploads/2026/12/CoreWeave-Open-Source-Project-Contributions-1024x768.jpeg 1024w, https://pytorch.org/wp-content/uploads/2026/12/CoreWeave-Open-Source-Project-Contributions-300x225.jpeg 300w, https://pytorch.org/wp-content/uploads/2026/12/CoreWeave-Open-Source-Project-Contributions.jpeg 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></span></p>
-<p><span style="font-weight: 400;">Rita Zhang of CoreWeave, a long-time Kubernetes contributor and maintainer, described what it looks like to run open source AI in production. CoreWeave contributes production hardening and API correctness fixes into vLLM, learned from running inference and RL workloads. The same theme ran through the llm-d demo run <a href="https://www.youtube.com/watch?v=No1o1o3FWcE">live at PyTorch Conference</a> in October (see the full session below) that Jonathan Bryce played as a clip during his keynote. ​​llm-d is a Kubernetes-native distributed inference framework for serving large language models at scale, with vLLM as its primary inference engine. llm-d coordinates a fleet of vLLM instances across a cluster so that performance holds up under production traffic. The demo ran a thousand Hermes agents on a fixed set of GPUs and increased throughput without growing the footprint. It is another proof point of the cross-community collaboration that is accelerating and improving the deployment of AI.</span></p>
-<p><iframe title="Open Source Inference at Production Scale - Carlos Costa, Abdullah Gharaibeh &amp; Stephen Watt Keynote" width="1080" height="608" src="https://www.youtube.com/embed/No1o1o3FWcE?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></p>
-<p><span style="font-weight: 400;">For anyone running vLLM on Kubernetes, Jooho Lee of Red Hat and Vishwa Hiren Gandhi of Oracle presented on reducing vLLM pod cold starts with KServe kernel caching. Teams often blame slow cold starts on model loading, but a large share of the delay comes from GPU kernel compilation, which repeats on every new pod and every restart even when model weights are cached. The speakers&#8217; KServe-based approach captures the compiled kernels during the first cold start, stores them as signed OCI artifacts, and caches them alongside the LLMInferenceService. New pods load the pre-compiled kernels instead of recompiling during scale-out. In their tests under burst traffic, this reduced vLLM pod readiness time by 30 to 70 percent, depending on model size and GPU type. It is a good example of how the vLLM and Kubernetes communities are tuning the details that matter once inference is a production workload.</span></p>
-<h2><b>Supporting open source across foundations</b></h2>
-<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-216551" src="https://pytorch.org/wp-content/uploads/2026/12/openess-at-all-layers-of-the-stack-1024x768.jpeg" alt="openess at all layers of the stack" width="1024" height="768" srcset="https://pytorch.org/wp-content/uploads/2026/12/openess-at-all-layers-of-the-stack-1024x768.jpeg 1024w, https://pytorch.org/wp-content/uploads/2026/12/openess-at-all-layers-of-the-stack-300x225.jpeg 300w, https://pytorch.org/wp-content/uploads/2026/12/openess-at-all-layers-of-the-stack.jpeg 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></span></p>
-<p><span style="font-weight: 400;">Kevin Cochrane of Vultr called for a return to openness in AI infrastructure. Vultr runs heterogeneous GPU and CPU infrastructure that supports open source frameworks including PyTorch for model training and Kubernetes for inference.</span></p>
-<p><span style="font-weight: 400;">That is the same idea the Kubeflow team closed on: no single project, vendor or foundation can solve everything required to build, train and serve AI at scale. When the cloud native infrastructure layer and the open source intelligence layer, which spans training and inference projects like PyTorch, vLLM, DeepSpeed and Ray, work together cleanly, developers get interoperable tools without vendor lock-in, and contributors avoid duplicating effort.</span></p>
-<h2><b>Open results compound</b></h2>
-<p><span style="font-weight: 400;"><img decoding="async" class="alignnone size-large wp-image-216263" src="https://pytorch.org/wp-content/uploads/2026/12/some-problems-can-only-be-solved-in-the-open-1024x683.jpg" alt="Some problems can only be solved in the open" width="1024" height="683" srcset="https://pytorch.org/wp-content/uploads/2026/12/some-problems-can-only-be-solved-in-the-open-1024x683.jpg 1024w, https://pytorch.org/wp-content/uploads/2026/12/some-problems-can-only-be-solved-in-the-open-300x200.jpg 300w, https://pytorch.org/wp-content/uploads/2026/12/some-problems-can-only-be-solved-in-the-open.jpg 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></span></p>
-<p><span style="font-weight: 400;">We believe open results compound when projects share ideas, integrate cleanly and contribute back upstream. This year&#8217;s KubeCon + CloudNativeCon demonstrated this firsthand and throughout the week, PyTorch Foundation projects including PyTorch, DeepSpeed, Ray, and vLLM stood out as core building blocks of the modern cloud native AI stack. As PyTorch Foundation projects build and serve intelligence that cloud native technologies help scale, AI reaches new levels. </span></p>
-<p>The post <a href="https://pytorch.org/blog/pytorch-foundation-projects-featured-in-the-cloud-native-ai-stack-at-kubecon-cloudnativecon-north-america-2026/">PyTorch Foundation Projects Featured in the Cloud Native AI Stack at KubeCon + CloudNativeCon North America 2026</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>TorchCodec 1.0: The Media Layer of PyTorch</title>
-		<link>https://pytorch.org/blog/torchcodec-1-0-the-media-layer-of-pytorch/</link>
-		
-		<dc:creator><![CDATA[Nicolas Hug, Scott Schneider, Daniel Flores, Molly Xu, Ahmad Sharif]]></dc:creator>
-		<pubDate>Wed, 02 Dec 2026 19:17:45 +0000</pubDate>
-				<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=216244</guid>
-
-					<description><![CDATA[<p>TorchCodec 1.0 is here!  TorchCodec started out as a video decoding library with a simple goal: efficiently turning encoded videos into RGB video frame tensors. Since then, it has grown...</p>
-<p>The post <a href="https://pytorch.org/blog/torchcodec-1-0-the-media-layer-of-pytorch/">TorchCodec 1.0: The Media Layer of PyTorch</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<p><img decoding="async" class="aligncenter wp-image-216245 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/TorchCodec.png" alt="" width="2048" height="683" srcset="https://pytorch.org/wp-content/uploads/2026/12/TorchCodec.png 2048w, https://pytorch.org/wp-content/uploads/2026/12/TorchCodec-300x100.png 300w, https://pytorch.org/wp-content/uploads/2026/12/TorchCodec-1024x342.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></p>
-<p><a href="https://meta-pytorch.org/torchcodec/stable/index.html"><b>TorchCodec</b><span style="font-weight: 400;"> 1.0</span></a><span style="font-weight: 400;"> is here!  TorchCodec started out as a video decoding library with a simple goal: efficiently turning encoded videos into RGB video frame tensors. Since then, it has grown to decode and encode all media, including audio and images. As we described in our </span><a href="https://pytorch.org/blog/evolution-of-the-pytorch-media-processing-landscape/"><span style="font-weight: 400;">previous post</span></a><span style="font-weight: 400;">, TorchCodec is now where all of PyTorch&#8217;s media decoding and encoding lives. Our APIs have been stable for a while, and 1.0 makes it official!</span></p>
-<p><span style="font-weight: 400;">TorchCodec has been used in production for over two years, and it is a key part of many multimodal projects. </span><a href="https://huggingface.co/"><span style="font-weight: 400;">Hugging Face</span></a><span style="font-weight: 400;"> libraries like </span><a href="https://github.com/huggingface/datasets"><code>datasets</code></a>, <a href="https://github.com/huggingface/transformers"><code>transformers</code></a><span style="font-weight: 400;"> and </span><a href="https://github.com/huggingface/lerobot/"><span style="font-weight: 400;">LeRobot</span></a><span style="font-weight: 400;"> rely on TorchCodec to decode audio and video, from dataset samples to model inputs. </span><a href="https://github.com/vllm-project/vllm"><span style="font-weight: 400;">vLLM</span></a><span style="font-weight: 400;"> uses TorchCodec to decode the video, audio and images sent to multimodal models, on CPU or GPU. </span><a href="https://github.com/sgl-project/sglang"><span style="font-weight: 400;">SGLang</span></a><span style="font-weight: 400;"> uses it as its preferred video and audio decoder, including GPU video decoding.</span></p>
-<p><span style="font-weight: 400;">In this post, we&#8217;ll go over what TorchCodec does today. Then we&#8217;ll dive into the new low-level APIs available in 1.0, which unlock a whole set of new features and performance knobs, and show how a coding agent can auto-tune those knobs for your own workload.</span></p>
-<h2><span style="font-weight: 400;">What TorchCodec does: media decoding and encoding</span></h2>
-<p><span style="font-weight: 400;">TorchCodec is the media layer behind multimodal models, for both training and inference. It decodes videos, audio and images into PyTorch tensors. Those tensors are ready to be used with TorchVision or TorchAudio transforms, or fed directly to models. It can also endcode tensors back into media, like the outputs of generative models.</span></p>
-<p><b>Video.</b> <a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.VideoDecoder.html"><code class="language-python">VideoDecoder</code></a><span style="font-weight: 400;"> reads videos from a file, from bytes, or from any file-like object, so you can </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/decoding/file_like.html"><span style="font-weight: 400;">stream videos from the cloud</span></a><span style="font-weight: 400;">, only fetching the parts you need instead of downloading the whole file first. You can index frames like a Python list (</span><span style="font-weight: 400;"><code>decoder[10:20]</code></span><span style="font-weight: 400;">), or retrieve them by timestamp. Decoding runs on CPU, or on NVIDIA GPUs by passing </span><span style="font-weight: 400;"><code>device="cuda"</code></span><span style="font-weight: 400;">. GPU decoding uses NVDEC, a dedicated hardware decoder that is separate from the CUDA cores, so it can run alongside your model&#8217;s own GPU work. </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/decoding/sampling.html"><span style="font-weight: 400;">Samplers</span></a><span style="font-weight: 400;"> retrieve random or regular clips, the way video models are typically trained, and </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/decoding/hdr_decoding.html"><span style="font-weight: 400;">HDR videos</span></a><span style="font-weight: 400;"> can be decoded with high bit-depth output.</span></p>
-<p><b>Audio.</b> <a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.AudioDecoder.html"><code class="language-python">AudioDecoder</code></a><span style="font-weight: 400;"> decodes audio from any format FFmpeg supports, including the audio track of video files. It can resample and change the number of channels as it decodes. There&#8217;s also a dedicated, faster </span><a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.WavDecoder.html"><code class="language-python">WavDecoder</code></a><span style="font-weight: 400;"> for WAV files.</span></p>
-<p><span style="font-weight: 400;"><code>VideoDecoder</code> and <code>AudioDecoder</code></span><span style="font-weight: 400;"> aren&#8217;t the only way to decode video and audio: when you need more control or more performance, the new low-level APIs let you build your own decoding pipelines. More on those below.</span></p>
-<p><b>Images.</b> <a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.decode_image.html"><code>decode_image</code></a><span style="font-weight: 400;"> detects the format and decodes JPEG, PNG, WebP, GIF, AVIF and HEIC. JPEGs can be decoded on GPU with nvJPEG. On data-center GPUs like the A100 and H100, this can use a dedicated hardware JPEG decoder which, like NVDEC, runs alongside the CUDA cores. </span><a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.decoders.get_image_metadata.html"><code>get_image_metadata</code></a><span style="font-weight: 400;"> gives you an image&#8217;s format, dimensions and more without decoding it, so you can filter or route images before paying for a full decode.</span></p>
-<p><b>Encoding.</b><span style="font-weight: 400;"> The </span><a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.encoders.Encoder.html"><code class="language-python">Encoder</code></a><span style="font-weight: 400;"> turns video frame and audio sample tensors into encoded media files like MP4s, with </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/encoding/multi_stream_encoding.html"><span style="font-weight: 400;">video and audio in the same container</span></a><span style="font-weight: 400;">. Frames and samples can be added incrementally, as your model generates them, and written to a file or to any file-like object to directly upload them on the cloud. </span><a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.encoders.JpegEncoder.html"><code>JpegEncoder</code></a> and <a href="https://meta-pytorch.org/torchcodec/stable/generated/torchcodec.encoders.PngEncoder.html"><code>PngEncoder</code></a><span style="font-weight: 400;"> turn image tensors into JPEG and PNG files. Video and JPEG encoding also run on GPU.</span></p>
-<p><b>Installation.</b> <span style="font-weight: 400;"><code>pip install torchcodec</code></span><span style="font-weight: 400;"> works on Linux (x86 and aarch64), macOS and Windows, and the Linux wheels come with CUDA support out of the box. TorchCodec uses the FFmpeg you already have on your system, and supports every major version from 4 to 9. TorchCodec is also </span><a href="https://docs.pytorch.org/docs/2.14/notes/libtorch_stable_abi.html"><span style="font-weight: 400;">ABI stable</span></a><span style="font-weight: 400;">, so a given TorchCodec version keeps working with future PyTorch versions.</span></p>
-<h2>The new low-level APIs: build and auto-tune your decoding pipelines</h2>
-<p>The biggest addition of the last few releases is a new set of low-level decoding APIs for video and audio. They give you control over every step of the decoding process, which enables new features and performance knobs that weren&#8217;t available before: multi-threaded and multi-process pipelines, decoding packets that don&#8217;t come from a container, direct access to raw YUV data (SDR and HDR), custom color conversion kernels, and more. And all these knobs are a perfect fit for auto-tuning with a coding agent!</p>
-<p>Under the hood, decoding happens in three separate stages: <strong>demuxing</strong> reads compressed packets out of the container (e.g. an MP4 file), <strong>decoding</strong> decompresses packets into raw frames (often in YUV color space), and <strong>conversion</strong> turns those raw frames into RGB tensors, or resamples audio. The high-level decoders like <code>VideoDecoder</code> and <code>AudioDecoder</code> run these three stages for you, one after the other, on the calling thread. That&#8217;s a good default and that&#8217;s enough for a lot of users. But some users need more control, so the low-level APIs expose the three decoding stages, each with their own object:</p>
-<pre><code>Stage:     Demuxer  -&gt;  VideoPacketDecoder  -&gt;  ColorConverter
-Produces:  Packets      RawFrames               RGB Frames
-
-Stage:     Demuxer  -&gt;  AudioPacketDecoder  -&gt;  AudioConverter
-Produces:  Packets      RawAudioSamples         AudioSamples</code></pre>
-<p><span style="font-weight: 400;">Here&#8217;s what a video pipeline looks like:</span></p>
-<pre><code class="language-python">from torchcodec.decoders import ColorConverter, Demuxer, VideoPacketDecoder
-
-demuxer = Demuxer("video.mp4", streams="video")
-video_stream = demuxer.streams[0]
-decoder = VideoPacketDecoder(video_stream.codec_parameters, device="cuda")
-converter = ColorConverter(device="cuda")
-
-# Each of these three stages can run on its own thread:
-for packet in demuxer:                        # demuxing, on CPU
-    for raw_frame in decoder.decode(packet):  # decoding, on GPU
-        frame = converter.convert(raw_frame)  # color conversion, on GPU</code></pre>
-<p>This is more verbose than <code class="language-python">VideoDecoder("video.mp4", device="cuda")</code>, but you now have fine-grained control over where and how each stage happens. That unlocks a lot of things the high-level decoders can&#8217;t do:</p>
-<ul>
-<li><strong>Multi-threaded and multi-process pipelines.</strong> Every stage releases the GIL, so you can demux, decode and convert on separate threads, and they truly run in parallel. On CPU, overlapping decoding with color conversion is often <a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/low_level/pipelines.html">noticeably faster</a> than running them one after the other. On CUDA you might prefer demuxing separately instead, since color-conversion is comparatively very cheap.</li>
-<li><strong>Raw YUV data.</strong> You can stop after decoding and access the frames&#8217; YUV planes, with no conversion and no copy. 10-bit HDR content comes out as <code class="language-python">uint16</code> with every bit intact. This allows you to <a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/low_level/raw_data.html">write your own color conversion kernel</a>, e.g. fusing the color-conversion with the resizing step, or to train your model directly in YUV space! Audio samples are treated similarly: <code class="language-python">RawAudioSamples</code> are the codec&#8217;s own samples, in the codec&#8217;s own sample format (e.g. <code class="language-python">uint8</code>), before they are normalized to float values in <code class="language-python">[0, 1]</code>.</li>
-<li><strong>Multi-stream decoding.</strong> One <code class="language-python">Demuxer</code> can follow several streams at once, e.g. video and audio, so you can decode both in a single pass over the file.</li>
-<li><strong>Decoding without a demuxer.</strong> A <code class="language-python">VideoPacketDecoder</code> only needs codec parameters and packets, and you can build both yourself. That means you can <a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/low_level/demuxer_free.html">decode packets that were demuxed ahead of time</a> and stored in a database, received over the network, or parsed by your own container reader.</li>
-<li><strong>Live streams.</strong> The <code class="language-python">Demuxer</code> can read from sources that have no duration and no end, like pipes or live streams.</li>
-<li><strong>Key frames.</strong> A scan gives you the exact positions of key frames, which are the cheapest frames you can decode. Use those when you just need a few sampled frames for training!</li>
-</ul>
-<h3><span style="font-weight: 400;">Auto-tuning your pipeline with an agent</span></h3>
-<p><span style="font-weight: 400;">All the knobs above are knobs that a coding agent can auto-tune for you. On the plots below, we had an agent write a video decoding pipeline from scratch and hill-climb its throughput: with the low-level APIs, it ended up 1.4-1.9x faster than a simple baseline, and up to 1.36x faster than an equally tuned <code class="language-python">VideoDecoder</code>.</span></p>
-<p><img decoding="async" class="aligncenter wp-image-216290 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/1-1.png" alt="" width="2048" height="655" srcset="https://pytorch.org/wp-content/uploads/2026/12/1-1.png 2048w, https://pytorch.org/wp-content/uploads/2026/12/1-1-300x96.png 300w, https://pytorch.org/wp-content/uploads/2026/12/1-1-1024x328.png 1024w" sizes="(max-width: 2048px) 100vw, 2048px" /></p>
-<p><span style="font-weight: 400;">The best knobs will be different on your setup, so we encourage you to hill-climb your own! Read more about our experiments and the knobs the agent found in our </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/low_level/hill_climbing.html"><span style="font-weight: 400;">hill-climbing tutorial</span></a><span style="font-weight: 400;">. For the rest, the </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/index.html#decoding-low-level-apis-beta"><span style="font-weight: 400;">low-level tutorials</span></a><span style="font-weight: 400;"> are the best place to get started. If you try them, please </span><a href="https://github.com/meta-pytorch/torchcodec/issues"><span style="font-weight: 400;">tell us what you think</span></a><span style="font-weight: 400;">.</span></p>
-<h2><span style="font-weight: 400;">Thank you</span></h2>
-<p><span style="font-weight: 400;">TorchCodec wouldn&#8217;t be where it is without our users and contributors: thank you for the bug reports, the feature requests, the pull requests, and for trusting TorchCodec with your data pipelines!</span></p>
-<p><span style="font-weight: 400;">To get started, check out our </span><a href="https://meta-pytorch.org/torchcodec"><span style="font-weight: 400;">documentation</span></a><span style="font-weight: 400;">, and if you&#8217;re still using the decoding or encoding APIs from TorchVision or TorchAudio, refer to our </span><a href="https://meta-pytorch.org/torchcodec/stable/generated_examples/migration/torchvision_migration.html"><span style="font-weight: 400;">migration guide</span></a><span style="font-weight: 400;">. And if something you need is missing, let us know on </span><a href="https://github.com/meta-pytorch/torchcodec/issues"><span style="font-weight: 400;">GitHub</span></a><span style="font-weight: 400;">!</span></p>
-<p>&nbsp;</p>
-<p>The post <a href="https://pytorch.org/blog/torchcodec-1-0-the-media-layer-of-pytorch/">TorchCodec 1.0: The Media Layer of PyTorch</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
 	</channel>
 </rss>
 
-<!-- plugin=object-cache-pro client=phpredis metric#hits=4805 metric#misses=63 metric#hit-ratio=98.7 metric#bytes=1609558 metric#prefetches=273 metric#store-reads=37 metric#store-writes=7 metric#store-hits=280 metric#store-misses=47 metric#sql-queries=19 metric#ms-total=634.04 metric#ms-cache=28.24 metric#ms-cache-avg=0.6567 metric#ms-cache-ratio=4.5 -->
+<!-- plugin=object-cache-pro client=phpredis metric#hits=4684 metric#misses=61 metric#hit-ratio=98.7 metric#bytes=1523541 metric#prefetches=250 metric#store-reads=35 metric#store-writes=6 metric#store-hits=257 metric#store-misses=45 metric#sql-queries=17 metric#ms-total=705.59 metric#ms-cache=21.08 metric#ms-cache-avg=0.5271 metric#ms-cache-ratio=3.0 -->
