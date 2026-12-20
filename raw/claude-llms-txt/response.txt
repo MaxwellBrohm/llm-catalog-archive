@@ -20,7 +20,7 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1257 pages - /docs - Content included below
+- English (en) - 1261 pages - /docs - Content included below
 - German (Deutsch) (de) - 510 pages - /docs/de - Visit website for content
 - Spanish (Español) (es) - 510 pages - /docs/es - Visit website for content
 - French (Français) (fr) - 510 pages - /docs/fr - Visit website for content
@@ -580,6 +580,8 @@ The full documentation is available in the following languages on https://platfo
 
 ### API Reference
 
+- [Academy](https://platform.claude.com/docs/en/api/organization/academy.md)
+- [Academy (Beta)](https://platform.claude.com/docs/en/api/beta/organization/academy.md)
 - [Acknowledge Work (Beta)](https://platform.claude.com/docs/en/api/beta/environments/work/ack.md)
 - [Action URLs](https://platform.claude.com/docs/en/api/user_profiles/action_urls.md)
 - [Action URLs (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/action_urls.md)
@@ -739,8 +741,6 @@ The full documentation is available in the following languages on https://platfo
 - [Delete a Telemetry Destination](https://platform.claude.com/docs/en/api/organization/telemetry_destinations/delete.md)
 - [Delete a Telemetry Destination (Beta)](https://platform.claude.com/docs/en/api/beta/organization/telemetry_destinations/delete.md)
 - [Delete a Vault (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/delete.md)
-- [Delete Admin API Key](https://platform.claude.com/docs/en/api/organization/api_keys/delete.md)
-- [Delete Admin API Key (Beta)](https://platform.claude.com/docs/en/api/beta/organization/api_keys/delete.md)
 - [Delete chat](https://platform.claude.com/docs/en/api/compliance/apps/chats/delete.md)
 - [Delete Code Artifact](https://platform.claude.com/docs/en/api/compliance/apps/code/artifacts/delete.md)
 - [Delete Connector Request Block (Beta)](https://platform.claude.com/docs/en/api/beta/organization/connector_request_blocks/delete.md)
@@ -797,6 +797,8 @@ The full documentation is available in the following languages on https://platfo
 - [Effective](https://platform.claude.com/docs/en/api/organization/spend_limits/effective.md)
 - [Effective (Beta)](https://platform.claude.com/docs/en/api/beta/organization/spend_limits/effective.md)
 - [Eligibility Lists (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/eligibility_lists.md)
+- [Enrollments](https://platform.claude.com/docs/en/api/organization/academy/enrollments.md)
+- [Enrollments (Beta)](https://platform.claude.com/docs/en/api/beta/organization/academy/enrollments.md)
 - [Environments (Beta)](https://platform.claude.com/docs/en/api/beta/environments.md)
 - [Events (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/sessions/events.md)
 - [Events (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/sessions/threads/events.md)
@@ -941,6 +943,8 @@ The full documentation is available in the following languages on https://platfo
 - [Issuers](https://platform.claude.com/docs/en/api/organization/federation/issuers.md)
 - [Issuers (Beta)](https://platform.claude.com/docs/en/api/beta/organization/federation/issuers.md)
 - [Items (Beta)](https://platform.claude.com/docs/en/api/beta/compliance/review/items.md)
+- [List Academy Enrollments](https://platform.claude.com/docs/en/api/organization/academy/enrollments/list.md)
+- [List Academy Enrollments (Beta)](https://platform.claude.com/docs/en/api/beta/organization/academy/enrollments/list.md)
 - [List Agent Versions (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/agents/versions/list.md)
 - [List Agent Versions (Beta)](https://platform.claude.com/docs/en/api/beta/agents/versions/list.md)
 - [List Agents (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/agents/list.md)
