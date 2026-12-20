@@ -4,379 +4,473 @@
   <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commits/dev"/>
   <link type="application/atom+xml" rel="self" href="https://github.com/anomalyco/models.dev/commits/dev.atom"/>
   <title>Recent Commits to models.dev:dev</title>
-  <updated>2026-12-19T04:27:56Z</updated>
+  <updated>2026-12-20T04:19:26Z</updated>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/5cfea15519b98320a1d4a0f96dd991887da892d5</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/5cfea15519b98320a1d4a0f96dd991887da892d5"/>
+    <id>tag:github.com,2008:Grit::Commit/c8d93802296af3e942f999bdf215cac6a0040baf</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/c8d93802296af3e942f999bdf215cac6a0040baf"/>
     <title>
-        feat(phala): add missing Phala models (#17241)
+        feat(cortecs): add hy4-flash and deepseek-tng-r1t2-chimera (#17334)
     </title>
-    <updated>2026-12-19T04:27:56Z</updated>
+    <updated>2026-12-20T04:19:26Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(phala): add missing Phala models (#17241)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(cortecs): add hy4-flash and deepseek-tng-r1t2-chimera (#17334)
 
-* feat(phala): add missing Phala models
+* feat(cortecs): add hy4-flash and deepseek-tng-r1t2-chimera
 
-* fix(phala): drop Z.ai byte caps from GLM-OCR&lt;/pre&gt;
+* fix(cortecs): refine hy4-flash effort, reasoning_field, and cache&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/7bf808837a158ce1c68f6a67b49681dfe61044d3</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/7bf808837a158ce1c68f6a67b49681dfe61044d3"/>
+    <id>tag:github.com,2008:Grit::Commit/236a7384ec2800191d7489eb4a0afb6ccdc55db0</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/236a7384ec2800191d7489eb4a0afb6ccdc55db0"/>
     <title>
-        fix(aimlapi): sync dated price changes as per-price multipliers (#17239)
+        feat(fireworks-ai): add GLM 5.3 Flash Ultra-fast route (#17332)
     </title>
-    <updated>2026-12-19T04:15:11Z</updated>
+    <updated>2026-12-20T04:12:44Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(aimlapi): sync dated price changes as per-price multipliers (#17239)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(fireworks-ai): add GLM 5.3 Flash Ultra-fast route (#17332)
+
+* feat(fireworks-ai): add GLM 5.3 Flash Ultra-fast route
+
+* fix(fireworks-ai): probe route context limit and document lifecycle status&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/a6e15179a9bfdc5fd6d77e0d8698f580de437c57</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/a6e15179a9bfdc5fd6d77e0d8698f580de437c57"/>
+    <id>tag:github.com,2008:Grit::Commit/f13ad777cd48e84a760e87e7f86342697c66e64a</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/f13ad777cd48e84a760e87e7f86342697c66e64a"/>
     <title>
-        feat(github-copilot): add Gemini Helium (#17191)
+        feat(deepinfra,huggingface): add meta-models/Muse-Glimmer-1.5-30B (#1…
     </title>
-    <updated>2026-12-19T04:11:52Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/11957602?s=30&amp;v=4"/>
-    <author>
-      <name>Marvae</name>
-      <uri>https://github.com/Marvae</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(github-copilot): add Gemini Helium (#17191)
-
-* feat(github-copilot): add Gemini Helium
-
-* fix(github-copilot): Gemini Helium takes the lab&amp;#39;s effort set; scope the modality evidence to /chat/completions&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/dd2c065760937eb073bc38e8346dc8366275ca1a</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/dd2c065760937eb073bc38e8346dc8366275ca1a"/>
-    <title>
-        cloudflare-ai-gateway: add Gemini Helium (#17240)
-    </title>
-    <updated>2026-12-19T04:11:44Z</updated>
+    <updated>2026-12-20T04:09:57Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/63023139?s=30&amp;v=4"/>
     <author>
       <name>rekram1-node</name>
       <uri>https://github.com/rekram1-node</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;cloudflare-ai-gateway: add Gemini Helium (#17240)&lt;/pre&gt;
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(deepinfra,huggingface): add meta-models/Muse-Glimmer-1.5-30B (#17333)&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/a9b194c9dffe6bc6c7c4eab0ecd6d077946f325b</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/a9b194c9dffe6bc6c7c4eab0ecd6d077946f325b"/>
+    <id>tag:github.com,2008:Grit::Commit/1d2f179400ecf4b3f32ebbf6eaa7ac22b59dbc93</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/1d2f179400ecf4b3f32ebbf6eaa7ac22b59dbc93"/>
     <title>
-        chore(sync): update CoreWeave model catalog (#17189)
+        chore(sync): update Concentrate model catalog (#17305)
     </title>
-    <updated>2026-12-19T04:06:10Z</updated>
+    <updated>2026-12-20T04:01:30Z</updated>
     <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
     <author>
       <name>models-dev-automation</name>
       <uri>https://github.com/models-dev-automation</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update CoreWeave model catalog (#17189)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Concentrate model catalog (#17305)
 
-* chore(sync): update CoreWeave model catalog
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/a4b144185638e2bbad1f2793835948f3e109303f</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/a4b144185638e2bbad1f2793835948f3e109303f"/>
+    <title>
+        chore(sync): update Vercel AI Gateway model catalog (#17329)
+    </title>
+    <updated>2026-12-20T00:50:42Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Vercel AI Gateway model catalog (#17329)
 
-* docs(wandb): add source header to Qwen4 35B A3B
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/ce4c0d82566e4cf2f996a662e04329cf917814fd</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/ce4c0d82566e4cf2f996a662e04329cf917814fd"/>
+    <title>
+        chore(sync): update SayGM model catalog (#17328)
+    </title>
+    <updated>2026-12-20T00:50:38Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update SayGM model catalog (#17328)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/b1998a9d02a366361bd7978f67f2f5e0d714fbf7</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/b1998a9d02a366361bd7978f67f2f5e0d714fbf7"/>
+    <title>
+        chore(sync): update OpenRouter model catalog (#17327)
+    </title>
+    <updated>2026-12-20T00:50:29Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update OpenRouter model catalog (#17327)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/ba3e93bd9a67e1fa28a73ff7901c7c078c2eb99b</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/ba3e93bd9a67e1fa28a73ff7901c7c078c2eb99b"/>
+    <title>
+        chore(sync): update Obscurify.ai model catalog (#17326)
+    </title>
+    <updated>2026-12-20T00:50:11Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Obscurify.ai model catalog (#17326)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/bbbc8b42373f2552432c0ea9365a31c24d90e636</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/bbbc8b42373f2552432c0ea9365a31c24d90e636"/>
+    <title>
+        chore(sync): update NanoGPT model catalog (#17325)
+    </title>
+    <updated>2026-12-20T00:50:07Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update NanoGPT model catalog (#17325)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/7f4f22f750633307ed619d3d1b09da07915e11bf</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/7f4f22f750633307ed619d3d1b09da07915e11bf"/>
+    <title>
+        chore(sync): update Kilo model catalog (#17324)
+    </title>
+    <updated>2026-12-20T00:50:01Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Kilo model catalog (#17324)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/03d297ffdb96c0aa929cc7482d92825746a4ad1e</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/03d297ffdb96c0aa929cc7482d92825746a4ad1e"/>
+    <title>
+        chore(sync): update Hugging Face model catalog (#17323)
+    </title>
+    <updated>2026-12-20T00:49:45Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Hugging Face model catalog (#17323)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/b4ce8d3cefb852a8c23f66a42539b6fad7faff3b</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/b4ce8d3cefb852a8c23f66a42539b6fad7faff3b"/>
+    <title>
+        chore(sync): update EmpirioLabs AI model catalog (#17322)
+    </title>
+    <updated>2026-12-20T00:49:40Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update EmpirioLabs AI model catalog (#17322)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/8e78a7d009bd8dd0ddecbb6da1b200af2d3c0a99</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/8e78a7d009bd8dd0ddecbb6da1b200af2d3c0a99"/>
+    <title>
+        chore(sync): update Cortecs model catalog (#17321)
+    </title>
+    <updated>2026-12-20T00:49:23Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Cortecs model catalog (#17321)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/3b858a2f05d9e789068b9b4bf986166afeb06414</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/3b858a2f05d9e789068b9b4bf986166afeb06414"/>
+    <title>
+        chore(sync): update AI/ML API model catalog (#17320)
+    </title>
+    <updated>2026-12-20T00:49:11Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <author>
+      <name>models-dev-automation</name>
+      <uri>https://github.com/models-dev-automation</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update AI/ML API model catalog (#17320)
+
+Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/3e68fd70c061a1ea4de750071bc546924d52c726</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/3e68fd70c061a1ea4de750071bc546924d52c726"/>
+    <title>
+        feat(proxystacks): sync rate card and onboard full 21-model catalog (…
+    </title>
+    <updated>2026-12-19T19:24:27Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/355931837?s=30&amp;v=4"/>
+    <author>
+      <name>proxystacksLab</name>
+      <uri>https://github.com/proxystacksLab</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(proxystacks): sync rate card and onboard full 21-model catalog (#14465)
+
+* feat(proxystacks): sync rate card and onboard full 21-model catalog
+
+- Update GLM-5.3 ($0.98/$3.08, cache read $0.182), GLM-5.3 Flash ($0.105/$0.35,
+  cache read $0.021, write $0.105), and Kimi K3.1 Pro ($1.40/$7.00, cache read
+  $0.14, write $1.40; drop redundant output limit override).
+- Add Kimi K3 ($2.10/$10.50) and Qwen4 Max ($1.20/$3.60, explicit cache write
+  5m $1.50 / 1h $2.40).
+- Add 9 OpenAI GPT-5.4 / 5.5 / 5.6 / 6 / 6.1 routes (30% off official list
+  rates with &amp;gt;272K context-tier overrides).
+- Add 6 Funsion Claude 5 / 5.1 / 5.5 routes (50% off official list rates,
+  including &amp;gt;100K context-tier overrides on funsion-haiku-5-5).
+
+* feat(proxystacks): rename funsion-* routes to native claude-* model IDs
+
+* fix(proxystacks): drop unverified stream_usage on Claude/GPT routes and clarify off-peak scope
+
+* fix(proxystacks): update deepseek-v4.1-flash to the 2026-12-16 rate card
+
+* fix(proxystacks): match lab toggle/effort on Sonnet 5 &amp;amp; Haiku 5.5 and document gpt-5.6-sol host rate
+
+* chore: re-run review after updating PR body v1 summary
+
+* fix(proxystacks): add Fable 5.1 default effort and cite mid-conversation flags
 
 ---------
 
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;
+Co-authored-by: proxystacksLab &amp;lt;355931837+proxystacksLab@users.noreply.github.com&amp;gt;
 Co-authored-by: Aiden Cline &amp;lt;63023139+rekram1-node@users.noreply.github.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
   <entry>
-    <id>tag:github.com,2008:Grit::Commit/14a8eecebb5a1e31dcda897008620e0751de8f47</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/14a8eecebb5a1e31dcda897008620e0751de8f47"/>
+    <id>tag:github.com,2008:Grit::Commit/bd9895c80985188b63b4ef287aa95d8864bc2855</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/bd9895c80985188b63b4ef287aa95d8864bc2855"/>
     <title>
-        chore(sync): update Abacus model catalog (#17223)
+        chore(sync): update entrim model catalog (#17125)
     </title>
-    <updated>2026-12-19T04:06:02Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
+    <updated>2026-12-19T19:16:28Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/27620994?s=30&amp;v=4"/>
     <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
+      <name>polyurethanegoose</name>
+      <uri>https://github.com/polyurethanegoose</uri>
     </author>
     <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Abacus model catalog (#17223)
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update entrim model catalog (#17125)
 
-* chore(sync): update Abacus model catalog
+* entrim: add DeepSeek V4.1 Flash 1214 and uncensored variants, update statuses
 
-* fix(abacus): add structured output, cache and beta status to new models
+Add DeepSeek V4.1 Flash 1214, its uncensored variant and the 1017 uncensored variant,
+plus GLM 5.3 and GLM 5.3 Flash uncensored, from GET /v1/models (2026-12-18).
+Mark DeepSeek V4.1 Flash 1017 and Qwen3.8 27B deprecated, and GLM-5.3 stable now
+that the API no longer reports it as beta.
+
+* feat(sync): add entrim sync module
+
+* fix(sync): address entrim sync review
+
+Keep files missing from the list and remove only retired models, derive
+status from the API status alone, and treat limits &amp;lt;= 0 as missing.
+
+* test(sync): run entrim sync tests on inline fixtures
+
+The sync deletes shipped Entrim files on their retirement dates and rewrites
+their prices, so the tests no longer read the catalog.
+
+* entrim: drop synced prices and status from new file headers&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/9b1fdd6d021854b37c7c2453714079c4a8b37de2</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/9b1fdd6d021854b37c7c2453714079c4a8b37de2"/>
+    <title>
+        feat(amd-tokenlab): add Qwen4-35B-A3B, fix MiniCPM limits and reasoni…
+    </title>
+    <updated>2026-12-19T19:08:14Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/253358379?s=30&amp;v=4"/>
+    <author>
+      <name>matrived</name>
+      <uri>https://github.com/matrived</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(amd-tokenlab): add Qwen4-35B-A3B, fix MiniCPM limits and reasoning (#15901)
+
+* fix(amd-tokenlab): cap MiniCPM-V output at 32768 tokens
+
+AMD Token Lab rejects max_tokens above 32768 for both MiniCPM-V-4.7 models with &amp;quot;The requested max_tokens (32769) exceeds the maximum output tokens allowed for model ... (32768)&amp;quot;. Set limit.output to 32_768 for MiniCPM-V-4.7-35B-A3B and MiniCPM-V-4.7-1B.
+
+* fix(amd-tokenlab): declare reasoning effort levels for MiniCPM models
+
+Token Lab validates reasoning_effort as none|minimal|low|medium|high|xhigh|max for MiniCPM-V-4.7-1B, MiniCPM-V-4.7-35B-A3B and MiniCPM5-2B, and the setting takes effect: none returned 0 reasoning tokens, high returned reasoning tokens. Author the same effort list as DeepSeek-V4-Flash.
+
+* feat(amd-tokenlab): add Qwen4-35B-A3B
+
+Token Lab now serves Qwen4-35B-A3B (GET /v1/models: context 1048576, text and image input). Verified live: every reasoning_effort level is accepted (none returns 0 reasoning tokens), strict json_schema, tool calls and image input work, max_tokens 262144 is accepted. Inherits the lab model&amp;#39;s limits; input drops video, which the host doesn&amp;#39;t list.
+
+* fix(amd-tokenlab): point DeepSeek-V4.1-Flash at the 1214 snapshot
+
+Token Lab now serves the 2026-12-14 DeepSeek V4.1 Flash snapshot under the unchanged DeepSeek-V4.1-Flash ID. Limits and capabilities are the same as the 1017 snapshot; release date, description and canonical model ID follow the 1214 lab file.
+
+* fix(amd-tokenlab): address review on reasoning and DeepSeek snapshot
+
+Qwen4-35B-A3B uses the model&amp;#39;s levels (none, low, high, xhigh). MiniCPM reasoning is a toggle. DeepSeek-V4.1-Flash stays on the 1017 snapshot.&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/55ae797f618df87f2b8a7da7f2396331a3bb8f34</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/55ae797f618df87f2b8a7da7f2396331a3bb8f34"/>
+    <title>
+        fix(kunavo): match six GPT input declarations to the host catalog (#1…
+    </title>
+    <updated>2026-12-19T19:07:48Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/1046490?s=30&amp;v=4"/>
+    <author>
+      <name>cooldk</name>
+      <uri>https://github.com/cooldk</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(kunavo): match six GPT input declarations to the host catalog (#17193)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/46473fbf9da2c01440b377ccfeebb03746b50dfb</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/46473fbf9da2c01440b377ccfeebb03746b50dfb"/>
+    <title>
+        fix(wandb): add reasoning effort levels to DeepSeek V4 and V4.1 model…
+    </title>
+    <updated>2026-12-19T19:07:20Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/49222261?s=30&amp;v=4"/>
+    <author>
+      <name>lucasliet</name>
+      <uri>https://github.com/lucasliet</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;fix(wandb): add reasoning effort levels to DeepSeek V4 and V4.1 models (#17194)&lt;/pre&gt;
+    </content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Grit::Commit/332b2ba7b06d7529da568d2f228bf670d8a9c4f3</id>
+    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/332b2ba7b06d7529da568d2f228bf670d8a9c4f3"/>
+    <title>
+        feat(sync): sync Infer from its public catalog (#13642)
+    </title>
+    <updated>2026-12-19T19:05:53Z</updated>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/40379221?s=30&amp;v=4"/>
+    <author>
+      <name>tarunspandit</name>
+      <uri>https://github.com/tarunspandit</uri>
+    </author>
+    <content type="html">
+      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;feat(sync): sync Infer from its public catalog (#13642)
+
+* feat(sync): sync Infer from its public catalog
+
+Infer publishes every route&amp;#39;s selector, prices, limits and capability flags at
+https://infer.flow7.org/api/public/catalog, with no auth. This sync creates
+and updates the infer listing from it:
+
+- A Low cost route is created as an override of its lab model when the
+  catalog shows it below the lab&amp;#39;s own list price on input and output, it
+  takes Responses requests, and models.dev has the lab model. The file copies
+  the lab entry&amp;#39;s reasoning controls.
+- Official routes stay hand-picked; the sync only prices them.
+- Prices and limits come from the catalog, and so does the cache kind: a
+  route that quotes a cache-read price caches implicitly, since Infer meters
+  cache reads without cache control from the client. Names, modalities,
+  reasoning controls and comments stay as each file has them.
+- GPT-5 and later files say why freeform is left out: custom tools pass
+  through Infer&amp;#39;s Responses API, but grammar enforcement is unverified.
+- Nothing is removed. The catalog leaves a route out while it fails a health
+  check, so a missing route is kept and named in the sync report.
+
+The first run adds 13 Low cost routes. Routes whose lab entry has a thinking
+toggle (Claude Sonnet 5, Opus 5, Opus 4.8 and Haiku 4.5) are reported for
+hand authoring instead, since Infer documents no field that switches
+thinking on or off.
+
+Co-Authored-By: Claude Opus 5.5 &amp;lt;noreply@anthropic.com&amp;gt;
+
+* feat(infer): refresh Low cost models and verify coding routes before listing
+
+Generate seven eligible routes including Astra 6.3 from the public catalog. Correct GPT-5.6 Sol Official token and cache prices. Validate currency, units, pricing and runtime support before importing, and test the update paths.
+
+* test(infer): cover all four Sol Official rate changes and preserve Responses
+
+* fix(infer): drop three Low cost routes the catalog no longer serves
+
+Infer&amp;#39;s public catalog (checked 2026-12-18 08:15 UTC) lists only the Official
+route for Gemini 3 Flash Preview, Gemini 3.6 Flash and Gemini 4 Argon, so their
+Low cost files would list routes that aren&amp;#39;t served. With them gone, the sync&amp;#39;s
+dry run reports no changes and nothing missing from the source.
+
+Co-Authored-By: Claude Opus 5.5 &amp;lt;noreply@anthropic.com&amp;gt;
+
+* chore(infer): re-run the review against the updated description
 
 ---------
 
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;
-Co-authored-by: Aiden Cline &amp;lt;63023139+rekram1-node@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/5aed6ab85db5323d79a59a3135f86a0902241924</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/5aed6ab85db5323d79a59a3135f86a0902241924"/>
-    <title>
-        chore(sync): update Venice model catalog (#17236)
-    </title>
-    <updated>2026-12-19T00:48:48Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Venice model catalog (#17236)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/e456e21d22355be46744153ae00fd9192829c9f9</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/e456e21d22355be46744153ae00fd9192829c9f9"/>
-    <title>
-        chore(sync): update Vercel AI Gateway model catalog (#17237)
-    </title>
-    <updated>2026-12-19T00:48:43Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Vercel AI Gateway model catalog (#17237)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/9b9a5a7534c4492274903055e6a523321723b445</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/9b9a5a7534c4492274903055e6a523321723b445"/>
-    <title>
-        chore(sync): update Together AI model catalog (#17235)
-    </title>
-    <updated>2026-12-19T00:48:33Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Together AI model catalog (#17235)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/a23c7346da6ad012db0204b99455058c8167d40c</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/a23c7346da6ad012db0204b99455058c8167d40c"/>
-    <title>
-        chore(sync): update Phala model catalog (#17233)
-    </title>
-    <updated>2026-12-19T00:48:15Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Phala model catalog (#17233)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/bc0fa4187c66e5c62e1afaab625f841e32301145</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/bc0fa4187c66e5c62e1afaab625f841e32301145"/>
-    <title>
-        chore(sync): update SayGM model catalog (#17234)
-    </title>
-    <updated>2026-12-19T00:48:11Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update SayGM model catalog (#17234)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/5a307bb3fd2b1bd3139e071f7910c4fe45ff5574</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/5a307bb3fd2b1bd3139e071f7910c4fe45ff5574"/>
-    <title>
-        chore(sync): update OpenRouter model catalog (#17232)
-    </title>
-    <updated>2026-12-19T00:48:03Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update OpenRouter model catalog (#17232)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/1867a2402914876f903b4595f8da4e4a1f9040a7</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/1867a2402914876f903b4595f8da4e4a1f9040a7"/>
-    <title>
-        chore(sync): update NanoGPT model catalog (#17230)
-    </title>
-    <updated>2026-12-19T00:48:00Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update NanoGPT model catalog (#17230)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/288098b9c6b05594e1242ec996d7b8b8d363ee51</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/288098b9c6b05594e1242ec996d7b8b8d363ee51"/>
-    <title>
-        chore(sync): update Merge Gateway model catalog (#17229)
-    </title>
-    <updated>2026-12-19T00:47:56Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Merge Gateway model catalog (#17229)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/5054d50cdb6daba40529476239536f2f86fc3f4d</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/5054d50cdb6daba40529476239536f2f86fc3f4d"/>
-    <title>
-        chore(sync): update Obscurify.ai model catalog (#17231)
-    </title>
-    <updated>2026-12-19T00:47:50Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Obscurify.ai model catalog (#17231)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/31bffd8c4d540bb6018c78c41da08c06f9b92ab6</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/31bffd8c4d540bb6018c78c41da08c06f9b92ab6"/>
-    <title>
-        chore(sync): update LLM Gateway model catalog (#17227)
-    </title>
-    <updated>2026-12-19T00:47:45Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update LLM Gateway model catalog (#17227)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/7729bb0440afe089b5ce5d723db479abb09a3bc1</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/7729bb0440afe089b5ce5d723db479abb09a3bc1"/>
-    <title>
-        chore(sync): update DevPass (LLM Gateway) model catalog (#17228)
-    </title>
-    <updated>2026-12-19T00:47:25Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update DevPass (LLM Gateway) model catalog (#17228)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/6ee9e98081ca46f169d9c2cef832fdfc1b0f3586</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/6ee9e98081ca46f169d9c2cef832fdfc1b0f3586"/>
-    <title>
-        chore(sync): update Kilo model catalog (#17226)
-    </title>
-    <updated>2026-12-19T00:47:08Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Kilo model catalog (#17226)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/7bc7a3ba90681e6c696bee2ec30106988c6b01b5</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/7bc7a3ba90681e6c696bee2ec30106988c6b01b5"/>
-    <title>
-        chore(sync): update Hugging Face model catalog (#17225)
-    </title>
-    <updated>2026-12-19T00:47:04Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update Hugging Face model catalog (#17225)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
-    </content>
-  </entry>
-  <entry>
-    <id>tag:github.com,2008:Grit::Commit/87abaeb010564ada5ca279d785bf248984481876</id>
-    <link type="text/html" rel="alternate" href="https://github.com/anomalyco/models.dev/commit/87abaeb010564ada5ca279d785bf248984481876"/>
-    <title>
-        chore(sync): update GitHub Copilot model catalog (#17224)
-    </title>
-    <updated>2026-12-19T00:46:53Z</updated>
-    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/66570915?s=30&amp;v=4"/>
-    <author>
-      <name>models-dev-automation</name>
-      <uri>https://github.com/models-dev-automation</uri>
-    </author>
-    <content type="html">
-      &lt;pre style=&#39;white-space:pre-wrap;width:81ex&#39;&gt;chore(sync): update GitHub Copilot model catalog (#17224)
-
-Co-authored-by: models-dev-automation[bot] &amp;lt;349537023+models-dev-automation[bot]@users.noreply.github.com&amp;gt;&lt;/pre&gt;
+Co-authored-by: Claude Opus 5.5 &amp;lt;noreply@anthropic.com&amp;gt;&lt;/pre&gt;
     </content>
   </entry>
 </feed>
