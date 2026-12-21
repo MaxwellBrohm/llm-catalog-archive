@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1261 pages - /docs - Content included below
-- German (Deutsch) (de) - 510 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 510 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 510 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 510 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 510 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 510 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 510 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 510 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 510 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 510 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 510 pages - /docs/id - Visit website for content
+- English (en) - 1304 pages - /docs - Content included below
+- German (Deutsch) (de) - 508 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 508 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 508 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 508 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 508 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 508 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 508 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 508 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 508 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 508 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 508 pages - /docs/id - Visit website for content
 
 ---
 
@@ -53,6 +53,7 @@ The full documentation is available in the following languages on https://platfo
 - [How it works](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-platform/overview.md) - MCP tunnels on Claude Platform
 - [Quickstart](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/quickstart.md) - MCP tunnels quickstart
 - [Overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md) - Tool use with Claude
+- [Adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive.md)
 - [Add a server](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/add-a-server.md) - Add an MCP server to a tunnel in Claude Enterprise
 - [Your server certificate](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/manage-your-certificates.md) - Add, check, and renew your own MCP tunnel certificates in Claude Enterprise
 - [Advisor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool.md)
@@ -67,6 +68,7 @@ The full documentation is available in the following languages on https://platfo
 - [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing.md)
 - [Browser and computer use (SDK)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-sdk.md) - Browser and computer use with the SDK toolsets
 - [Browser use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool.md)
+- [Think across tool calls](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/think-with-tools-across-turns.md) - Build an agent that thinks across tool calls
 - [Build an async tool loop](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tool-loop.md)
 - [Build an orchestration mode](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-effort-example.md)
 - [Cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md)
@@ -80,6 +82,9 @@ The full documentation is available in the following languages on https://platfo
 - [Google-managed](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed.md) - Claude Models on Google Cloud (Google managed)
 - [Amazon Bedrock (runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy.md) - Claude on Amazon Bedrock (bedrock-runtime)
 - [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback.md) - Client-side fallback
+- [Client-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback/reference.md) - Client-side fallback reference
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback/troubleshooting.md) - Client-side fallback troubleshooting
 - [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool.md)
 - [With strict tool use](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/combine-with-strict-tool-use.md) - Combining JSON outputs and strict tool use
 - [Keep thinking blocks valid](https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks.md) - Compaction and preserved thinking
@@ -88,6 +93,7 @@ The full documentation is available in the following languages on https://platfo
 - [Compact on demand](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand.md) - Compaction on demand
 - [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction.md) - Compaction overview
 - [Keep recent turns](https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns.md) - Compaction that keeps recent turns
+- [Compare effort levels](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/comparing-effort-levels.md) - Comparing effort levels
 - [Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool.md)
 - [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing.md)
 - [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows.md)
@@ -98,9 +104,17 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/manage-claude/api-keys.md) - Developer API keys
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/effort.md) - Effort
 - [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings.md)
-- [Extended thinking (legacy)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking.md) - Extended thinking
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/extended-thinking.md) - Extended thinking
+- [Migration](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/migration.md) - Extended thinking migration
+- [Extended thinking reference](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/reference.md)
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/troubleshooting.md) - Extended thinking troubleshooting
 - [Extract data](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/extract-data.md) - Extracting data with structured outputs
-- [Fallback credit](https://platform.claude.com/docs/en/build-with-claude/fallback-credit.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/fallback-credit.md) - Fallback credit
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/fallback-credit/pricing.md) - Fallback credit pricing
+- [Credit redemption](https://platform.claude.com/docs/en/build-with-claude/fallback-credit/redemption.md) - Fallback credit redemption
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/fallback-credit/troubleshooting.md) - Fallback credit troubleshooting
+- [Fallback models](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/fallback-models.md)
+- [Fast mode](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/fast-mode.md) - Fallback with fast mode
 - [Fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode.md)
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files.md)
 - [Fine-grained tool streaming](https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming.md)
@@ -108,9 +122,9 @@ The full documentation is available in the following languages on https://platfo
 - [Format API responses](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/format-api-responses.md) - Formatting API responses with structured outputs
 - [Get your API key](https://platform.claude.com/docs/en/get-api-key.md) - Get your Claude API key
 - [Handle async tool output safely](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely.md)
-- [Streaming refusals](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals.md) - Handle streaming refusals
 - [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md)
 - [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md)
+- [Interleaved thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/interleaved.md)
 - [Make tool calls async](https://platform.claude.com/docs/en/agents-and-tools/tool-use/make-tool-calls-async.md)
 - [Manage async tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-async-tool-calls.md)
 - [Manage tool context](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md)
@@ -140,25 +154,45 @@ The full documentation is available in the following languages on https://platfo
 - [Prefix checks](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks.md) - Prefix checks on thinking blocks
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking.md) - Preserved thinking
 - [Programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling.md)
+- [Progress updates](https://platform.claude.com/docs/en/build-with-claude/thinking/progress-updates.md)
+- [Progress updates reference](https://platform.claude.com/docs/en/build-with-claude/thinking/progress-updates/reference.md)
 - [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md)
-- [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md)
+- [Read a tool loop](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/reading-the-requests-of-a-tool-loop.md) - Reading the requests of a Messages API tool loop
+- [Recover a rejected retry](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/recovering-from-a-rejected-fallback-credit-retry.md) - Recovering from a rejected fallback credit retry
+- [Categories](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories.md) - Refusal categories
+- [Responses](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses.md) - Refusal responses
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md) - Refusals and fallback
+- [All examples](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples.md) - Refusals and fallback examples
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/pricing.md) - Refusals and fallback pricing
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference.md) - Refusals and fallback reference
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/troubleshooting.md) - Refusals and fallback troubleshooting
+- [Remind a quiet agent](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/reminding-a-quiet-agent-to-send-progress-updates.md) - Reminding a quiet agent to send progress updates
 - [Remote MCP servers](https://platform.claude.com/docs/en/agents-and-tools/remote-mcp-servers.md)
 - [Remove a tunnel](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/remove-a-tunnel.md) - Remove an MCP tunnel in Claude Enterprise
 - [CA](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/replace-the-ca.md) - Replace an MCP tunnel CA in Claude Enterprise
 - [Connect token](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/replace-a-connect-token.md) - Replace an MCP tunnel connect token in Claude Enterprise
 - [Compromised tunnel](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/respond-to-a-compromise.md) - Respond to a compromised MCP tunnel in Claude Enterprise
 - [Leaked credential](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/respond-to-a-leak.md) - Respond to a leaked MCP tunnel credential in Claude Enterprise
+- [Retry on another model](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/retrying-a-refused-request-on-another-model.md) - Retrying a refused request on another model
+- [Retry batch requests](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/retrying-refused-batch-requests.md) - Retrying refused batch requests
 - [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results.md)
 - [Server tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md) - Server-side fallback
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/pricing.md) - Server-side fallback pricing
+- [Server-side requests](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/requests.md) - Server-side fallback requests
+- [Server-side responses](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses.md) - Server-side fallback responses
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/troubleshooting.md) - Server-side fallback troubleshooting
 - [Forward proxy](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/forward-proxy.md) - Set up a forward proxy for an MCP tunnel in Claude Enterprise
 - [With Docker Compose](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/setup-docker-compose.md) - Set up an MCP tunnel in Claude Enterprise with Docker Compose
 - [With Helm](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/setup.md) - Set up an MCP tunnel in Claude Enterprise with Helm
 - [OAuth sign-in](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/oauth.md) - Set up OAuth sign-in through an MCP tunnel in Claude Enterprise
 - [Best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices.md) - Skill authoring best practices
 - [Skills for enterprise](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md)
-- [Steering and cost control](https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost.md) - Steering thinking
 - [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md)
+- [Stream with fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/streaming-a-response-with-server-side-fallback.md) - Streaming a response with server-side fallback
 - [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming.md) - Streaming messages
+- [Streaming refusals](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals.md)
+- [Stream summaries](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/streaming-thinking-summaries.md) - Streaming thinking summaries
 - [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md)
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md) - Structured outputs
 - [Schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules.md) - Structured outputs schema rules
@@ -167,7 +201,15 @@ The full documentation is available in the following languages on https://platfo
 - [Text editor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md)
 - [Text watermark](https://platform.claude.com/docs/en/build-with-claude/text-watermark.md)
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/thinking.md) - Thinking
-- [Tool and multi-turn workflows](https://platform.claude.com/docs/en/build-with-claude/thinking-tool-workflows.md) - Thinking in tool and multi-turn workflows
+- [Blocks](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks.md) - Thinking blocks
+- [Configuration](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md) - Thinking configuration
+- [Context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching.md) - Thinking context and caching
+- [All examples](https://platform.claude.com/docs/en/build-with-claude/thinking/examples.md) - Thinking examples
+- [FAQ](https://platform.claude.com/docs/en/build-with-claude/thinking/faq.md) - Thinking FAQ
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/thinking/pricing.md) - Thinking pricing
+- [All reference pages](https://platform.claude.com/docs/en/build-with-claude/thinking/reference.md) - Thinking reference
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting.md) - Thinking troubleshooting
+- [With tool use](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/tool-use.md) - Thinking with tool use
 - [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting.md)
 - [Tool combinations](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-combinations.md)
 - [Tool reference](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference.md)
@@ -176,8 +218,9 @@ The full documentation is available in the following languages on https://platfo
 - [Tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching.md)
 - [Troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/troubleshooting.md) - Troubleshoot MCP tunnels
 - [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting.md) - Troubleshooting structured outputs
-- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting.md) - Troubleshooting thinking
 - [Troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use.md) - Troubleshooting tool use
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/thinking/turn-off.md) - Turn off thinking
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/thinking/turn-off/troubleshooting.md) - Turn off thinking troubleshooting
 - [Tutorial: Build a tool-using agent](https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent.md)
 - [AWS](https://platform.claude.com/docs/en/manage-claude/wif-providers/aws.md) - Use WIF with AWS
 - [GitHub Actions](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions.md) - Use WIF with GitHub Actions
