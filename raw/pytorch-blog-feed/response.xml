@@ -12,7 +12,7 @@
 	<atom:link href="https://pytorch.org/blog/feed/" rel="self" type="application/rss+xml" />
 	<link>https://pytorch.org/blog/</link>
 	<description></description>
-	<lastBuildDate>Fri, 18 Dec 2026 19:21:57 +0000</lastBuildDate>
+	<lastBuildDate>Mon, 21 Dec 2026 14:02:34 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -28,6 +28,114 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>Customizing PyTorch Linux Wheels for Managed Software Stacks</title>
+		<link>https://pytorch.org/blog/customizing-pytorch-linux-wheels-for-managed-software-stacks/</link>
+		
+		<dc:creator><![CDATA[Joshua Zhu, Zhuo Wang, Sanhong Li (Programming Language and Compiler team, Alibaba Cloud)]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 14:03:10 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=221533</guid>
+
+					<description><![CDATA[<p>TL;DR PyTorch now supports customizing runtime dependency packaging for downstream Linux wheels through a user-provided hook. For deployments with independently managed accelerator software stacks, distributors can bundle selected libraries and...</p>
+<p>The post <a href="https://pytorch.org/blog/customizing-pytorch-linux-wheels-for-managed-software-stacks/">Customizing PyTorch Linux Wheels for Managed Software Stacks</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<h3>TL;DR</h3>
+<p>PyTorch now supports customizing runtime dependency packaging for downstream Linux wheels through a user-provided hook. For deployments with independently managed accelerator software stacks, distributors can bundle selected libraries and rely on compatible libraries supplied by their deployment environment while reusing the shared upstream build process.</p>
+<h2>Introduction</h2>
+<p>Building a PyTorch distribution involves more than compiling its source code. A distributor also needs to decide which runtime libraries to package, how those libraries will be located at runtime, and what compatibility the resulting wheel declares.</p>
+<p>In some deployment environments, the accelerator software stack is managed separately from Python packages. A cloud image may already provide the required SDK. A downstream distribution may need to bundle selected libraries while relying on the deployment environment for others.</p>
+<p>Starting with PyTorch 2.16, the Linux wheel build tooling provides an opt-in customization mechanism for these scenarios. Downstream distributors can choose which runtime libraries to bundle while continuing to use the upstream wheel build process.</p>
+<h2>Why runtime packaging needs customization</h2>
+<p>Consider a deployment where accelerator runtime libraries and PyTorch distributions are maintained independently. A downstream distributor building PyTorch for this environment needs to make a packaging decision: which dependencies should travel with the wheel, and which should come from the deployment environment?</p>
+<p>The answer is not necessarily &#8220;bundle everything&#8221; or &#8220;bundle nothing.&#8221; A distribution might use accelerator libraries supplied by the environment while allowing selected dependencies, such as MPI runtime libraries, to be bundled in its PyTorch wheel.</p>
+<p>That decision spans several parts of packaging:</p>
+<ul>
+<li>Bundled libraries: which shared libraries are copied into the wheel.</li>
+<li>Runtime lookup: how the dynamic loader locates bundled and external libraries.</li>
+<li>Python dependency metadata: which packages an installer is instructed to install.</li>
+<li>Platform tags: which platform compatibility the wheel claims.</li>
+</ul>
+<p>These packaging choices need to align with the deployment environment: the wheel must locate the required libraries, declare the appropriate Python dependencies, and accurately describe its platform compatibility.</p>
+<p>Maintaining a separate packaging pipeline can address these concerns, but also requires tracking changes to upstream build and repair logic. The customization mechanism provides an alternative: keep the shared process and specify how dependencies should be handled for downstream builds. Importantly, it does not introduce a new official wheel variant or change the default packaging policy used by official builds.</p>
+<h2>A customization point inside the shared workflow</h2>
+<p>The customization interface lives in PyTorch&#8217;s <a href="https://github.com/pytorch/pytorch/blob/main/.ci/wheel/README.md#linux-wheel-customization">Linux wheel repair tooling</a>. The <code>PYTORCH_RUNTIME_DEPENDENCY_POLICY</code> environment variable selects between two modes:</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>default</code></td>
+<td>Preserves built-in dependency copying, accelerator runtime paths, and platform-tag handling.</td>
+</tr>
+<tr>
+<td><code>custom</code></td>
+<td>Uses a downstream dependency-copying hook, wheel-local runtime paths, and optional platform-tag overrides.</td>
+</tr>
+</tbody>
+</table>
+<p>The diagram below shows where downstream customization fits into the shared Linux wheel build process. Downstream builds can adjust build configuration and Python requirements. During repair, the custom policy chooses which runtime libraries to bundle, and uses wheel-local runtime paths with an optional platform tag override.</p>
+<p><!-- IMAGE PLACEHOLDER: Figure 1 - download from the Google Doc and upload to the WP media library, then replace this comment with the real <img> or WP image block --></p>
+<p><em><img fetchpriority="high" decoding="async" class="alignnone wp-image-221538 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/flow.png" alt="" width="1600" height="670" srcset="https://pytorch.org/wp-content/uploads/2026/12/flow.png 1600w, https://pytorch.org/wp-content/uploads/2026/12/flow-300x126.png 300w, https://pytorch.org/wp-content/uploads/2026/12/flow-1024x429.png 1024w" sizes="(max-width: 1600px) 100vw, 1600px" /></em></p>
+<p><em>Figure 1. Downstream customization of PyTorch Linux wheels. Blue denotes upstream defaults; orange highlights downstream choices. Under the custom policy, repair sets wheel-local runtime paths, while the deployment environment must make any unbundled runtime libraries available to the dynamic loader.</em></p>
+<p>In custom mode, the repair process unpacks the wheel and invokes the required downstream hook against its <code>torch/</code> directory. The hook completely replaces the built-in dependency copier. After it completes, the shared tooling applies wheel-local runtime paths, preserves or overrides platform tags, and repacks the wheel.</p>
+<p>Upstream maintains the shared repair process; downstream distributors implement their dependency-copying logic, provide compatible external libraries, and validate the resulting artifacts in their deployment environments.</p>
+<h2>An example: bundle MPI, use the deployment&#8217;s accelerator libraries</h2>
+<p>Suppose a downstream PyTorch build has Message Passing Interface (MPI) support enabled. The distributor chooses to bundle the MPI library while relying on the deployment environment for accelerator runtime libraries.</p>
+<p>The distributor can create a Python file such as <code>/opt/downstream/copy_dependencies.py</code>:</p>
+<pre><code class="language-python">import shutil
+from pathlib import Path
+
+def copy_runtime_dependencies(
+    torch_dir: Path,
+    arch: str,
+    use_cuda: bool,
+    gpu_arch_type: str,
+    gpu_arch_version: str,
+) -&gt; None:
+    source = Path("/opt/downstream/lib/libmpi.so.40")
+    destination = torch_dir / "lib" / source.name
+    shutil.copy(source, destination)</code></pre>
+<p>The filename is illustrative and must match the MPI library required by the build. Additional libraries, plugins, or runtime configuration may be needed depending on the MPI implementation.</p>
+<p>To use it, set the following variables in the environment used by the Linux wheel repair stage:</p>
+<pre><code class="language-bash">export PYTORCH_RUNTIME_DEPENDENCY_POLICY=custom
+export PYTORCH_CUSTOM_WHEEL_DEPENDENCY_HOOK=/opt/downstream/copy_dependencies.py</code></pre>
+<p>The hook runs once for each unpacked wheel. Its first argument points to the wheel&#8217;s <code>torch/</code> package directory. The other arguments provide the build architecture, CUDA-build flag, accelerator type, and accelerator SDK version, allowing a downstream implementation to select dependencies for its build configuration.</p>
+<p>The example copies the selected MPI library into <code>torch/lib</code>. In custom mode, runtime search paths are configured for shared libraries in <code>torch/</code> and <code>torch/lib/</code> to help them locate dependencies bundled within the wheel.</p>
+<p>It is assumed that the distributor has already identified the remaining dependencies and arranged for compatible versions to be available in the target environment. The deployment environment must make these external libraries discoverable by the dynamic loader.</p>
+<p>A real distribution may need a more extensive hook. It may copy multiple libraries or perform dependency-specific changes to Executable and Linkable Format (ELF) files. Hooks that place libraries in additional subdirectories within the wheel must configure their runtime paths as needed.</p>
+<p>The hook modifies the unpacked directory in place and returns <code>None</code> on success. If a required operation fails, it should raise an exception. A missing hook in custom mode is an error, rather than a request to fall back to the default copier.</p>
+<h2>Keeping metadata and compatibility claims accurate</h2>
+<p>Runtime library copying and Python dependency metadata are separate concerns. Selecting custom mode does not remove or rewrite Python package requirements. Distributors must configure those requirements to match how their artifacts are intended to be installed.</p>
+<p>For example, a downstream build sets <code>PYTORCH_EXTRA_INSTALL_REQUIREMENTS</code> to an empty string to omit additional CUDA runtime package dependencies, relying on the deployment environment to provide those libraries instead.</p>
+<p>Platform tags also require deliberate handling. In custom mode, the repair process preserves the input wheel&#8217;s platform tags unless the distributor supplies an override. For a build verified to comply with manylinux 2.31, and whose target architecture matches the build host, a distributor can explicitly set:</p>
+<pre><code class="language-bash">export PYTORCH_CUSTOM_WHEEL_PLATFORM_TAG="manylinux_2_31_$(uname -m)"</code></pre>
+<p>This setting changes the declared platform tag; it does not make the artifact manylinux-compliant. Tag validation checks syntax only, not application binary interface (ABI) compatibility or compliance with a manylinux policy. Whether preserving the input tag or selecting a new one, the distributor remains responsible for the compatibility it represents.</p>
+<h2>Validating</h2>
+<p>For a downstream distribution, the next step is to test the artifact in a clean instance of its intended deployment environment. Where applicable, reuse PyTorch&#8217;s upstream test suites and workflows, and supplement them with checks specific to the downstream runtime configuration.</p>
+<p>Validation should cover:</p>
+<ul>
+<li>Confirming that Python dependency metadata matches the installation model.</li>
+<li>Inspecting bundled libraries and verifying where external dependencies resolve.</li>
+<li>Verifying that accelerator operations work correctly with the supported SDK.</li>
+<li>Checking that the wheel&#8217;s platform tags match its actual compatibility.</li>
+</ul>
+<p>These checks are especially important when the build environment contains libraries that will not be present at deployment time.</p>
+<p>Downstream distributors retain responsibility for testing and supporting their runtime combinations.</p>
+<h2>Getting started</h2>
+<p>If you maintain a downstream PyTorch distribution with an independently managed accelerator software stack, see the <a href="https://github.com/pytorch/pytorch/blob/main/.ci/wheel/README.md#linux-wheel-customization">Linux wheel customization documentation</a> for configuration details and hook requirements.</p>
+<p>We welcome your feedback on your deployment needs and experience using this interface.</p>
+<p>Thank you to the PyTorch maintainers and reviewers who helped refine and integrate this work. Special thanks to Andrey Talman and Klaus Zimmermann for their reviews and support throughout this series of contributions.</p>
+<p>The post <a href="https://pytorch.org/blog/customizing-pytorch-linux-wheels-for-managed-software-stacks/">Customizing PyTorch Linux Wheels for Managed Software Stacks</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>Capturing a Diffusion Trajectory in a CUDA Graph Inside a Running Speech Service</title>
 		<link>https://pytorch.org/blog/capturing-a-diffusion-trajectory-in-a-cuda-graph-inside-a-running-speech-service/</link>
 		
@@ -441,7 +549,7 @@ docker pull cr.hf.co/pytorch/pytorch-nightly:&lt;tag&gt;
 <h2 style="margin: 1em 0 0.4em; padding: 0;">AI and cloud computing in Yerevan</h2>
 <p style="margin: 0 0 0.75em;">Ali Tavallaie also teamed up with Cloud Native Yerevan for “Better Together: Cloud Native &amp; AI” on December 6. The meetup drew <strong>60 attendees</strong> in Armenia. Davit Grigoryan introduced the infrastructure behind model serving. Luiza Grigoryan challenged participants to spot errors in AI responses in “The Hallucination Game.” Ali showed how to serve large language models with vLLM and scale inference in the cloud. <a href="https://ocgroups.dev/cncf/group/cnyerevan/event/c966ja3">Explore the Yerevan program</a>.</p>
 <figure style="display: block; clear: both; width: 100%; max-width: 880px; margin: 0.75em auto 1em; padding: 0;">
-<div style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0; padding: 0; line-height: 0;"><img fetchpriority="high" decoding="async" class="wp-image-220499" style="display: block; float: none; margin: 0; padding: 0; width: 35.28000%; max-width: 100%; height: auto; min-width: 0;" src="https://pytorch.org/wp-content/uploads/2026/12/735597844-00a115e1-a2c3-48d8-8bea-dfb8f91317c0.png" alt="Speaker presenting a timeline of vLLM releases to the Yerevan audience." width="960" height="1280" srcset="https://pytorch.org/wp-content/uploads/2026/12/735597844-00a115e1-a2c3-48d8-8bea-dfb8f91317c0.png 960w, https://pytorch.org/wp-content/uploads/2026/12/735597844-00a115e1-a2c3-48d8-8bea-dfb8f91317c0-225x300.png 225w, https://pytorch.org/wp-content/uploads/2026/12/735597844-00a115e1-a2c3-48d8-8bea-dfb8f91317c0-768x1024.png 768w" sizes="(max-width: 960px) 100vw, 960px" /><img decoding="async" class="wp-image-220500" style="display: block; float: none; margin: 0; padding: 0; width: 62.72000%; max-width: 100%; height: auto; min-width: 0;" src="https://pytorch.org/wp-content/uploads/2026/12/735598405-66bf52bd-5e88-4bf3-b819-cc9503932b5d.png" alt="Meetup participants gathered for a group photo in the presentation room." width="1280" height="960" srcset="https://pytorch.org/wp-content/uploads/2026/12/735598405-66bf52bd-5e88-4bf3-b819-cc9503932b5d.png 1280w, https://pytorch.org/wp-content/uploads/2026/12/735598405-66bf52bd-5e88-4bf3-b819-cc9503932b5d-300x225.png 300w, https://pytorch.org/wp-content/uploads/2026/12/735598405-66bf52bd-5e88-4bf3-b819-cc9503932b5d-1024x768.png 1024w" sizes="(max-width: 1280px) 100vw, 1280px" /></div><figcaption style="display: block; margin: 0.4em 0 0; padding: 0; text-align: center; font-size: 0.88em; line-height: 1.4; font-style: italic;">A vLLM presentation and the community behind “Better Together: Cloud Native &amp; AI” in Yerevan, Armenia.</figcaption></figure>
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0; padding: 0; line-height: 0;"><img decoding="async" class="wp-image-220499" style="display: block; float: none; margin: 0; padding: 0; width: 35.28000%; max-width: 100%; height: auto; min-width: 0;" src="https://pytorch.org/wp-content/uploads/2026/12/735597844-00a115e1-a2c3-48d8-8bea-dfb8f91317c0.png" alt="Speaker presenting a timeline of vLLM releases to the Yerevan audience." width="960" height="1280" srcset="https://pytorch.org/wp-content/uploads/2026/12/735597844-00a115e1-a2c3-48d8-8bea-dfb8f91317c0.png 960w, https://pytorch.org/wp-content/uploads/2026/12/735597844-00a115e1-a2c3-48d8-8bea-dfb8f91317c0-225x300.png 225w, https://pytorch.org/wp-content/uploads/2026/12/735597844-00a115e1-a2c3-48d8-8bea-dfb8f91317c0-768x1024.png 768w" sizes="(max-width: 960px) 100vw, 960px" /><img decoding="async" class="wp-image-220500" style="display: block; float: none; margin: 0; padding: 0; width: 62.72000%; max-width: 100%; height: auto; min-width: 0;" src="https://pytorch.org/wp-content/uploads/2026/12/735598405-66bf52bd-5e88-4bf3-b819-cc9503932b5d.png" alt="Meetup participants gathered for a group photo in the presentation room." width="1280" height="960" srcset="https://pytorch.org/wp-content/uploads/2026/12/735598405-66bf52bd-5e88-4bf3-b819-cc9503932b5d.png 1280w, https://pytorch.org/wp-content/uploads/2026/12/735598405-66bf52bd-5e88-4bf3-b819-cc9503932b5d-300x225.png 300w, https://pytorch.org/wp-content/uploads/2026/12/735598405-66bf52bd-5e88-4bf3-b819-cc9503932b5d-1024x768.png 1024w" sizes="(max-width: 1280px) 100vw, 1280px" /></div><figcaption style="display: block; margin: 0.4em 0 0; padding: 0; text-align: center; font-size: 0.88em; line-height: 1.4; font-style: italic;">A vLLM presentation and the community behind “Better Together: Cloud Native &amp; AI” in Yerevan, Armenia.</figcaption></figure>
 <h2 style="margin: 1em 0 0.4em; padding: 0;">PyTorch at four Nigerian universities</h2>
 <p style="margin: 0 0 0.75em;">From November 16 to 20, <strong>Ugama Benedicta Kelechi</strong> worked with an 11-member team to bring hands-on PyTorch workshops to <strong>219 students</strong> at four universities in Enugu and Ebonyi states.</p>
 <p style="margin: 0 0 0.75em;">In Enugu State, the team visited the <strong>University of Nigeria, Nsukka (UNN)</strong> and <strong>Enugu State University of Science and Technology (ESUT)</strong>. In Ebonyi State, they visited <strong>Alex Ekwueme Federal University, Ndufu-Alike (AE-FUNAI)</strong> and <strong>Ebonyi State University (EBSU)</strong>.</p>
@@ -1023,67 +1131,7 @@ REGISTER_PRIVATEUSE1_PROFILER(AIUActivityProfiler);
 		
 		
 			</item>
-		<item>
-		<title>From Models to Moments: What Developers Built During ExecuTorch Hackathon</title>
-		<link>https://pytorch.org/blog/from-models-to-moments-what-developers-built-during-executorch-hackathon/</link>
-		
-		<dc:creator><![CDATA[Bilgin Cagatay, Software Engineering Manager (Meta), Felix Baum, Senior Director, Product Management, AI Software (Qualcomm), Andrew Caples, Business Development Manager (Meta), Lauren Lunde, Staff Product Manager (Qualcomm), Derrick Johnson, Staff Engineer (Qualcomm), Siddartha Pothapragada, Software Engineer (Meta)]]></dc:creator>
-		<pubDate>Thu, 03 Dec 2026 19:00:02 +0000</pubDate>
-				<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=216219</guid>
-
-					<description><![CDATA[<p>TL;DR What happens when you put open source AI, powerful edge hardware, and a room full of highly motivated developers together for 48 hours? At the ExecuTorch Hackathon at Founder’s...</p>
-<p>The post <a href="https://pytorch.org/blog/from-models-to-moments-what-developers-built-during-executorch-hackathon/">From Models to Moments: What Developers Built During ExecuTorch Hackathon</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<p><strong>TL;DR</strong></p>
-<p>What happens when you put open source AI, powerful edge hardware, and a room full of highly motivated developers together for 48 hours? At the ExecuTorch Hackathon at Founder’s Inc. in San Francisco, the answer included an AI scam judge, a clinical mobility measurement tool, an offline smart-home controller in addition to a robot dog leading a group workout.</p>
-<p>Held October 17–18, the ExecuTorch Hackathon converged around a shared goal: helping developers build AI experiences that run efficiently, privately, and locally on real devices.</p>
-<p>The October event built on the momentum of the <a href="https://pytorch.org/blog/building-the-future-of-on-device-ai-at-the-executorch-hackathon/">June ExecuTorch Hackathon</a>, where developers built real-time AI applications on Snapdragon-powered mobile devices. This time, the challenge expanded across Compute, Mobile and XR, and IoT taking the same on-device AI story into more form factors and everyday experiences.</p>
-<h2>One Framework, Three Form Factors</h2>
-<p>This hackathon introduced three new hardware tracks: <a href="https://hackersquad.io/events/executorch-hackathon-compute-track">Compute</a>, <a href="https://hackersquad.io/events/executorch-hackathon-mobile-xr-track">Mobile + XR</a>, and <a href="https://hackersquad.io/events/executorch-hackathon-iot-track">IoT</a>.</p>
-<p><em>Across the three tracks, there were <strong>199 registrations overall</strong>: <strong>75 for IoT</strong>, <strong>86 for Compute</strong>, and <strong>38 for Mobile + XR</strong>.</em></p>
-<p>ExecuTorch lets developers optimize and deploy PyTorch models across compute platforms, smartphones, XR headsets, and embedded systems. The tracks demonstrated this portability on Qualcomm-powered devices, with local execution supporting responsive, privacy-conscious AI experiences.</p>
-<h2><img decoding="async" class="alignnone wp-image-216247 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/07-Hackathon-Floor.png" alt="" width="1332" height="887" srcset="https://pytorch.org/wp-content/uploads/2026/12/07-Hackathon-Floor.png 1332w, https://pytorch.org/wp-content/uploads/2026/12/07-Hackathon-Floor-300x200.png 300w, https://pytorch.org/wp-content/uploads/2026/12/07-Hackathon-Floor-1024x682.png 1024w" sizes="(max-width: 1332px) 100vw, 1332px" /></h2>
-<h2>A Partnership Built for On-Device AI</h2>
-<p>Meta’s ExecuTorch team, Qualcomm, and the PyTorch Foundation collaborated to support the hackathon, bringing together PyTorch’s open source ecosystem and Qualcomm’s hardware and acceleration.</p>
-<p>Through ExecuTorch and Qualcomm’s QNN backend, teams could deploy models across Snapdragon compute, mobile, XR, and IoT platforms and use dedicated acceleration such as the Qualcomm Hexagon NPU.</p>
-<h2>The Robot Dog That Stole the Show</h2>
-<p>A robot dog running ExecuTorch on the Arduino VENTUNO Q, built with the Qualcomm QCS8275 platform, made its public debut at the event. It became a crowd favorite when it led participants through stretches and pushups, turning a technical demo into a shared workout.</p>
-<h2><img decoding="async" class="alignnone wp-image-216246 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/04-Robot-Dog.png" alt="" width="1683" height="1121" srcset="https://pytorch.org/wp-content/uploads/2026/12/04-Robot-Dog.png 1683w, https://pytorch.org/wp-content/uploads/2026/12/04-Robot-Dog-300x200.png 300w, https://pytorch.org/wp-content/uploads/2026/12/04-Robot-Dog-1024x682.png 1024w" sizes="(max-width: 1683px) 100vw, 1683px" /></h2>
-<h2>Meet the Winning Teams</h2>
-<h3>Compute Track: <a href="https://hackersquad.io/events/executorch-hackathon-compute-track/projects/cmvb4ej49002dpc23cys05nj0">MotionVitals AI</a></h3>
-<p><em><strong>MotionVitals AI</strong></em> won the Compute track with an on-device clinical mobility measurement tool, initially focused on detecting muscle loss associated with GLP-1 medications.</p>
-<p>Using a camera and Snapdragon device, it runs pose and movement-phase models through ExecuTorch on the Qualcomm Hexagon NPU. A rules engine converts the results into repetitions, timings, and movement-quality flags. All processing stays on-device; no video is stored or transmitted.</p>
-<h3><img decoding="async" class="alignnone wp-image-216242 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/01-MotionVitals-AI.png" alt="" width="1351" height="900" srcset="https://pytorch.org/wp-content/uploads/2026/12/01-MotionVitals-AI.png 1351w, https://pytorch.org/wp-content/uploads/2026/12/01-MotionVitals-AI-300x200.png 300w, https://pytorch.org/wp-content/uploads/2026/12/01-MotionVitals-AI-1024x682.png 1024w" sizes="(max-width: 1351px) 100vw, 1351px" /></h3>
-<h3>Mobile + XR Track: <a href="https://hackersquad.io/events/executorch-hackathon-mobile-xr-track/projects/cmve65dlj00hhoy245ijehx2r">Second-Ear</a></h3>
-<p><em><strong>Second-Ear</strong></em> won the Mobile + XR track with an Android scam detector for the Samsung Galaxy S25 with Snapdragon 8 Elite. Using ExecuTorch and the Qualcomm Hexagon NPU, it analyzes live call audio and transcripts to produce a scam-risk score every second, without cloud processing or text generation.</p>
-<p>The system can warn users, end high-risk calls, or require authorization before sensitive actions. The team reported a 0.995 AUROC, a 1.8% false-positive rate, and approximately 215–423 milliseconds of decision latency, demonstrating responsive scam detection while keeping conversations on-device.</p>
-<h3><img decoding="async" class="alignnone wp-image-216234 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/02-Second-Ear.png" alt="" width="1509" height="1006" srcset="https://pytorch.org/wp-content/uploads/2026/12/02-Second-Ear.png 1509w, https://pytorch.org/wp-content/uploads/2026/12/02-Second-Ear-300x200.png 300w, https://pytorch.org/wp-content/uploads/2026/12/02-Second-Ear-1024x683.png 1024w" sizes="(max-width: 1509px) 100vw, 1509px" /></h3>
-<h3>IoT Track: <a href="https://www.hackersquad.io/events/executorch-hackathon-iot-track/projects/cmve5jo1l00h6oy24ah7w94b6">Venturo Home Mobility</a></h3>
-<p><em><strong>Venturo Home Mobility</strong></em> won the IoT track with an offline smart-home controller on the Arduino VENTUNO Q. Users control lighting, temperature, and television through voice commands and hand gestures, making everyday controls more accessible to people who struggle with switches or remotes.</p>
-<p>ExecuTorch powers hand tracking and gesture recognition on the Qualcomm Hexagon NPU, while on-device Whisper speech recognition handles “Hey Ardy” commands. A browser dashboard shows the home’s live status, but the AI needs no cloud connection or internet access.</p>
-<h2> <img decoding="async" class="alignnone wp-image-216235 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/03-Venturo-Home-Mobility.png" alt="" width="1686" height="1123" srcset="https://pytorch.org/wp-content/uploads/2026/12/03-Venturo-Home-Mobility.png 1686w, https://pytorch.org/wp-content/uploads/2026/12/03-Venturo-Home-Mobility-300x200.png 300w, https://pytorch.org/wp-content/uploads/2026/12/03-Venturo-Home-Mobility-1024x682.png 1024w" sizes="(max-width: 1686px) 100vw, 1686px" /></h2>
-<h2>What Developers Discovered</h2>
-<p>Across all three tracks, participants experienced the advantages of running AI locally:</p>
-<ul>
-<li><strong>Lower latency:</strong> Models can respond without waiting for a network round trip.</li>
-<li><strong>Greater privacy:</strong> Audio, video, and other sensitive data can remain on the device.</li>
-<li><strong>Efficient acceleration:</strong> Workloads can take advantage of specialized hardware such as the Hexagon NPU.</li>
-<li><strong>Portability:</strong> The same broader PyTorch and ExecuTorch workflow can extend across different device categories.</li>
-<li><strong>New product possibilities:</strong> Developers can build applications that work in environments where connectivity is limited or unavailable.</li>
-</ul>
-<h2>Building the Next Generation of Edge AI</h2>
-<p><img decoding="async" class="alignleft wp-image-216253 size-medium" src="https://pytorch.org/wp-content/uploads/2026/12/02-XR-Developers-200x300.png" alt="" width="200" height="300" srcset="https://pytorch.org/wp-content/uploads/2026/12/02-XR-Developers-200x300.png 200w, https://pytorch.org/wp-content/uploads/2026/12/02-XR-Developers-683x1024.png 683w, https://pytorch.org/wp-content/uploads/2026/12/02-XR-Developers.png 1365w" sizes="(max-width: 200px) 100vw, 200px" />From detecting phone scams to measuring clinical mobility and controlling a home, the winning projects showed how on-device AI can address everyday needs beyond chatbots.</p>
-<p>The future of AI is not just larger models. It is AI that works where people live, work, move, and interact with intelligence that is fast, private, and close at hand.</p>
-<p><!-- IMAGE PLACEHOLDER 2: closing photo at the end of the post (image2 in the Doc). Download from the Doc and upload via the WP media library. --></p>
-<p><em>* Original photos can be found in the <a href="https://hackersquad.io/events/executorch-hackathon-iot-track#gallery">Hacker/Squad event gallery</a>.</em></p>
-<p>The post <a href="https://pytorch.org/blog/from-models-to-moments-what-developers-built-during-executorch-hackathon/">From Models to Moments: What Developers Built During ExecuTorch Hackathon</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
 	</channel>
 </rss>
 
-<!-- plugin=object-cache-pro client=phpredis metric#hits=4684 metric#misses=61 metric#hit-ratio=98.7 metric#bytes=1523541 metric#prefetches=250 metric#store-reads=35 metric#store-writes=6 metric#store-hits=257 metric#store-misses=45 metric#sql-queries=17 metric#ms-total=705.59 metric#ms-cache=21.08 metric#ms-cache-avg=0.5271 metric#ms-cache-ratio=3.0 -->
+<!-- plugin=object-cache-pro client=phpredis metric#hits=4634 metric#misses=61 metric#hit-ratio=98.7 metric#bytes=1508639 metric#prefetches=239 metric#store-reads=35 metric#store-writes=8 metric#store-hits=246 metric#store-misses=45 metric#sql-queries=20 metric#ms-total=643.94 metric#ms-cache=25.96 metric#ms-cache-avg=0.6181 metric#ms-cache-ratio=4.0 -->
