@@ -23,7 +23,7 @@ Each entry has a Markdown twin at `/api/docs/<slug>.md`.
 - [Overview of OpenAI Crawlers](https://developers.openai.com/api/docs/bots.md)
 
 ## Changelog
-- [API changelog](https://developers.openai.com/api/docs/changelog.md): Customer-visible changes to the OpenAI API and models.
+- [Changelog](https://developers.openai.com/api/docs/changelog.md): See the latest OpenAI API releases, code examples, and complete release history.
 
 ## Concepts
 - [Key concepts](https://developers.openai.com/api/docs/concepts.md): Key concepts to understand when working with the OpenAI API.
@@ -90,6 +90,7 @@ work more autonomously.
 - [Configuring workload identity federation for Microsoft Azure](https://developers.openai.com/api/docs/guides/workload-identity-federation/microsoft-azure.md): Configure Azure managed identity or AKS as a workload identity federation token provider.
 - [Configuring workload identity federation for Oracle Cloud Infrastructure](https://developers.openai.com/api/docs/guides/workload-identity-federation/oracle-cloud.md): Configure Oracle Cloud Infrastructure instance principals as a workload identity federation token provider.
 - [Configuring workload identity federation for SPIFFE](https://developers.openai.com/api/docs/guides/workload-identity-federation/spiffe.md): Configure SPIFFE JWT-SVIDs as workload identity federation subject tokens.
+- [Connect a target to Promptfoo](https://developers.openai.com/api/docs/guides/promptfoo-targets.md): Configure a model, HTTP endpoint, agent, or custom provider as a target in OpenAI-hosted Promptfoo. Validate the connection and reuse it in evals and red team scans.
 - [Connect voice to Decisions](https://developers.openai.com/api/docs/guides/decisions-voice.md): Use the native Decisions integration in GPT-Live to choose an action or react to an input or output transcript.
 - [Content provenance](https://developers.openai.com/api/docs/guides/content-provenance.md): Learn how to verify images, audio, and PDFs and use provenance results responsibly.
 - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state.md): Learn how to manage conversation state during a model interaction with the OpenAI API.
@@ -206,6 +207,9 @@ work more autonomously.
 - [Results and state](https://developers.openai.com/api/docs/guides/agents/results.md): Learn which result surfaces matter most in the OpenAI Agents SDK and how they connect to resumable workflow state.
 - [Retrieval](https://developers.openai.com/api/docs/guides/retrieval.md): Learn how to search your data using semantic similarity with the OpenAI API.
 - [Reuse memory and history across sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/memory-and-history.md): Give your agents persistent memory and access to past sessions.
+- [Review Promptfoo findings and verify fixes](https://developers.openai.com/api/docs/guides/promptfoo-reports.md): Investigate red team scans in OpenAI-hosted Promptfoo, review grades, track vulnerabilities, export reports, and measure changes across runs.
+- [Run a red team scan with Promptfoo](https://developers.openai.com/api/docs/guides/promptfoo-red-teaming.md): Create policies and scan templates in OpenAI-hosted Promptfoo, choose plugins and strategies, and run a red team scan from your network.
+- [Run and compare Promptfoo evals](https://developers.openai.com/api/docs/guides/promptfoo-evals.md): Build an eval, run it locally, upload results to OpenAI-hosted Promptfoo, and review failures, scores, traces, and human grades with your team.
 - [Run and continue sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions.md): Map each chat to a session, send follow-up messages, and recover saved work.
 - [Run ChatKit on your own server](https://developers.openai.com/api/docs/guides/custom-chatkit.md): Use your own server with ChatKit to integrate agent workflows into your product with more customization.
 - [Running agents](https://developers.openai.com/api/docs/guides/agents/running-agents.md): Learn how to run agents, stream output, and choose the right conversation-state strategy in the OpenAI Agents SDK.
@@ -223,6 +227,7 @@ work more autonomously.
 - [Server-side controls](https://developers.openai.com/api/docs/guides/voice-server-controls.md): Keep session control and private tool execution on your server.
 - [Session webhooks](https://developers.openai.com/api/docs/guides/agents-api/sessions/webhooks.md): React to agent lifecycle changes.
 - [Set up asymmetric keys](https://developers.openai.com/api/docs/guides/asymmetric-keys.md): Set up and register an asymmetric key in AWS KMS, Azure Key Vault, Google Cloud KMS, or OCI Vault for use with OpenAI.
+- [Set up OpenAI-hosted Promptfoo](https://developers.openai.com/api/docs/guides/promptfoo-enterprise.md): Set up project access and billing, connect the Promptfoo CLI, and control which results you share with your team.
 - [Shell](https://developers.openai.com/api/docs/guides/tools-shell.md): Run shell commands in hosted containers or your own local runtime.
 - [Skills](https://developers.openai.com/api/docs/guides/tools-skills.md): Create reusable skills for Responses API shell tools and Agents API sandboxes.
 - [Spend limits](https://developers.openai.com/api/docs/guides/spend-limits.md): Control API spend with monthly organization, project, and API key spend limits.
