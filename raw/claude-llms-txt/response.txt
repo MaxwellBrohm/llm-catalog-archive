@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1330 pages - /docs - Content included below
-- German (Deutsch) (de) - 519 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 519 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 519 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 519 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 519 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 519 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 519 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 519 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 519 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 519 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 519 pages - /docs/id - Visit website for content
+- English (en) - 1352 pages - /docs - Content included below
+- German (Deutsch) (de) - 589 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 589 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 589 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 589 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 589 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 589 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 589 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 589 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 589 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 589 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 589 pages - /docs/id - Visit website for content
 
 ---
 
@@ -85,7 +85,6 @@ The full documentation is available in the following languages on https://platfo
 - [Client-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback/reference.md) - Client-side fallback reference
 - [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback/troubleshooting.md) - Client-side fallback troubleshooting
 - [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool.md)
-- [With strict tool use](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/combine-with-strict-tool-use.md) - Combining JSON outputs and strict tool use
 - [Keep thinking blocks valid](https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks.md) - Compaction and preserved thinking
 - [Threshold compaction](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md) - Compaction at a token threshold
 - [Compact in the background](https://platform.claude.com/docs/en/build-with-claude/compaction-background.md) - Compaction in the background
@@ -122,7 +121,6 @@ The full documentation is available in the following languages on https://platfo
 - [Get your API key](https://platform.claude.com/docs/en/get-api-key.md) - Get your Claude API key
 - [Handle async tool output safely](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely.md)
 - [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md)
-- [Output that never matches](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/output-that-never-matches.md) - Handling output that never matches a schema
 - [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md)
 - [Interleaved thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/interleaved.md)
 - [Make tool calls async](https://platform.claude.com/docs/en/agents-and-tools/tool-use/make-tool-calls-async.md)
@@ -167,6 +165,7 @@ The full documentation is available in the following languages on https://platfo
 - [Pricing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/pricing.md) - Refusals and fallback pricing
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference.md) - Refusals and fallback reference
 - [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/troubleshooting.md) - Refusals and fallback troubleshooting
+- [Resuming after a refusal](https://platform.claude.com/docs/en/build-with-claude/resumption-refusals.md) - Refusals and fallback with Resumable Messages
 - [Remind a quiet agent](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/reminding-a-quiet-agent-to-send-progress-updates.md) - Reminding a quiet agent to send progress updates
 - [Remote MCP servers](https://platform.claude.com/docs/en/agents-and-tools/remote-mcp-servers.md)
 - [Remove a tunnel](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/remove-a-tunnel.md) - Remove an MCP tunnel in Claude Enterprise
@@ -174,6 +173,12 @@ The full documentation is available in the following languages on https://platfo
 - [Connect token](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/replace-a-connect-token.md) - Replace an MCP tunnel connect token in Claude Enterprise
 - [Compromised tunnel](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/respond-to-a-compromise.md) - Respond to a compromised MCP tunnel in Claude Enterprise
 - [Leaked credential](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/respond-to-a-leak.md) - Respond to a leaked MCP tunnel credential in Claude Enterprise
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/resumption.md) - Resumable Messages
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/resumption-pricing.md) - Resumable Messages pricing
+- [Requests and limits](https://platform.claude.com/docs/en/build-with-claude/resumption-requests.md) - Resumable Messages requests and limits
+- [Responses and streams](https://platform.claude.com/docs/en/build-with-claude/resumption-responses.md) - Resumable Messages responses and streams
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/resumption-troubleshooting.md) - Resumable Messages troubleshooting
+- [Other features](https://platform.claude.com/docs/en/build-with-claude/resumption-special-cases.md) - Resumable Messages with other features
 - [Retry on another model](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/retrying-a-refused-request-on-another-model.md) - Retrying a refused request on another model
 - [Retry batch requests](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/retrying-refused-batch-requests.md) - Retrying refused batch requests
 - [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results.md)
@@ -196,7 +201,7 @@ The full documentation is available in the following languages on https://platfo
 - [Stream summaries](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/streaming-thinking-summaries.md) - Streaming thinking summaries
 - [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md)
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md) - Structured outputs
-- [Later models](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models.md) - Structured outputs on later models
+- [Claude 5.5 and earlier](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models.md) - Structured outputs on Claude 5.5 and earlier
 - [Schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules.md) - Structured outputs schema rules
 - [SDK helpers](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/sdk-helpers.md) - Structured outputs SDK helpers
 - [Task budgets (beta)](https://platform.claude.com/docs/en/build-with-claude/task-budgets.md) - Task budgets
@@ -370,6 +375,8 @@ The full documentation is available in the following languages on https://platfo
 - [Bundle rules and limits](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/bundle-rules-and-limits.md) - Claude Tag Bundle rules and limits
 - [Bundles](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/bundles.md) - Claude Tag Bundles
 - [Channel and workspace rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/channel-rules.md) - Claude Tag channel and workspace rules
+- [Credential fields and rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/credential-rules.md) - Claude Tag credential fields and rules
+- [Domain fields and rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/domain-rules.md) - Claude Tag domain fields and rules
 - [Read-only mode](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/read-only-mode.md) - Claude Tag read-only mode
 - [Read-only mode rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/read-only-mode-rules.md) - Claude Tag read-only mode rules
 - [Setting values](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/setting-values.md) - Claude Tag setting values and inheritance
@@ -418,6 +425,8 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts.md) - Linked cloud accounts
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts/troubleshooting.md) - Linked cloud accounts troubleshooting
 - [Organizations, users, roles, groups, and settings](https://platform.claude.com/docs/en/manage-claude/compliance-org-data.md) - List organizations, users, roles, groups, and settings
+- [Credentials](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/credentials.md) - Manage a Claude Tag Bundle's credentials
+- [Domains](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/domains.md) - Manage a Claude Tag Bundle's domains
 - [Plugins](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-plugins.md) - Manage a Claude Tag Bundle's plugins
 - [Repositories](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-repositories.md) - Manage a Claude Tag Bundle's repositories
 - [Terraform](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/terraform.md) - Manage Claude Tag with Terraform
@@ -759,6 +768,9 @@ The full documentation is available in the following languages on https://platfo
 - [Create Action URL (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/action_urls/create.md)
 - [Create Agent (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/agents/create.md)
 - [Create Agent (Beta)](https://platform.claude.com/docs/en/api/beta/agents/create.md)
+- [Create Bundle (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/create.md)
+- [Create Bundle Credential (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/create.md)
+- [Create Bundle Domain (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/create.md)
 - [Create Deployment (Beta)](https://platform.claude.com/docs/en/api/beta/deployments/create.md)
 - [Create Enrollment URL (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/create_enrollment_url.md)
 - [Create Environment (Beta)](https://platform.claude.com/docs/en/api/beta/environments/create.md)
@@ -798,6 +810,7 @@ The full documentation is available in the following languages on https://platfo
 - [Create Workspace Member](https://platform.claude.com/docs/en/api/organization/workspaces/members/add.md)
 - [Create Workspace Member (Beta)](https://platform.claude.com/docs/en/api/beta/organization/workspaces/members/add.md)
 - [Credentials (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/credentials.md)
+- [Credentials (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials.md)
 - [Data Controls (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/providers/google/data_controls.md)
 - [Data Controls (Beta)](https://platform.claude.com/docs/en/api/beta/organization/providers/google/projects/data_controls.md)
 - [Delete a Credential (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/credentials/delete.md)
@@ -810,6 +823,8 @@ The full documentation is available in the following languages on https://platfo
 - [Delete a Telemetry Destination](https://platform.claude.com/docs/en/api/organization/telemetry_destinations/delete.md)
 - [Delete a Telemetry Destination (Beta)](https://platform.claude.com/docs/en/api/beta/organization/telemetry_destinations/delete.md)
 - [Delete a Vault (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/delete.md)
+- [Delete Bundle Credential (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/delete.md)
+- [Delete Bundle Domain (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/delete.md)
 - [Delete chat](https://platform.claude.com/docs/en/api/compliance/apps/chats/delete.md)
 - [Delete Code Artifact](https://platform.claude.com/docs/en/api/compliance/apps/code/artifacts/delete.md)
 - [Delete Connector Request Block (Beta)](https://platform.claude.com/docs/en/api/beta/organization/connector_request_blocks/delete.md)
@@ -851,6 +866,7 @@ The full documentation is available in the following languages on https://platfo
 - [Deployments (Beta)](https://platform.claude.com/docs/en/api/beta/deployments.md)
 - [Detach Bundle (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/targets/delete.md)
 - [Documents](https://platform.claude.com/docs/en/api/compliance/apps/projects/documents.md)
+- [Domains (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains.md)
 - [Download a Claude-generated file](https://platform.claude.com/docs/en/api/compliance/apps/chats/generated_files/download.md)
 - [Download artifact content](https://platform.claude.com/docs/en/api/compliance/apps/artifacts/download.md)
 - [Download Code Artifact Content](https://platform.claude.com/docs/en/api/compliance/apps/code/artifacts/download.md)
@@ -894,6 +910,8 @@ The full documentation is available in the following languages on https://platfo
 - [Get Artifact Activity (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/artifacts/list.md)
 - [Get artifact metadata](https://platform.claude.com/docs/en/api/compliance/apps/artifacts/retrieve.md)
 - [Get Bundle (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/retrieve.md)
+- [Get Bundle Credential (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/retrieve.md)
+- [Get Bundle Domain (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/retrieve.md)
 - [Get Bundle Plugins (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/plugins/retrieve.md)
 - [Get Bundle Repositories (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/repositories/retrieve.md)
 - [Get Bundle Target (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/targets/retrieve.md)
@@ -1020,6 +1038,8 @@ The full documentation is available in the following languages on https://platfo
 - [List Agents (Beta)](https://platform.claude.com/docs/en/api/beta/agents/list.md)
 - [List API Keys](https://platform.claude.com/docs/en/api/organization/api_keys/list.md)
 - [List API Keys (Beta)](https://platform.claude.com/docs/en/api/beta/organization/api_keys/list.md)
+- [List Bundle Credentials (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/list.md)
+- [List Bundle Domains (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/list.md)
 - [List Bundle Targets (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/targets/list.md)
 - [List Bundles (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/list.md)
 - [List chats](https://platform.claude.com/docs/en/api/compliance/apps/chats/list.md)
@@ -1314,6 +1334,8 @@ The full documentation is available in the following languages on https://platfo
 - [Update API Key](https://platform.claude.com/docs/en/api/organization/api_keys/update.md)
 - [Update API Key (Beta)](https://platform.claude.com/docs/en/api/beta/organization/api_keys/update.md)
 - [Update Bundle (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/update.md)
+- [Update Bundle Credential (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/update.md)
+- [Update Bundle Domain (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/update.md)
 - [Update Bundle Plugins (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/plugins/update.md)
 - [Update Bundle Repositories (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/repositories/update.md)
 - [Update Claude Code Managed Settings Configuration (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_code/managed_settings/configuration/update.md)
