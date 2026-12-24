@@ -21,17 +21,17 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
 - English (en) - 1352 pages - /docs - Content included below
-- German (Deutsch) (de) - 589 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 589 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 589 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 589 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 589 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 589 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 589 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 589 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 589 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 589 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 589 pages - /docs/id - Visit website for content
+- German (Deutsch) (de) - 590 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 590 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 590 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 590 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 590 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 590 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 590 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 590 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 590 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 590 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 590 pages - /docs/id - Visit website for content
 
 ---
 
