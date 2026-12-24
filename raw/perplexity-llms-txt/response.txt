@@ -208,6 +208,8 @@
 - [Retrieve a batch](https://docs.perplexity.ai/api-reference/batches-get.md)
 - [Cancel a batch](https://docs.perplexity.ai/api-reference/batches-cancel-post.md): Moves the batch to `cancelling`; it becomes `cancelled` once running items stop. Completed items stay in the output file and are billed. Cancelling a cancelled or cancelling batch returns it unchanged.
 - [Search the web](https://docs.perplexity.ai/api-reference/search-post.md): POST /search returns ranked web results for one query or up to five queries, with title, URL, extracted text, and dates for each result.
+- [Search images](https://docs.perplexity.ai/api-reference/search-images-post.md): POST /v1/search/images returns ranked image results for one query, with a title, URL, source, preview image, and size for each hit.
+- [Search videos](https://docs.perplexity.ai/api-reference/search-videos-post.md): POST /v1/search/videos returns ranked video results for one query, with a title, URL, source, text extract, channel, and length for each hit.
 - [Create a monitor](https://docs.perplexity.ai/api-reference/monitors-create-post.md): Create an active monitor.
 - [List monitors](https://docs.perplexity.ai/api-reference/monitors-list-get.md): List the monitors in your API organization, newest first.
 - [Retrieve a monitor](https://docs.perplexity.ai/api-reference/monitors-get.md): Read the configuration, status, next scheduled run, and last finished run of a monitor.
