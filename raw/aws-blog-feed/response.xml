@@ -5,7 +5,7 @@
 	<atom:link href="https://aws.amazon.com/blogs/machine-learning/feed/" rel="self" type="application/rss+xml"/>
 	<link>https://aws.amazon.com/blogs/machine-learning/</link>
 	<description>Official Machine Learning Blog of Amazon Web Services</description>
-	<lastBuildDate>Mon, 28 Dec 2026 18:05:17 +0000</lastBuildDate>
+	<lastBuildDate>Tue, 29 Dec 2026 16:52:04 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -13,6 +13,358 @@
 	1	</sy:updateFrequency>
 	
 	<item>
+		<title>Reuse Layer: What compounds when AI engineers leave the room</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/</link>
+		
+		<dc:creator><![CDATA[Sabine Khan]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 16:52:04 +0000</pubDate>
+				<category><![CDATA[Advanced (300)]]></category>
+		<category><![CDATA[Amazon Bedrock]]></category>
+		<category><![CDATA[Amazon Bedrock AgentCore]]></category>
+		<category><![CDATA[Technical How-to]]></category>
+		<guid isPermaLink="false">1f49902c3d3bfeaab846ce7daf8585d99b8d23a4</guid>
+
+					<description>When forward-deployed AI engineers rotate off, the prompts, pipelines, and reviews they tuned leave with them. This post lays out the architecture of a Reuse Layer, a governed catalog that ingests, enriches, and surfaces validated building blocks by intent, so both engineers and AI agents can find, trust, and reuse what already exists.</description>
+										<content:encoded>&lt;p&gt;Forward-deployed AI engineering embeds engineers and AI agents directly with customers to ship production systems in days. The appeal is straightforward: knowledge compounds across teams, and each engagement should make the next one faster for every engineer, not only the one who did the work. In practice, when engineers rotate off, most of what they learned leaves with them. The next team rebuilds a frontend, authentication, an API layer, an agent runtime, memory, observability, and a security review before writing a single line of business logic. Not because a reusable starting point didn’t exist, but because they couldn’t find it, verify it was security-reviewed, or confirm it fit their use case. AI coding agents didn’t help either. They generate code without security review or cross-project consistency. In a recent post, &lt;a href="https://aws.amazon.com/blogs/machine-learning/accelerating-generative-ai-delivery-with-reusable-assets/" target="_blank" rel="noopener"&gt;Accelerating generative AI delivery with reusable assets&lt;/a&gt;, we introduced a catalog of 23 open source building blocks that have helped companies like DoorDash and Ricoh compress delivery timelines from months to weeks. This post lays out the architecture we built, the AWS services we chose and why, and lessons learned so you can build a Reuse Layer for your own organization.&lt;/p&gt; 
+&lt;p&gt;The question isn’t whether to build AI reusable assets. It’s whether you have a system that makes them compound. How do you surface the right asset by intent, not keyword? How do you know builders are reusing what exists? How do you measure whether reuse is driving revenue? We built what we call a Reuse Layer: a governed system that ingests assets from wherever they’re built, enriches them with trust metadata like security-review status, summaries, and usage history, and makes them discoverable by intent for both human engineers and AI agents. With this approach, we can manage over 100 assets across our catalog, measure and maintain a high reuse rate, and trace the revenue influenced by each reusable asset back to the engagements that used it. Our AI-native discovery and recommendation system matches customer opportunities to the right asset with high accuracy, scored by comparing recommendations against actual assets selected by engineers. Each engagement builds on the last instead of repeating it.&lt;/p&gt; 
+&lt;h2 id="how-to-build-a-reuse-layer-the-architecture"&gt;How to build a Reuse Layer: the architecture&lt;/h2&gt; 
+&lt;p&gt;The Reuse Layer we built is a governed catalog and discovery system. It ingests assets from wherever they’re built and enriches them with trust metadata, such as security-review status, summaries, and usage history. It makes assets discoverable by intent and recommends the right asset for a given use case, while enforcing access control throughout.&lt;/p&gt; 
+&lt;p&gt;With &lt;a href="https://aws.amazon.com/servicecatalog/" target="_blank" rel="noopener"&gt;AWS Service Catalog&lt;/a&gt;, you can govern and share approved Infrastructure as Code products, and it works well when your reusable assets are products that you provision. A Reuse Layer addresses a broader set of assets, including agent frameworks, prompt libraries, and evaluation datasets, and adds discovery by intent, trust metadata, and access for AI agents. You can still use AWS Service Catalog to provision the IaC assets that your Reuse Layer recommends.&lt;/p&gt; 
+&lt;p&gt;The architecture has four layers, each with a distinct job. Authorization is enforced in the API, not by a model.&lt;/p&gt; 
+&lt;p&gt;The following diagram shows the Reuse Layer architecture as a left-to-right flow across four layers, with a feedback loop that returns usage data to the catalog.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-1-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-1-1.png" alt="Architecture diagram of the Reuse Layer: four layers (Sources and ingestion, Intelligence, Discovery and recommendation, Access and consumption) flow left to right, with a dashed usage and outcomes feedback path from Access and consumption back to Intelligence." width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 1: The Reuse Layer architecture&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;In the diagram, assets move from left to right through four layers. In the Sources and Ingestion layer, repositories, code artifacts, and registries flow through an Ingestion Pipeline into a Metadata store. In the Intelligence layer, the catalog adds summarization, embeddings and vectors, and classification and tagging. In the Discovery and Recommendation layer, hybrid retrieval combines BM25 keyword search, approximate nearest neighbor (ANN) search, and filters. Ranking and scoring then weigh relevance, freshness, and security, and asset understanding lets builders examine a recommendation in detail. In the Access and Consumption layer, a Catalog UI, an API, Model Context Protocol (MCP) servers, and agent skills pass through an authorization step before they serve engineers, reviewers, and AI agents. A dashed Feedback Path returns usage, outcome, and adoption data from the Access and Consumption layer to classification and tagging.&lt;/p&gt; 
+&lt;h3 id="sources-ingestion-and-the-metadata-foundation"&gt;Sources, ingestion, and the metadata foundation&lt;/h3&gt; 
+&lt;p&gt;The system ingests assets from internal and external open source repositories. The system ingests additional metadata from CRMs, wikis, internal catalogs, Sales Playbooks, customer references and engagements to provide full context to both builders and agents. A scheduled Ingestion Pipeline using Amazon EventBridge, AWS Step Functions, and AWS Lambda pulls from each source, normalizes records, and lands them in the catalog. Ingestion should be lightweight and decoupled, so a slow source doesn’t block the rest.&lt;/p&gt; 
+&lt;p&gt;The Metadata Foundation uses polyglot storage. Amazon DynamoDB holds core asset records with flexible schemas. Amazon Simple Storage Service (Amazon S3) holds larger artifacts, such as readmes, diagrams, and deployment packages. Amazon OpenSearch Service handles faceted queries over asset metadata. Event-driven enrichment using Amazon Simple Queue Service (Amazon SQS) and Lambda handles scoring and summarization asynchronously, so writes are not blocked on a model call.&lt;/p&gt; 
+&lt;h3 id="intelligence-layer"&gt;Intelligence layer&lt;/h3&gt; 
+&lt;p&gt;This layer makes the catalog understand what it holds. It has three jobs:&lt;/p&gt; 
+&lt;h4 id="summarization"&gt;Summarization&lt;/h4&gt; 
+&lt;p&gt;Amazon Bedrock generates natural-language summaries through multi-pass processing: file level to module level to asset level, with structured metadata extraction covering tech stacks, design patterns, and dependency graphs alongside prose summaries.&lt;/p&gt; 
+&lt;h4 id="semantic-embeddings"&gt;Semantic embeddings&lt;/h4&gt; 
+&lt;p&gt;Foundation model embeddings go into a Vector Store (Amazon Bedrock Knowledge Bases, Amazon OpenSearch Serverless, or Amazon Aurora pgvector). This makes assets findable by intent, such as “a conversational agent with memory and a secure frontend,” not only by keyword. With chunk-level embeddings and hierarchical retrieval, you can find the right asset and then the right part of it.&lt;/p&gt; 
+&lt;h4 id="classification"&gt;Classification&lt;/h4&gt; 
+&lt;p&gt;Automated tagging assigns assets to taxonomies by domain, pattern, and maturity. Amazon Comprehend handles entity extraction. Amazon Bedrock-powered classifiers cover domain-specific taxonomies.&lt;/p&gt; 
+&lt;p&gt;All three feed back into the metadata layer, enriching records continuously.&lt;/p&gt; 
+&lt;p&gt;Model availability and AWS Region support vary. Before you choose models for summarization, embeddings, and classification, check the Amazon Bedrock documentation to confirm which models are available in your Region.&lt;/p&gt; 
+&lt;h3 id="discovery-and-recommendation-including-asset-understanding-and-detailed-examination"&gt;Discovery and recommendation, including asset understanding and detailed examination&lt;/h3&gt; 
+&lt;p&gt;This layer answers the question every builder has: “What’s the best validated starting point for the thing I’m about to build?”&lt;/p&gt; 
+&lt;p&gt;The following diagram shows the AWS services that power intent-based asset discovery.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-2-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-2-1.png" alt="Discovery engine architecture: clients authenticate through Amazon Cognito to Amazon API Gateway and AWS Lambda, which reach an Amazon Bedrock AgentCore tier running an Advisor Agent that calls search tools backed by Amazon Kendra and Amazon Bedrock Knowledge Bases, fed by an ingestion pipeline of Amazon S3, Amazon EventBridge, AWS Lambda, and Amazon DynamoDB." width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 2: Building the discovery engine: AWS services that power intent-based asset discovery&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;In the diagram, clients (a web app, CLI, IDE, MCP, and chat) authenticate through Amazon Cognito and reach Amazon API Gateway and AWS Lambda. Requests then reach an AgentCore intelligence and discovery tier. In this tier, an Advisor Agent built with Strands Agents runs on AgentCore runtime. The agent works with AgentCore memory, Amazon Bedrock Guardrails, and Amazon Bedrock model inference, specifically Anthropic’s Claude Sonnet and Amazon Nova Lite. It also calls agent tools for asset search, knowledge base search, document search, marketplace, and MCP. AgentCore runtime and AgentCore memory are capabilities of Amazon Bedrock AgentCore. The tools query Amazon Kendra for lexical search and Amazon Bedrock Knowledge Bases for semantic retrieval, which uses Amazon Titan Text Embeddings V2. Both draw on an ingestion and enrichment pipeline. In that pipeline, sources land in Amazon S3, Amazon EventBridge triggers a Lambda function that enriches and summarizes each asset, and the results land in Amazon DynamoDB as asset metadata.&lt;/p&gt; 
+&lt;h4 id="retrieval"&gt;Retrieval&lt;/h4&gt; 
+&lt;p&gt;Hybrid retrieval combines lexical search, semantic vector search, and structured filters. In the architecture in Figure 2, Amazon Bedrock Knowledge Bases provides hybrid retrieval, combining lexical and semantic search natively. If you prefer to manage your own search index, you can use BM25 keyword search and approximate nearest neighbor (ANN) search in Amazon OpenSearch Service instead. Amazon Bedrock runs two parallel searches on your query and merges their results based on score and ranking before sending the top chunks to the model.&lt;/p&gt; 
+&lt;h4 id="ranking"&gt;Ranking&lt;/h4&gt; 
+&lt;p&gt;A Scoring Function combines semantic relevance, freshness, security posture, reuse count, and outcome data. Start with weighted scoring and evolve toward learned-to-rank Amazon Personalize or Amazon SageMaker as usage data accumulates. Ranking should be transparent because builders need to understand why the Reuse Layer recommended an asset.&lt;/p&gt; 
+&lt;h4 id="recommendation"&gt;Recommendation&lt;/h4&gt; 
+&lt;p&gt;The system proactively recommends assets when a builder starts an engagement, or a coding agent begins scaffolding. An Advisor Agent, built with Strands Agents and running on AgentCore runtime, orchestrates a multi-step workflow. It parses intent, retrieves candidates, compares them against requirements, and returns a ranked shortlist with explanations.&lt;/p&gt; 
+&lt;h4 id="asset-understanding-and-detailed-examination"&gt;Asset understanding and detailed examination&lt;/h4&gt; 
+&lt;p&gt;A recommendation is only useful if the builder can interrogate what’s being recommended. This means a system that reads an entire codebase and its project artifacts, builds a structured index, and answers natural-language questions grounded in actual code. It handles multi-file reasoning, detects drift between documentation and actual implementation, and serves both technical and non-technical users.&lt;/p&gt; 
+&lt;h3 id="access-consumption-and-the-trust-boundary"&gt;Access, consumption, and the trust boundary&lt;/h3&gt; 
+&lt;p&gt;A React Catalog UI (Amazon CloudFront and Amazon S3) and an API (Amazon API Gateway and Lambda) serve both people and AI agents. See Figure 3. The API enforces authorization through Amazon Cognito and SigV4. The model does not decide access.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-3-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-3-1.png" alt="Screenshot of the intelligent advisor interface interpreting a user’s request and recommending matching reusable assets from the catalog." width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 3: Example of an intelligent advisor that understands your needs and connects you with reusable assets. Our open source asset links: FAST and Agentic Chatbot&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;Three properties separate a Reuse Layer from a shared drive:&lt;/p&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;The catalog is machine-readable. Agents query it the same way people browse it. If it isn’t queryable by agents, they regenerate scaffolding each time, which defeats the purpose.&lt;/li&gt; 
+ &lt;li&gt;Governance is baked in, not bolted on. Security-review status, test coverage, and compliance certifications are first-class metadata. A builder decides in seconds whether an asset is ready to use.&lt;/li&gt; 
+ &lt;li&gt;A feedback loop keeps it alive. Usage and outcomes flow back into ranking. Frequently reused assets surface first. Stale assets drop naturally. Without this, the catalog decays into a graveyard of links.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;h3 id="responsible-ai-considerations"&gt;Responsible AI considerations&lt;/h3&gt; 
+&lt;p&gt;The Reuse Layer uses generative AI to summarize, classify, and recommend assets, so apply responsible AI practices to those components from the start.&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;Evaluate before you trust. Test summaries, classifications, and recommendations against a labeled sample of your own assets and repeat the evaluation when you change models or prompts.&lt;/li&gt; 
+ &lt;li&gt;Apply guardrails from the beginning. Use Amazon Bedrock Guardrails on the Advisor Agent’s inputs and outputs to filter harmful content and help protect sensitive information.&lt;/li&gt; 
+ &lt;li&gt;Keep people in the loop. Treat model-generated summaries and tags as advisory. Have a human reviewer set security-review status instead of deriving it from model output and show builders how each recommendation was ranked so they can verify it.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;h2 id="how-the-reuse-layer-works-in-practice"&gt;How the Reuse Layer works in practice&lt;/h2&gt; 
+&lt;p&gt;Here is how the Reuse Layer works in practice across engagements.&lt;/p&gt; 
+&lt;h3 id="finding-the-right-starting-point"&gt;Finding the right starting point&lt;/h3&gt; 
+&lt;p&gt;When one of our engineers starts a new engagement that needs a production agent with a secure frontend, authentication, memory, and tool access, they query the Reuse Layer. The discovery layer returns the best match, an asset like &lt;a href="https://github.com/awslabs/fullstack-solution-template-for-agentcore" target="_blank" rel="noopener"&gt;FAST (Full Stack AgentCore Solution Template).&lt;/a&gt; FAST is a security-reviewed baseline with a React frontend, Amazon Cognito authentication, AgentCore runtime, AgentCore memory, AgentCore Gateway (a capability of Amazon Bedrock AgentCore), and AWS Cloud Development Kit (AWS CDK) and Terraform deployment.&lt;/p&gt; 
+&lt;h3 id="understanding-before-building"&gt;Understanding before building&lt;/h3&gt; 
+&lt;p&gt;The engineer starts a detailed examination of the asset. Within minutes, they query the CDK stacks, Cognito config, and Cedar policies. “How does frontend auth connect to the AgentCore Gateway?” is answered with file paths and line references. The security reviewer asks, “What IAM permissions does this template grant?” in a browser, with no terminal needed. The team understands the asset before writing custom code.&lt;/p&gt; 
+&lt;h3 id="the-reuse-payoff"&gt;The reuse payoff&lt;/h3&gt; 
+&lt;p&gt;The engineer deploys the baseline and writes only the engagement-specific logic. Customer-specific code stays with the customer. What flows back into the catalog are improvements to the shared foundation: bug fixes, security patches, and hardened configurations that are not tied to any single customer’s data or business logic. When the next engineer on a different engagement queries the Reuse Layer, they get a template that reflects every upstream improvement, same runtime, same auth, same deployment pattern, but more proven in production. With the Reuse Layer tracking reuse and outcomes, every deployment makes the next one faster.&lt;/p&gt; 
+&lt;h3 id="the-assets-that-compound"&gt;The assets that compound&lt;/h3&gt; 
+&lt;p&gt;The Reuse Layer’s value shows up when the same building block drives results across multiple engagements. The GenAI IDP Accelerator is one example. It provides serverless document processing with Amazon Textract OCR, Amazon Bedrock classification and extraction, and human-in-the-loop review. Five different customers built production systems on the same accelerator, each with different document types and business logic, but the same security-reviewed foundation to start with, hardened with learnings from each engagement along the way:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/how-ricoh-built-a-scalable-intelligent-document-processing-solution-on-aws/" target="_blank" rel="noopener"&gt;Ricoh&lt;/a&gt; built a scalable intelligent document processing solution.&lt;/li&gt; 
+ &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/how-myriad-genetics-achieved-fast-accurate-and-cost-efficient-document-processing-using-the-aws-open-source-generative-ai-intelligent-document-processing-accelerator/" target="_blank" rel="noopener"&gt;Myriad Genetics&lt;/a&gt; achieved fast, accurate, and cost-efficient document processing.&lt;/li&gt; 
+ &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/how-associa-transforms-document-classification-with-the-genai-idp-accelerator-and-amazon-bedrock/" target="_blank" rel="noopener"&gt;Associa&lt;/a&gt; transformed document classification.&lt;/li&gt; 
+ &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/machine-learning/built-technologies-builds-an-ai-powered-document-intelligence-solution-on-aws-to-power-agents-across-real-estate-finance/" target="_blank" rel="noopener"&gt;Built Technologies&lt;/a&gt; built an AI-powered document intelligence solution across real estate finance.&lt;/li&gt; 
+ &lt;li&gt;&lt;a href="https://aws.amazon.com/blogs/industries/how-wellrithms-achieved-30-times-faster-bill-processing-with-aws/" target="_blank" rel="noopener"&gt;WellRithms&lt;/a&gt; achieved 30 times faster bill processing.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;That is one asset, five engagements having the same building blocks. Without a shared starting point, each team would have rebuilt the same document processing infrastructure independently. The same pattern repeats across our catalog with assets like FAST (Full Stack AgentCore Solution Template), Agentic Chatbot Accelerator, AgentCore Deep Research, and IRIS (Indexed Repository Intelligence System), each described earlier in this post or in detail in our related post: &lt;a href="https://aws.amazon.com/blogs/machine-learning/accelerating-generative-ai-delivery-with-reusable-assets/" target="_blank" rel="noopener"&gt;Accelerating generative AI delivery with reusable assets&lt;/a&gt;.&lt;/p&gt; 
+&lt;p&gt;These assets are built on Amazon Bedrock AgentCore, a service to build, connect, and optimize agents at scale.&lt;/p&gt; 
+&lt;h2 id="lessons-learned"&gt;Lessons learned&lt;/h2&gt; 
+&lt;p&gt;Building the Reuse Layer for our own teams taught us three things.&lt;/p&gt; 
+&lt;p&gt;First, trust metadata matters more than search quality. Builders’ first question was whether an asset had been security-reviewed and deployed in production, not how well it matched their query. Until we made security-review status, deployment history, and maintenance state visible on every asset, adoption stayed flat regardless of how good discovery was.&lt;/p&gt; 
+&lt;p&gt;Second, centralizing model configuration paid off early. By abstracting model selection into configuration, we can change summarization or embedding models with a configuration change instead of a code change. When a new foundation model launches on Amazon Bedrock, we evaluate and swap it without redeploying the pipeline.&lt;/p&gt; 
+&lt;p&gt;Third, AI coding agents only reuse validated assets when the catalog is exposed to them. Agents that can’t query the catalog regenerate scaffolding from scratch every time. Exposing the catalog through MCP servers with the same authorization as the API made reuse automatic instead of optional.&lt;/p&gt; 
+&lt;h3 id="how-to-get-started"&gt;How to get started&lt;/h3&gt; 
+&lt;p&gt;To get started building your own reusable asset solution, we recommend building it up in the same four phases we used when building ours. Each phase delivers value on its own, so you can start small and add capability as your catalog grows.&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Phase 1:&lt;/strong&gt; Catalog Foundation – Get your assets into a single searchable registry with consistent metadata: what it does, who built it, last updated, security-reviewed or not. This alone was the single highest-impact change we made. Most rebuilds happened not because an asset didn’t exist, but because no one could find it.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Phase 2:&lt;/strong&gt; Intelligence and Discovery – Add summarization, embedding, hybrid retrieval, and classification. Assets become findable by intent, not only keyword. Build the ranking function so the catalog recommends, not only lists.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Phase 3:&lt;/strong&gt; Deep Understanding and Feedback – Add detailed asset examination (modeled after IRIS) and close the feedback loop by feeding usage and outcomes back into ranking. The catalog gets smarter with every engagement.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Phase 4:&lt;/strong&gt; Agent-native Consumption – Make the catalog machine-readable from ingestion to consumption. AI coding agents query, evaluate, and scaffold on validated assets programmatically through MCP servers or agent skills.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
+&lt;p&gt;Having reusable assets across an organization changes the economics of generative AI delivery. But assets alone don’t compound. They need a system that makes them discoverable, trustworthy, and measurable. A Reuse Layer provides that system: a governed catalog that ingests assets from wherever they’re built, enriches them with trust metadata, surfaces the right one by intent, and tracks whether reuse is actually driving outcomes.&lt;/p&gt; 
+&lt;p&gt;With this approach, we can manage assets across our catalog, measure and maintain a high reuse rate, and trace the revenue influenced by each reusable asset back to the engagements that used it. Our AI-native discovery and recommendation system matches customer opportunities to the right asset with high accuracy, scored by comparing recommendations against actual assets selected by engineers. Each engagement builds on the last instead of repeating it.&lt;/p&gt; 
+&lt;p&gt;To get started, explore the open source building blocks in our related post: &lt;a href="https://aws.amazon.com/blogs/machine-learning/accelerating-generative-ai-delivery-with-reusable-assets/" target="_blank" rel="noopener"&gt;Accelerating generative AI delivery with reusable assets&lt;/a&gt;.&lt;/p&gt; 
+&lt;p&gt;Starting from a shared, security-reviewed foundation that both people and agents can build on lets each engagement build on the last instead of repeating it.&lt;/p&gt; 
+&lt;p&gt;For expert assistance, reach out to the &lt;a href="https://aws.amazon.com/ai/generative-ai/innovation-center/" target="_blank" rel="noopener"&gt;AWS Generative AI Innovation Center&lt;/a&gt;.&lt;/p&gt; 
+&lt;p&gt;&amp;nbsp;&lt;/p&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the authors&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-4-1.jpg" alt="Sabine Khan" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Sabine Khan&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Sabine is a global tech lead for Generative AI Reusable Assets and Asset Governance in the AWS Frontier AI Engineering &amp;amp; Services. She supports AWS customers in scaling their generative AI strategies by delivering production-ready AI systems and driving agentic AI projects from concept to deployment. With over 20 years of experience in technology innovation, machine learning, and computer vision, she bridges advanced research with enterprise-grade production systems. Before AWS, she led cross-functional engineering organizations and large-scale digital transformation initiatives across Houston’s energy sector. Sabine holds a Master’s in Geoscience and an MBA in Information Technology.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-5-1.jpg" alt="Harshit Kumar Gupta" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Harshit Kumar Gupta&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Harshit Gupta is a Machine Learning Engineer at Amazon with more than 11 years of experience in machine learning, natural language processing, and generative AI. His work focuses on agentic and responsible AI systems, and on turning advanced research into production solutions. Harshit designed and led the development of the Reusable Asset Discovery System. The system helps AWS practitioners and customers find proven solutions and apply recent research to real-world problems at scale. Before AWS, Harshit built predictive analytics and machine learning solutions at CognitiveScale, Intel Security (McAfee), and Cadence Design Systems. Harshit is a Senior Member of IEEE and holds a Master of Technology from the Indian Institute of Technology (IIT) Delhi.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/16/ML-22059-6-1.jpg" alt="Sanchita Basak" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Sanchita Basak&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Sanchita is a Data Scientist with AWS Frontier AI Engineering and Services. She works on physical AI and agentic systems and helps turn advanced AI into real-world impact. She has spent several years building machine learning systems for natural language processing, predictive analytics, and forecasting. Her focus is translating AI research into production systems that solve real business problems, helping enterprises adopt ML solutions that drive operational efficiency and strategic outcomes. Her peer-reviewed research has appeared in international journals and conferences and has won best paper awards. Sanchita holds Master’s degrees from Vanderbilt University and the Indian Institute of Technology (IIT) Kharagpur.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>No human, no browser, no problem: governed model access with Amazon Bedrock AgentCore</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/</link>
+		
+		<dc:creator><![CDATA[Roger Thant]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 16:50:05 +0000</pubDate>
+				<category><![CDATA[Advanced (300)]]></category>
+		<category><![CDATA[Amazon Bedrock]]></category>
+		<category><![CDATA[Amazon Bedrock AgentCore]]></category>
+		<category><![CDATA[Technical How-to]]></category>
+		<guid isPermaLink="false">907b5b344824c3998f5f8f64a1fc9e72213679da</guid>
+
+					<description>Coding agents increasingly run unattended, with no human present to complete a browser sign-in. This post shows how to give each agent its own short-lived, revocable machine identity and governed access to models through Amazon Bedrock AgentCore gateway inference targets, using the OAuth 2.0 client credentials grant.</description>
+										<content:encoded>&lt;p&gt;Coding agents have moved beyond the developer’s laptop. Today they also run unattended in remote environments: inside autonomous agentic software factories, in continuous integration (CI) pipelines, or in response to a ticket or a failing test. The related post &lt;a href="https://aws.amazon.com/blogs/machine-learning/its-safe-to-close-your-laptop-now-hosting-coding-agents-on-amazon-bedrock-agentcore/" target="_blank" rel="noopener"&gt;Hosting coding agents on Amazon Bedrock AgentCore&lt;/a&gt; shows how to give these agents a safe place to run. This post covers the other half: how they get governed access to the models that power them through &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-targets-inference.html" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore gateway inference targets&lt;/a&gt;.&lt;/p&gt; 
+&lt;p&gt;Large enterprises often route model traffic through a central large language model (LLM) gateway that authenticates every caller against the enterprise identity provider (IdP). This includes model calls from coding agents. Among other things, this gives the operations team one place to observe and control usage, for example cost control, access control, or auditing.&lt;/p&gt; 
+&lt;p&gt;When an agent runs unattended, for example in a CI pipeline that applies the fix from a newly published security advisory, or in a workflow that processes incoming data records, it needs its own machine identity, separate from the identity of any human who might invoke it. Nothing in the flow and in the connection with the LLM gateway can depend on an interactive, browser-based sign-in, because no one is there to complete it.&lt;/p&gt; 
+&lt;p&gt;The solution is to give the agent its own identity using the &lt;a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4" target="_blank" rel="noopener"&gt;OAuth 2.0 client credentials grant&lt;/a&gt;, a widely used machine-to-machine (M2M) flow. You register each agent, or class of agents, as an OAuth client in your IdP. An agent exchanges its client ID and secret for a short-lived JSON Web Token (JWT). This gives you four properties that matter for unattended agents:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;No human in the loop.&lt;/strong&gt; The token exchange is a single HTTPS call, so an agent can authenticate the moment its session starts.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;One identity plane.&lt;/strong&gt; The agent’s identity lives in the same IdP as the rest of your workloads (for example Okta, Ping Identity, or Amazon Cognito), so audit, scopes, and revocation stay in one system.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;No AWS credential for model access in the agent.&lt;/strong&gt; In this design, you grant Amazon Bedrock access only to the gateway’s AWS Identity and Access Management (IAM) role. The agent authenticates to the gateway with a short-lived token and has no Amazon Bedrock permissions of its own.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Small, revocable scope.&lt;/strong&gt; If an agent environment is experiencing inadvertent access, the exposure is one OAuth client. You disable it at the IdP without touching IAM, and tokens already issued expire within their short lifetime.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;In this post, we show how to implement this pattern with Amazon Bedrock AgentCore, a platform to build, connect, and optimize agents at scale, with any framework or model. Its &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-targets-inference.html" target="_blank" rel="noopener"&gt;Gateway inference targets&lt;/a&gt; act as a managed LLM gateway with no software for you to operate. The pattern isn’t tied to AgentCore gateway. If you already run a central LLM gateway, your agents can use the same client credentials flow with it, as long as it validates tokens from your IdP and serves an API that Claude Code supports (see &lt;a href="https://code.claude.com/docs/en/llm-gateway-connect" target="_blank" rel="noopener"&gt;Connect Claude Code to an LLM gateway&lt;/a&gt;). We walk through a deployable sample from the Amazon Bedrock AgentCore samples repository, &lt;a href="https://github.com/awslabs/agentcore-samples/tree/main/01-features/02-host-your-agent/01-runtime/04-coding-agents/07-claude-code-with-gateway-inference-targets" target="_blank" rel="noopener"&gt;Claude Code with Gateway inference targets&lt;/a&gt;. It runs &lt;a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener"&gt;Claude Code&lt;/a&gt; headless on &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html" target="_blank" rel="noopener"&gt;AgentCore runtime&lt;/a&gt; and sends its model requests through AgentCore gateway.&lt;/p&gt; 
+&lt;h2 id="solution-overview"&gt;Solution overview&lt;/h2&gt; 
+&lt;p&gt;AgentCore gateway validates the agent’s JWT with a custom JWT authorizer pointed at your IdP. An inference target that uses the &lt;code&gt;bedrock-mantle&lt;/code&gt; connector then forwards the request to Amazon Bedrock, signed with the gateway’s IAM role. The gateway serves the Anthropic Messages API, so you can configure Claude Code to use it as an Anthropic-compatible endpoint.&lt;/p&gt; 
+&lt;div id="attachment_148239" style="width: 1914px" class="wp-caption alignnone"&gt;
+ &lt;img aria-describedby="caption-attachment-148239" loading="lazy" class="size-full wp-image-148239" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-21862-figure1.png" alt="" width="1904" height="884"&gt;
+ &lt;p id="caption-attachment-148239" class="wp-caption-text"&gt;Figure 1: Request flow from Claude Code on AgentCore runtime through AgentCore gateway to Amazon Bedrock.&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;The flow is:&lt;/p&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;On each invocation, the agent asks &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html" target="_blank" rel="noopener"&gt;AgentCore identity&lt;/a&gt; for a short-lived JWT. AgentCore identity holds the OAuth client credentials and runs the client credentials grant against your IdP, so you don’t need to pass the client secret to the agent code. No user or browser is involved.&lt;/li&gt; 
+ &lt;li&gt;Claude Code sends each request to the gateway with the JWT in the &lt;code&gt;Authorization: Bearer&lt;/code&gt; header.&lt;/li&gt; 
+ &lt;li&gt;The gateway validates the token’s signature, client, and scope, then calls Amazon Bedrock with its own IAM role.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;p&gt;Through the gateway, you can use the model capabilities that agentic coding commonly depends on: prompt caching, extended thinking, image input, and tool use. The sample includes a script that you can run to check each of them for the models you choose.&lt;/p&gt; 
+&lt;h2 id="prerequisites"&gt;Prerequisites&lt;/h2&gt; 
+&lt;p&gt;To deploy the sample, you need:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;An &lt;a href="https://docs.aws.amazon.com/accounts/latest/reference/getting-started.html" target="_blank" rel="noopener"&gt;AWS account&lt;/a&gt; with access to &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-get-started-cli.html" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore&lt;/a&gt; and the &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html" target="_blank" rel="noopener"&gt;Claude models&lt;/a&gt; you plan to use, in your Region (see &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html" target="_blank" rel="noopener"&gt;Regional availability by models&lt;/a&gt;)&lt;/li&gt; 
+ &lt;li&gt;The &lt;a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html" target="_blank" rel="noopener"&gt;AWS Command Line Interface (AWS CLI)&lt;/a&gt; configured with credentials&lt;/li&gt; 
+ &lt;li&gt;Python 3.10 or later, and a version of &lt;code&gt;boto3&lt;/code&gt; recent enough to support inference gateway targets (&lt;code&gt;pip install --upgrade boto3&lt;/code&gt;)&lt;/li&gt; 
+ &lt;li&gt;Docker with &lt;code&gt;buildx&lt;/code&gt; and support for building &lt;code&gt;linux/arm64&lt;/code&gt; images, which AgentCore runtime requires (included in Docker Desktop and ARM64 hosts. On x86_64 Linux, install QEMU emulation first)&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;The sample uses &lt;a href="https://aws.amazon.com/cognito/" target="_blank" rel="noopener"&gt;Amazon Cognito&lt;/a&gt; as the IdP so it runs in a single account. To use your enterprise IdP instead, point the authorizer at its OpenID Connect discovery URL.&lt;/p&gt; 
+&lt;h2 id="walkthrough"&gt;Walkthrough&lt;/h2&gt; 
+&lt;p&gt;The full code is in the sample &lt;a href="https://github.com/awslabs/agentcore-samples/tree/main/01-features/02-host-your-agent/01-runtime/04-coding-agents/07-claude-code-with-gateway-inference-targets" target="_blank" rel="noopener"&gt;Claude Code with Gateway inference targets&lt;/a&gt;. Clone the repository and change into the sample directory:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;git clone https://github.com/awslabs/agentcore-samples.git
+cd agentcore-samples/01-features/02-host-your-agent/01-runtime/04-coding-agents/07-claude-code-with-gateway-inference-targets&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;h3 id="step-1-provision-the-gateway"&gt;Step 1: Provision the gateway&lt;/h3&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;python setup.py --region us-east-1&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;The script creates the following resources and records each ID in &lt;code&gt;.provision-state.json&lt;/code&gt; as it goes, so if a run stops midway, you can resume it or clean it up:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;A Cognito user pool with a resource server that defines the &lt;code&gt;bedrock-gateway/invoke&lt;/code&gt; scope.&lt;/li&gt; 
+ &lt;li&gt;An app client restricted to the &lt;code&gt;client_credentials&lt;/code&gt; grant, which is the agent’s identity.&lt;/li&gt; 
+ &lt;li&gt;An IAM role for the gateway, trusted by &lt;code&gt;bedrock-agentcore.amazonaws.com&lt;/code&gt;&lt;/li&gt; 
+ &lt;li&gt;The gateway, with a custom JWT authorizer.&lt;/li&gt; 
+ &lt;li&gt;One inference target named &lt;code&gt;mantle&lt;/code&gt;, using the &lt;code&gt;bedrock-mantle&lt;/code&gt; connector.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;The authorizer accepts only tokens issued to the agent’s client that carry the expected scope:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-python"&gt;gw = agc.create_gateway(
+    name=f"{prefix}-gateway",
+    roleArn=role["Arn"],
+    authorizerType="CUSTOM_JWT",
+    authorizerConfiguration={
+        "customJWTAuthorizer": {
+            "discoveryUrl": discovery_url,
+            "allowedClients": [client_id],
+            "allowedScopes": [scope],
+        }
+    },
+)&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;The inference target needs no provider secret. The connector handles model discovery and model ID translation, and the gateway authenticates to Amazon Bedrock with its own role:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-python"&gt;agc.create_gateway_target(
+    gatewayIdentifier=gateway_id,
+    name="mantle",
+    targetConfiguration={
+        "inference": {"connector": {"source": {"connectorId": "bedrock-mantle"}}}
+    },
+    credentialProviderConfigurations=[
+        {"credentialProviderType": "GATEWAY_IAM_ROLE"}
+    ],
+)&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;The script grants the gateway role two actions, &lt;code&gt;bedrock-mantle:ListModels&lt;/code&gt; and &lt;code&gt;bedrock-mantle:CreateInference&lt;/code&gt;. &lt;code&gt;bedrock-mantle&lt;/code&gt; is its own IAM namespace and isn’t covered by &lt;code&gt;bedrock:*&lt;/code&gt;. Without &lt;code&gt;ListModels&lt;/code&gt;, target creation succeeds, but the target then fails during model discovery.&lt;/p&gt; 
+&lt;h3 id="step-2-verify-model-capabilities-through-the-gateway"&gt;Step 2: Verify model capabilities through the gateway&lt;/h3&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;python verify.py&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;The script mints a token and sends real Messages API requests through the gateway. It checks response signals rather than HTTP status codes:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Prompt caching:&lt;/strong&gt; the first call reports &lt;code&gt;cache_creation_input_tokens &amp;gt; 0&lt;/code&gt;, and an identical second call reports &lt;code&gt;cache_read_input_tokens &amp;gt; 0&lt;/code&gt;.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Extended thinking:&lt;/strong&gt; the response reports nonzero thinking tokens.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Image input:&lt;/strong&gt; the model names the color of an embedded PNG.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Tool use:&lt;/strong&gt; given a tool definition, the model answers with a &lt;code&gt;tool_use&lt;/code&gt; block.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;This step needs only the gateway and costs roughly six model calls. For a model without &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html" target="_blank" rel="noopener"&gt;adaptive thinking&lt;/a&gt;, pass &lt;code&gt;--thinking-form enabled&lt;/code&gt;.&lt;/p&gt; 
+&lt;h3 id="step-3-deploy-the-agent"&gt;Step 3: Deploy the agent&lt;/h3&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;python deploy.py --region us-east-1&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;The script builds the ARM64 container image, pushes it to a new &lt;a href="https://aws.amazon.com/ecr/" target="_blank" rel="noopener"&gt;Amazon Elastic Container Registry (Amazon ECR) repository&lt;/a&gt;, and creates the AgentCore runtime. It also creates:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;An AgentCore identity OAuth2 credential provider that holds the OAuth client credentials. The script passes only the provider’s name to the container as an environment variable, because anyone with &lt;code&gt;bedrock-agentcore:GetAgentRuntime&lt;/code&gt; permission can read the runtime’s environment variables.&lt;/li&gt; 
+ &lt;li&gt;An execution role that can get tokens from that one provider, pull from the sample’s repository, and write to AgentCore runtime’s log groups under &lt;code&gt;/aws/bedrock-agentcore/runtimes/*&lt;/code&gt;. It has no Amazon Bedrock permissions.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;AgentCore identity stores the client secret in &lt;a href="https://aws.amazon.com/secrets-manager/" target="_blank" rel="noopener"&gt;AWS Secrets Manager&lt;/a&gt; and reads it with the agent’s role, so the role keeps &lt;code&gt;secretsmanager:GetSecretValue&lt;/code&gt; on that one secret. An &lt;code&gt;aws:CalledVia&lt;/code&gt; condition allows that read only when the request comes through AgentCore, which helps prevent code running in the container, such as a Bash tool call, from reading the secret directly.&lt;/p&gt; 
+&lt;p&gt;Inside the container, a small HTTP server implements the AgentCore runtime contract. On each invocation, it gets a fresh token from AgentCore identity and runs Claude Code headless:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-python"&gt;def run_claude(prompt: str, workload_token: str) -&amp;gt; tuple[bool, str]:
+    env = dict(os.environ)
+    env["ANTHROPIC_AUTH_TOKEN"] = mint_token(workload_token)  # AgentCore Identity, M2M
+    env["CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS"] = "1"
+    proc = subprocess.run(
+        ["claude", "-p", prompt, "--allowedTools", "Read,Write,Bash"],
+        cwd=WORKSPACE, env=env, capture_output=True, text=True, timeout=1800,
+    )
+    ...&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;Claude Code needs three settings to work with the gateway:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;code&gt;ANTHROPIC_BASE_URL&lt;/code&gt; is the gateway’s inference endpoint, in the form &lt;code&gt;https://&amp;lt;gateway-id&amp;gt;.gateway.bedrock-agentcore.&amp;lt;region&amp;gt;.amazonaws.com/inference&lt;/code&gt;. The gateway serves the Anthropic Messages API, so Claude Code uses its Anthropic-compatible mode rather than its Amazon Bedrock mode.&lt;/li&gt; 
+ &lt;li&gt;&lt;code&gt;ANTHROPIC_AUTH_TOKEN&lt;/code&gt; carries the minted JWT, which Claude Code sends as &lt;code&gt;Authorization: Bearer&lt;/code&gt;. Don’t use &lt;code&gt;apiKeyHelper&lt;/code&gt;: it sends the credential in both &lt;code&gt;Authorization&lt;/code&gt; and &lt;code&gt;x-api-key&lt;/code&gt;, and the gateway rejects that request with a 401.&lt;/li&gt; 
+ &lt;li&gt;&lt;code&gt;CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1&lt;/code&gt; stops Claude Code from sending experimental &lt;code&gt;anthropic-beta&lt;/code&gt; flags that Amazon Bedrock rejects with &lt;code&gt;400 invalid beta flag&lt;/code&gt;. Tool use, caching, and streaming are unaffected.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;Models are addressed with target-qualified IDs, where the part before the slash names the gateway target. The sample sets &lt;code&gt;ANTHROPIC_MODEL&lt;/code&gt; to &lt;code&gt;mantle/anthropic.claude-sonnet-5&lt;/code&gt; and &lt;code&gt;ANTHROPIC_DEFAULT_HAIKU_MODEL&lt;/code&gt; to &lt;code&gt;mantle/anthropic.claude-haiku-4-5&lt;/code&gt; in &lt;code&gt;deploy.py&lt;/code&gt;. Check that both models are available on the &lt;code&gt;bedrock-mantle&lt;/code&gt; endpoint in your Region. See &lt;a href="https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html" target="_blank" rel="noopener"&gt;Regional availability by models&lt;/a&gt;.&lt;/p&gt; 
+&lt;h3 id="step-4-invoke-the-agent"&gt;Step 4: Invoke the agent&lt;/h3&gt; 
+&lt;p&gt;Start with a connectivity check:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;python invoke.py 'Reply with exactly the word: ok'&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;&lt;code&gt;invoke.py&lt;/code&gt; passes your IAM ARN as &lt;code&gt;runtimeUserId&lt;/code&gt;, because AgentCore runtime gives the agent a workload access token only when the call names a user. Your IAM identity needs &lt;code&gt;bedrock-agentcore:InvokeAgentRuntimeForUser&lt;/code&gt; as well as &lt;code&gt;bedrock-agentcore:InvokeAgentRuntime&lt;/code&gt;.&lt;/p&gt; 
+&lt;p&gt;Then run a turn that exercises tool use end to end inside the container. To keep the session, and its workspace, across prompts, generate a session ID and pass it on each call:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;SESSION_ID=$(uuidgen)
+python invoke.py --session-id "$SESSION_ID" 'Write the word gateway to answer.txt, then read it back and reply.'
+python invoke.py --session-id "$SESSION_ID" 'What does answer.txt contain?'&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;To view per-turn timings and failure detail from Amazon CloudWatch, run:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;python logs.py&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;h3 id="step-5-roll-out-a-change"&gt;Step 5: Roll out a change&lt;/h3&gt; 
+&lt;p&gt;A runtime pins the image digest it resolved at creation time, so pushing a new &lt;code&gt;:latest&lt;/code&gt; tag alone has no effect. After changing the agent code or settings, rebuild and roll the existing runtime onto the new image without changing its ARN:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;python update.py --region us-east-1&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;h3 id="step-6-clean-up"&gt;Step 6: Clean up&lt;/h3&gt; 
+&lt;p&gt;To avoid ongoing charges, delete all resources:&lt;/p&gt; 
+&lt;div class="hide-language"&gt; 
+ &lt;pre&gt;&lt;code class="language-bash"&gt;python cleanup.py&lt;/code&gt;&lt;/pre&gt; 
+&lt;/div&gt; 
+&lt;p&gt;The script deletes the runtime stack first and then the gateway stack, in reverse creation order. This includes the runtime’s &lt;a href="https://aws.amazon.com/cloudwatch/" target="_blank" rel="noopener"&gt;Amazon CloudWatch&lt;/a&gt; log group (&lt;code&gt;/aws/bedrock-agentcore/runtimes/&amp;lt;runtime-id&amp;gt;-DEFAULT&lt;/code&gt;) automatically created by AgentCore, which contains the prompt text. Anything that fails to delete stays in its state file, so you can retry. If you lost the gateway state file, &lt;code&gt;python cleanup.py --discover&lt;/code&gt; finds gateway resources by name prefix.&lt;/p&gt; 
+&lt;h2 id="considerations-for-production"&gt;Considerations for production&lt;/h2&gt; 
+&lt;p&gt;Consider the following items when planning a production deployment:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Token lifetime.&lt;/strong&gt; Claude Code reads &lt;code&gt;ANTHROPIC_AUTH_TOKEN&lt;/code&gt; once per process. The sample gets a token from AgentCore identity per invocation, which is sufficient because each turn is a short-lived &lt;code&gt;claude -p&lt;/code&gt; process. For long-running sessions that outlive the token, run a small proxy in the container that injects a fresh token on each request.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Identity granularity.&lt;/strong&gt; Issue one OAuth client per agent type or team, so you can attribute usage and revoke access at that level. If you use Cognito, restrict access with &lt;code&gt;allowedClients&lt;/code&gt;, because Cognito client credentials tokens don’t carry an &lt;code&gt;aud&lt;/code&gt; claim.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Model restriction.&lt;/strong&gt; The &lt;code&gt;bedrock-mantle&lt;/code&gt; connector exposes the models available to the gateway role. To limit which models agents can call, use an explicit provider configuration on the inference target instead, as shown in the &lt;a href="https://github.com/awslabs/agentcore-samples/tree/main/01-features/07-centralize-and-govern-your-ai-infrastructure/01-gateway/01-attach-targets/llm-inference" target="_blank" rel="noopener"&gt;LLM inference target tutorials&lt;/a&gt;.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Infrastructure as code (IaC).&lt;/strong&gt; The sample uses Python scripts so that each step is straightforward to follow. AWS CloudFormation also supports inference targets through &lt;code&gt;AWS::BedrockAgentCore::GatewayTarget&lt;/code&gt;, so you can manage the gateway and its target as infrastructure as code. Use IaC for production deployments.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
+&lt;p&gt;When you run autonomous agents at scale, you need a safe place to run them and governed access to models. The &lt;a href="https://aws.amazon.com/blogs/machine-learning/its-safe-to-close-your-laptop-now-hosting-coding-agents-on-amazon-bedrock-agentcore/" target="_blank" rel="noopener"&gt;related post&lt;/a&gt; on hosting coding agents on AgentCore runtime addressed the first aspect. This post addressed the second.&lt;/p&gt; 
+&lt;p&gt;Remote coding agents need model access that works without a user present and stays under central control. Using the OAuth 2.0 client credentials grant with Amazon Bedrock AgentCore gateway inference targets gives each agent its own short-lived, revocable identity from your enterprise IdP, while you keep Amazon Bedrock permissions on the gateway’s IAM role instead of on the agents.&lt;/p&gt; 
+&lt;p&gt;To try it, deploy the &lt;a href="https://github.com/awslabs/agentcore-samples/tree/main/01-features/02-host-your-agent/01-runtime/04-coding-agents/07-claude-code-with-gateway-inference-targets" target="_blank" rel="noopener"&gt;Claude Code with Gateway inference targets&lt;/a&gt; sample in your account, then swap the Cognito authorizer for your enterprise IdP.&lt;/p&gt; 
+&lt;p&gt;For more information, refer to the following resources:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;a target="_blank" href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-supported-targets.html" rel="noopener"&gt;Supported targets for Amazon Bedrock AgentCore gateways&lt;/a&gt;&lt;/li&gt; 
+ &lt;li&gt;&lt;a target="_blank" href="https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html" rel="noopener"&gt;Regional availability by models in Amazon Bedrock&lt;/a&gt;&lt;/li&gt; 
+ &lt;li&gt;&lt;a target="_blank" href="https://aws.amazon.com/blogs/machine-learning/its-safe-to-close-your-laptop-now-hosting-coding-agents-on-amazon-bedrock-agentcore/" rel="noopener"&gt;Hosting coding agents on Amazon Bedrock AgentCore&lt;/a&gt;&lt;/li&gt; 
+ &lt;li&gt;&lt;a target="_blank" href="https://docs.aws.amazon.com/solutions/claude-code-with-amazon-bedrock/" rel="noopener"&gt;Guidance for Claude Code with Amazon Bedrock&lt;/a&gt;&lt;/li&gt; 
+ &lt;li&gt;&lt;a target="_blank" href="https://code.claude.com/docs/en/llm-gateway-connect" rel="noopener"&gt;Connect Claude Code to an LLM gateway&lt;/a&gt;&lt;/li&gt; 
+ &lt;li&gt;&lt;a target="_blank" href="https://code.claude.com/docs/en/env-vars" rel="noopener"&gt;Claude Code environment variables&lt;/a&gt;&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the authors&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/23/ML-21862-2.jpg" alt="Roger Thant" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Roger Thant&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Roger is an Associate Delivery Consultant at AWS Professional Services, specializing in AI/ML. He works with customers to design and deliver generative AI solutions on AWS, and holds an MSc in Data Science.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/23/ML-21862-3.jpg" alt="Georgios Tsoukas" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Georgios Tsoukas&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Georgios is a Delivery Consultant at AWS Professional Services, specializing in AI/ML and data for global organizations. He works with customers to design and implement solutions for complex business challenges.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/23/ML-21862-4.jpg" alt="David Sauerwein" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;David Sauerwein&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;David is a Principal AI/ML Engineer at AWS Professional Services, where he helps customers on their AI/ML journey on the AWS cloud. David currently focuses on building agentic AI use case accelerators and training custom foundation models. David has a PhD in quantum physics and still publishes work at the intersection of AI and quantum computing.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>How WEX built a shared, identity-aware MCP Gateway for people and agents with Amazon Bedrock AgentCore</title>
 		<link>https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/</link>
 		
@@ -4018,349 +4370,6 @@ for model_id in MODEL_IDS:
   &lt;/div&gt; 
   &lt;h3 class="lb-h4"&gt;Harish Rao&lt;/h3&gt; 
   &lt;p style="overflow: hidden"&gt;Harish is a Senior Solutions Architect at AWS, specializing in large-scale distributed AI training and inference. He empowers AWS customers to harness the power of AI to drive innovation and solve complex challenges. Outside of work, Harish embraces an active lifestyle, enjoying the tranquility of hiking, the intensity of racquetball, and the mental clarity of mindfulness practices.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>Encoding AI-discovered document linkage rules with Amazon Bedrock and Amazon Redshift</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/encoding-ai-discovered-document-linkage-rules-with-amazon-bedrock-and-amazon-redshift/</link>
-		
-		<dc:creator><![CDATA[Animesh Gupta]]></dc:creator>
-		<pubDate>Mon, 21 Dec 2026 19:00:09 +0000</pubDate>
-				<category><![CDATA[Advanced (300)]]></category>
-		<category><![CDATA[Amazon Bedrock]]></category>
-		<category><![CDATA[Amazon Redshift]]></category>
-		<category><![CDATA[Technical How-to]]></category>
-		<guid isPermaLink="false">5d3356ced39f72cb297d94525266881fddcd97da</guid>
-
-					<description>To defend every financial transaction during an audit, businesses must link documents that share no common identifier. This post shows a pattern that uses generative AI once to discover linkage rules from sample document bundles, then runs them as deterministic SQL in Amazon Redshift, keeping each linkage decision traceable and cheap to repeat at scale.</description>
-										<content:encoded>&lt;p&gt;Tax and regulatory authorities expect a business to substantiate every financial transaction it reports. A transaction is rarely a single event in a single system. Paying a supplier, for example, depends on a chain of processes: the goods or services are ordered, delivered, invoiced, and finally paid. Each process produces its own documents, such as a purchase order, a delivery note, an invoice, and a payment confirmation. Each document is often generated by a different system, including systems operated by suppliers, logistics providers, and banks. To defend the transaction during an audit, the business must combine these documents into one bundle of evidence, which this post calls an &lt;em&gt;Audit Packet&lt;/em&gt;.&lt;/p&gt; 
-&lt;p&gt;Assembling an Audit Packet is a hard technical problem for businesses that run on more than a few systems. Each system tracks its own unit of work, such as an order, a shipment, an invoice, or a payment, so the documents rarely share a common identifier. Their layouts, terminology, date formats, and reference-number conventions also vary by source. Linking the right documents to each transaction requires reading every document, extracting the values that identify it, and deciding which combination of values is sufficient evidence that two documents describe the same transaction.&lt;/p&gt; 
-&lt;p&gt;A generative AI model can read these documents and propose which ones belong together. Repeating that judgment for every transaction, however, is expensive, can produce different results on different runs, and leaves the reasoning behind each link where an auditor cannot inspect it.&lt;/p&gt; 
-&lt;p&gt;In this post, we describe a pattern that uses generative AI once, to discover linkage rules from sample Audit Packets, and deterministic code for every transaction after that. Audit readiness experts, the compliance specialists who define what evidence each type of transaction requires, validated the proposed rules. We encoded the approved rules as versioned SQL in Amazon Redshift, which Amazon Managed Workflows for Apache Airflow (Amazon MWAA) runs on a schedule. We cover how Amazon Textract and Amazon Bedrock combine to classify documents and extract their fields, how we validated and benchmarked the extracted fields, and how each linkage decision stays traceable.&lt;/p&gt; 
-&lt;h2 id="the-document-linkage-problem"&gt;The document linkage problem&lt;/h2&gt; 
-&lt;p&gt;The documents in an Audit Packet describe the same transaction from different perspectives. A freight document might identify a shipment using an air waybill. An invoice might contain a purchase order and invoice number. A payment receipt might contain only a billing reference. No single field appears reliably in every document, and the documents use different terminology. Even when two documents contain the same identifier, their representations can differ through spaces, hyphens, leading zeroes, date formats, or vendor-specific labels.&lt;/p&gt; 
-&lt;p&gt;The workflow therefore has two engineering tasks. It must extract relevant values from documents whose structure and terminology vary, then determine which combination of values provides sufficient evidence that the documents belong to the same transaction.&lt;/p&gt; 
-&lt;p&gt;The second task is the harder one. A model can propose a link between two documents, but asking it again for every transaction means paying repeatedly for a judgment that rarely changes after the linkage pattern is known. It also means re-deriving that judgment whenever an auditor asks why two documents were linked, and the result can differ from one run to the next.&lt;/p&gt; 
-&lt;h2 id="solution-overview"&gt;Solution overview&lt;/h2&gt; 
-&lt;p&gt;We split the work between AI and deterministic code. Amazon Textract and Claude on Amazon Bedrock extract the fields from each new document. Separately, we used a model once, on sample Audit Packets, to discover the rules that link documents, and audit readiness experts approved them. We then encoded the approved linkage rules as SQL in Amazon Redshift, which links new documents on a schedule without calling a model. The rest of this post follows that order: extracting and normalizing fields, discovering linkage rules, encoding them in SQL, and evaluating the results.&lt;/p&gt; 
-&lt;h2 id="discovering-fields-with-hybrid-parsing"&gt;Discovering fields with hybrid parsing&lt;/h2&gt; 
-&lt;p&gt;Our initial implementation supported one document type. As additional samples and requirements became available, we added other document types. Each new category prompted another iteration of its extraction prompt, schema, normalization, and validation rules. For each new type, audit readiness experts decided which fields to extract instead of reusing an existing schema. We call the parsing approach &lt;em&gt;hybrid parsing&lt;/em&gt;. It runs three steps:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;Amazon Bedrock classifies the document. The Claude Opus 5 model reads the page images and assigns the document one of the configured document types.&lt;/li&gt; 
- &lt;li&gt;Amazon Textract extracts the full text from the document images.&lt;/li&gt; 
- &lt;li&gt;Claude Sonnet 5.5 on Amazon Bedrock receives the extracted text together with the prompt and schema for the classified document type, and returns the required fields in a structured JSON response.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;p&gt;Classifying first lets each document use a prompt and schema written for its type. Separating optical character recognition (OCR) from reasoning keeps each step focused: Textract reads the text on each page, and the model interprets it, such as distinguishing an invoice number from a shipment reference. The text-extraction step is replaceable. A vision-capable model can read the pages directly without changing anything downstream.&lt;/p&gt; 
-&lt;h2 id="normalizing-model-output"&gt;Normalizing model output&lt;/h2&gt; 
-&lt;p&gt;Hybrid parsing returns each value as the document writes it, and documents from different systems write the same value differently. The SQL linkage rules, described in Translating linkage rules into SQL, compare field values exactly, so each extracted value needs one canonical form.&lt;/p&gt; 
-&lt;p&gt;We added deterministic post-processing for the variations we saw in the samples. The code converts dates such as &lt;code&gt;DD/MM/YYYY&lt;/code&gt;, &lt;code&gt;DD-MM-YYYY&lt;/code&gt;, &lt;code&gt;YYYY-MM-DD&lt;/code&gt;, and &lt;code&gt;DD Mon YYYY&lt;/code&gt; to ISO format, trims and uppercases currency codes, and casts monetary amounts to numeric values. Blank optional fields stay absent. Invalid document formats and empty OCR results fail validation. Reference identifiers lose formatting characters when those characters do not change their meaning.&lt;/p&gt; 
-&lt;p&gt;These controls reduce the work assigned to the model. The model identifies the semantic value. Ordinary deterministic code enforces its representation.&lt;/p&gt; 
-&lt;h2 id="discovering-linkage-rules"&gt;Discovering linkage rules&lt;/h2&gt; 
-&lt;p&gt;After extracting a canonical schema for each document type, we used Claude Opus 5 on Amazon Bedrock to compare the documents in sample Audit Packets, which we already knew belonged together. We looked for identifiers that persisted across document boundaries and for values that could independently confirm a proposed linkage rule.&lt;/p&gt; 
-&lt;p&gt;The useful signals fell into three categories:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;Direct identifiers, such as a purchase order, shipment, invoice number, or air waybill.&lt;/li&gt; 
- &lt;li&gt;Normalized identifiers, where the underlying value was the same after removing spaces, hyphens, or formatting differences.&lt;/li&gt; 
- &lt;li&gt;Corroborating values, such as dates, currencies, and invoice amounts.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;p&gt;An amount or date is not a unique transaction key in this workflow, but it can corroborate a link established by a stronger identifier.&lt;/p&gt; 
-&lt;p&gt;Audit readiness experts reviewed whether each proposed rule made sense in the underlying business process, which kept a merely correlated field from becoming a production rule without a business explanation.&lt;/p&gt; 
-&lt;p&gt;Figure 1 shows the discover, validate, and encode loop.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21570-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21570-1.png" alt="Flow of the discover, validate, and encode loop: parse sample documents, experts validate fields, approve linkage rules, encode as SQL" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: Discovering fields and linkage rules through hybrid parsing, expert validation, and iterative refinement&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;Sample documents are classified and parsed, audit readiness experts validate the extracted fields, accepted fields feed proposed linkage rules, and approved rules are encoded as SQL. Fields or rules that fail review return to parsing or discovery for another iteration.&lt;/p&gt; 
-&lt;h2 id="translating-linkage-rules-into-sql"&gt;Translating linkage rules into SQL&lt;/h2&gt; 
-&lt;p&gt;After audit readiness experts approved a linkage rule, translating it into versioned SQL was mechanical. We followed these six steps for every document type, and other teams can reuse them directly:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;Define a canonical schema per document type, so every downstream join reads one field shape.&lt;/li&gt; 
- &lt;li&gt;Normalize on ingest. Identifiers, dates, currencies, and amounts are canonicalized before they reach a staging table, not inside the join condition. Normalizing in the join hides the transformation from anyone auditing the result.&lt;/li&gt; 
- &lt;li&gt;Stage each document type separately in Amazon Redshift, and have the staging view select the latest version where several copies of a document exist.&lt;/li&gt; 
- &lt;li&gt;Join on the strongest validated identifier available rather than the most convenient one. A weak key that links the right documents most of the time produces silent false links.&lt;/li&gt; 
- &lt;li&gt;Add secondary checks against reference numbers and monetary values, so a proposed link has to survive corroboration before it counts.&lt;/li&gt; 
- &lt;li&gt;Emit an explicit outcome for every transaction. Each transaction gets presence flags and a named reconciliation status, and unlinked and contradictory documents are routed to an exception report for review.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;p&gt;Given the same extracted fields and SQL version, each linkage outcome is reproducible. The report retains source document references, check results, and a processing batch ID, so an auditor can inspect the normalization expression, join condition, and check behind each link or discrepancy. Everything after extraction is therefore traceable and repeatable. Classification and extraction are the steps that still need human checking, which the next section evaluates.&lt;/p&gt; 
-&lt;h2 id="evaluation-methodology"&gt;Evaluation methodology&lt;/h2&gt; 
-&lt;p&gt;To evaluate the linkage rules before production use, we ran the approved SQL on every transaction from the prior year, covering more than 12,000 documents across eight document types. Human-in-the-loop (HITL) reviewers checked the links and exceptions against the source documents, confirming that known links held and that transactions sharing a reference stayed separate. We traced each document reported missing but found in storage to its cause, from classification through the join, and fixed either the code or our source-data expectations.&lt;/p&gt; 
-&lt;p&gt;To evaluate extraction across the document types supported by the pipeline, we used a targeted set of 110 documents: 73 digital PDFs with a text layer and 37 scanned documents. The set covered invoices, purchase orders, and shipment documents, and was selected to investigate cases where the hybrid pipeline and a vision-language model (VLM) produced different outputs. We compared the hybrid pipeline with Claude Sonnet 5.5 on Amazon Bedrock reading each document directly, using the same field definitions for both methods. This controlled comparison helped identify differences in how each method reads the document. The reported results describe performance on this targeted set.&lt;/p&gt; 
-&lt;p&gt;To establish ground truth, HITL reviewers checked every field where the two methods disagreed (40 digital and 9 scanned fields) and 90 randomly sampled agreements against the source documents, unaware of which method produced each value. Because both methods can return the same wrong value, the sample was used to confirm agreements. Table 1 treats agreements as correct, as the sample supports, and scores disagreements by the reviewers’ decisions.&lt;/p&gt; 
-&lt;p&gt;&lt;em&gt;Table 1. Extraction accuracy: VLM baseline compared to hybrid pipeline (human-reviewed)&lt;/em&gt;&lt;/p&gt; 
-&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
- &lt;tbody&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Metric&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Digital: VLM baseline&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Digital: Hybrid&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Scanned: VLM baseline&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;Scanned: Hybrid&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Field accuracy (correct value or correctly left empty)&lt;/td&gt; 
-   &lt;td&gt;95.8%&lt;/td&gt; 
-   &lt;td&gt;99.4%&lt;/td&gt; 
-   &lt;td&gt;97.0%&lt;/td&gt; 
-   &lt;td&gt;98.3%&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Precision (returned values that are correct)&lt;/td&gt; 
-   &lt;td&gt;97.5%&lt;/td&gt; 
-   &lt;td&gt;99.8%&lt;/td&gt; 
-   &lt;td&gt;99.5%&lt;/td&gt; 
-   &lt;td&gt;99.1%&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Recall (values on the page that were returned correctly)&lt;/td&gt; 
-   &lt;td&gt;95.5%&lt;/td&gt; 
-   &lt;td&gt;99.5%&lt;/td&gt; 
-   &lt;td&gt;97.7%&lt;/td&gt; 
-   &lt;td&gt;99.1%&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;Join-key accuracy&lt;/td&gt; 
-   &lt;td&gt;98.9%&lt;/td&gt; 
-   &lt;td&gt;97.9%&lt;/td&gt; 
-   &lt;td&gt;98.3%&lt;/td&gt; 
-   &lt;td&gt;100%&lt;/td&gt; 
-  &lt;/tr&gt; 
- &lt;/tbody&gt; 
-&lt;/table&gt; 
-&lt;p&gt;The hybrid pipeline was more accurate on digital documents, with 99.4 percent field accuracy against 95.8 percent for the VLM baseline, driven mainly by higher recall. On scanned documents the two methods were close. Both stayed at or above 97.9 percent on the join keys that the linkage rules depend on, although on digital documents the VLM baseline was slightly ahead on join keys (98.9 percent against 97.9 percent). Because text extraction is replaceable, the extraction method can change per document type later without changing the schemas or the SQL.&lt;/p&gt; 
-&lt;h2 id="running-the-workflow-at-scale"&gt;Running the workflow at scale&lt;/h2&gt; 
-&lt;p&gt;During each cycle, new documents land in Amazon Simple Storage Service (Amazon S3) and pass through hybrid parsing, which classifies each document and extracts its fields. A batch process loads the normalized fields and the list of transactions in scope into Amazon Redshift. A scheduled Amazon MWAA workflow then selects the latest version of each document and runs the approved SQL linkage rules and checks.&lt;/p&gt; 
-&lt;p&gt;The reconciliation output drives two downstream paths. AWS Step Functions assembles the linked documents for each transaction into an &lt;em&gt;Audit Packet&lt;/em&gt; in Amazon S3. AWS Quick Sight dashboards read the same output to display document coverage, missing-document categories, and exceptions. Because both paths read the same reconciliation table, an Audit Packet and its dashboard row consistently agree on whether a document was found.&lt;/p&gt; 
-&lt;p&gt;Figure 2 shows the recurring batch workflow.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21570-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21570-2.png" alt="Recurring batch workflow: documents in Amazon S3, hybrid parsing, Amazon Redshift reconciliation, Audit Packet generation, and dashboards" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 2: Recurring batch workflow for parsing, Amazon Redshift reconciliation, Audit Packet generation, and operational reporting&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;The diagram separates the workflow’s two cost profiles, and they scale differently. Classification and extraction sit on the ingestion side, run once per new document, and are the only stages that invoke a model. Each document is parsed independently of the others. In our benchmark, classifying, reading, and extracting a scanned document of about six pages took about 8 seconds, most of it in OCR, so a single worker parses about 11,000 documents a day. Adding workers raises throughput until Amazon Textract and Amazon Bedrock service quotas become the limit. In a load test, 3 parallel workers processed 1,600 documents an hour.&lt;/p&gt; 
-&lt;p&gt;Everything after the Amazon Redshift load is deterministic and makes no model calls. The SQL runs once per batch at warehouse cost, and it linked a full year of documents in 6 minutes. The 110 documents in the evaluation measure extraction accuracy, not the workflow’s capacity.&lt;/p&gt; 
-&lt;h2 id="handling-exceptions-and-document-drift"&gt;Handling exceptions and document drift&lt;/h2&gt; 
-&lt;p&gt;Deterministic logic makes failures visible and classifiable. The reconciliation output identifies whether a source document was unavailable, classification failed, an extracted field was missing, or an identifier failed a linkage rule. It also reports control-value discrepancies among linked documents.&lt;/p&gt; 
-&lt;p&gt;Audit readiness experts review these exceptions without examining every successful transaction. If a document provider introduces a new layout or starts representing an identifier differently, the exception pattern signals that the parser or normalization logic needs another discovery iteration.&lt;/p&gt; 
-&lt;h2 id="security-considerations"&gt;Security considerations&lt;/h2&gt; 
-&lt;p&gt;Encrypt documents and extracted fields at rest with AWS Key Management Service and in transit with Transport Layer Security (TLS), and grant each component least-privilege AWS Identity and Access Management permissions. Treat document text as untrusted model input, and validate each JSON response against the expected schema before it reaches a staging table.&lt;/p&gt; 
-&lt;h2 id="results"&gt;Results&lt;/h2&gt; 
-&lt;p&gt;The workflow has run in production across multiple processing cycles. Because linkage runs as SQL rather than model calls, the approved rules linked a full year of documents, more than 12,000 across eight document types, in about 6 minutes, and a model reads each document only once at ingestion. Audit readiness experts now review only transactions with exceptions, so review effort grows with the exception rate rather than with transaction volume. Missing documents and conflicting values surface during the processing period rather than during audit preparation, while the source systems still hold the data, and each link can be explained by a versioned SQL rule and its check results.&lt;/p&gt; 
-&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
-&lt;p&gt;AI and deterministic code solve different parts of this problem. Inference reads variable documents well and proposes which fields link them. It is a poor fit for re-deciding the same settled question for every transaction. Audit readiness experts validate what the model proposes, ordinary code normalizes the values, and versioned SQL applies the accepted rules. Exception monitoring closes the loop, signaling when a document format or a requirement has changed and another discovery pass is due.&lt;/p&gt; 
-&lt;p&gt;This pattern can apply wherever documents describe the same transaction without sharing one reliable key, including trade compliance, logistics reconciliation, claims processing, and regulated audit workflows.&lt;/p&gt; 
-&lt;p&gt;To go further, the &lt;a href="https://docs.aws.amazon.com/redshift/latest/mgmt/data-api.html" target="_blank" rel="noopener"&gt;Amazon Redshift Data API documentation&lt;/a&gt; covers invoking Amazon Redshift queries from an orchestration task, and the AWS Machine Learning Blog has a related walkthrough of &lt;a href="https://aws.amazon.com/blogs/machine-learning/intelligent-document-processing-with-amazon-textract-amazon-bedrock-and-langchain/" target="_blank" rel="noopener"&gt;intelligent document processing with Amazon Textract and Amazon Bedrock&lt;/a&gt;.&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21570-3.jpg" alt="Animesh Gupta" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Animesh Gupta&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/animesh-gupta-53212111b/" target="_blank" rel="noopener"&gt;Animesh&lt;/a&gt; is a Software Development Engineer at Amazon FinTech, where he builds document automation and applied AI systems. An Amazonian for five years, he spends his free time following football and Formula 1, and is an avid movie enthusiast.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21570-4.jpg" alt="Prateek Singla" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Prateek Singla&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/prateek-singla-02801991/" target="_blank" rel="noopener"&gt;Prateek&lt;/a&gt; is a Software Development Manager at Amazon FinTech, where he leads data enrichment and validation for procure-to-pay systems. Outside of work, he is a personal finance enthusiast.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/15/ML-21570-5.jpg" alt="Priya Aneja" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Priya Aneja&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;&lt;a href="https://www.linkedin.com/in/priya-aneja-367b3610b/" target="_blank" rel="noopener"&gt;Priya&lt;/a&gt; is a Senior Software Engineer at Amazon FinTech with more than 12 years of experience designing and scaling high-performance distributed systems for FinTech solutions. She leads the Procure-to-Pay (P2P) tax vertical, which owns tax compliance across Amazon’s global procurement. Outside work, she is a travel enthusiast who loves exploring new places.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>Cyber security LLM training and long-context inference at TrendAI</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/cyber-security-llm-training-and-long-context-inference-at-trendai/</link>
-		
-		<dc:creator><![CDATA[Greta Pan]]></dc:creator>
-		<pubDate>Mon, 21 Dec 2026 18:57:41 +0000</pubDate>
-				<category><![CDATA[Advanced (300)]]></category>
-		<category><![CDATA[Amazon SageMaker AI]]></category>
-		<category><![CDATA[Customer Solutions]]></category>
-		<guid isPermaLink="false">2fa7cd70167984a304c06e809c909be20a295a11</guid>
-
-					<description>Learn how TrendAI and the AWS Forward Deployed Engineering improved reasoning quality and long-context inference efficiency for a production cyber security LLM, cutting P95 latency in us-east-1 from 214 seconds to 25 seconds while improving detection across every evaluated task.</description>
-										<content:encoded>&lt;p&gt;&lt;em&gt;This post was co-written by TrendAI and Amazon Web Services (AWS) with technical advisory from the AWS Forward Deployed Engineering (FDE).&lt;/em&gt;&lt;/p&gt; 
-&lt;p&gt;Cyber security professionals analyze large volumes of endpoint and security telemetry to distinguish genuine attacks from benign operational activity. Getting this distinction right has direct operational and business impact: false positives consume analysts’ time and slow investigations, whereas missed threats can delay response and increase business risk. This distinction is challenging even for frontier-sized large language models (LLMs), and applying them to large volumes of telemetry also raises cost and latency concerns. A suspicious keyword or process name might indicate an attack, but it can also appear during legitimate administration. As you evaluate a cyber security model, you need more than an accurate label. The model should ground its decisions in the supplied evidence, reason about the surrounding context, and provide explanations that security analysts can evaluate and act on. In this post, we describe how TrendAI and the AWS Forward Deployed Engineering (FDE) worked together to improve these capabilities, helping security teams investigate threats faster and use their expertise more effectively.&lt;/p&gt; 
-&lt;p&gt;To address this challenge, TrendAI develops customized smaller language models for long-context cyber security analysis. Customizing a smaller model, rather than using a frontier-sized LLM as-is, lets TrendAI specialize the model for its own telemetry and detection workflow while keeping inference cost and latency predictable at production scale. Its Security Analytics Engine (SAE) team built a post-trained model that powers an advanced detection solution within the TrendAI Vision One platform. By combining deep behavioral analysis with LLM-based reasoning, the solution helps defenders identify and investigate potential threats. Figure 1 shows how users can review the model’s analysis and associated threat alerts directly in the TrendAI Vision One portal.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-1-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-1-1.png" alt="TrendAI Vision One portal showing the model’s analysis and associated threat alerts for an investigation" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: Model analysis and threat alerts in the TrendAI Vision One portal&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;From May–August 2026, TrendAI worked with the AWS FDE on a technical advisory engagement with two connected objectives: improving cyber security reasoning during model training and serving the customized models efficiently for long-input workloads.&lt;/p&gt; 
-&lt;p&gt;The engagement supported TrendAI’s broader objective of delivering faster, more accurate threat detection while keeping the solution cost-efficient at scale. TrendAI sought a customized model and serving approach that could maintain strong detection quality across long-context workloads, provide predictable inference latency, and support growing demand without infrastructure spending increasing at the same rate.&lt;/p&gt; 
-&lt;h2 id="why-customize-and-two-challenges-in-building-a-practical-cyber-security-llm"&gt;Why customize, and two challenges in building a practical cyber security LLM&lt;/h2&gt; 
-&lt;p&gt;Frontier-sized LLMs continue to improve rapidly on cyber security tasks, so a reader’s first question might be why TrendAI customized a smaller model instead of using one as-is. For this workload, three practical constraints shaped the decision. First, cost at scale: the solution continuously analyzes large volumes of endpoint and security telemetry, with inputs of up to 256K tokens. As a result, the per-request cost of a frontier-sized model grows directly with telemetry volume. Second, latency and serving control: production detection needs predictable latency across both short and very long inputs, which is easier to achieve when the team controls the model, the serving stack, and the hardware. Third, specialization: accurate verdicts depend on TrendAI’s own telemetry formats, detection tasks, and production routing logic, which a general-purpose model does not learn during training. A customized smaller model addresses these constraints, but it introduces two challenges of its own.&lt;/p&gt; 
-&lt;p&gt;The first challenge was reasoning quality. TrendAI’s evaluation showed that a smaller customized model often reached the correct verdict for the wrong reasons. Instead of weighing all of the evidence, the model tended to over-weight a single surface signal, such as a suspicious keyword, a dual-use process name, or an unusually long command line, and let that signal drive the verdict. On clear-cut cases this shortcut still produces the right response, which is why accuracy alone can hide the problem. On ambiguous cases, where the difference between an attack and legitimate administration appears only in the wider context, the same shortcut produces false positives. For example, an encoded PowerShell command can be flagged as malicious even when its parent process, schedule, and target host all point to routine IT automation. Conventional supervised fine-tuning (SFT) can teach a model the required output structure and help it reproduce high-quality examples, but it does not necessarily teach the model to weigh evidence in context or discover stronger reasoning strategies.&lt;/p&gt; 
-&lt;p&gt;The second challenge was inference efficiency. Moving to a self-hosted model shifts serving cost and latency from a per-token API to infrastructure that the team must optimize. The target workload ranged from short requests to contexts of up to 256K tokens, with outputs spanning concise structured responses and longer reasoning paths. For this type of workload, prefill computation, key-value (KV) cache capacity, GPU memory bandwidth, batching behavior, and parallel topology can matter as much as model size. The winning configuration also depends on the real prompt distribution: an optimization that helps short or synthetic prompts can become neutral or harmful for long, semantically coherent security inputs.&lt;/p&gt; 
-&lt;h2 id="solution-overview"&gt;Solution overview&lt;/h2&gt; 
-&lt;p&gt;TrendAI and AWS FDE organized the engagement around two workstreams:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;&lt;strong&gt;Training, data, and evaluation&lt;/strong&gt;: Evolve the model-training pipeline to produce more trustworthy reasoning and improve detection capability for raw security logs.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Inference optimization&lt;/strong&gt;: Improve the production serving stack across a wide range of input and output lengths while validating that performance improvements did not undermine model quality.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;p&gt;As shown in Figure 2, the solution works as a funnel. At the entry point, a lightweight variational autoencoder (VAE), a neural network that learns the baseline of activity and flags inputs that deviate from it, screens sign-in logs for signs of initial access. Candidate events then pass to an agentic system with the LLM as its backbone. The agent follows the ReAct (Reasoning and Acting) pattern, alternating between reasoning steps and tool calls to investigate the event, gather additional information, and reach a final verdict. The customized LLM also serves as the detection engine for behavioral analysis of endpoint logs, such as persistence through backdoors or remote access, and findings are swept and correlated across these layers.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-2-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-2-1.png" alt="Funnel workflow where a VAE screens sign-in logs and candidate events pass to a ReAct agent built on the customized LLM" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 2: High-level workflow of the LLM-powered detection solution&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h2 id="workstream-1-improving-cyber-security-reasoning"&gt;Workstream 1: Improving cyber security reasoning&lt;/h2&gt; 
-&lt;p&gt;TrendAI started from an open source model with over 30 billion parameters and organized its training data by the complexity of real-world attack scenarios. The dataset combined observed attacks with plausible future scenarios, so the model could learn known threat patterns while generalizing to unfamiliar attack patterns. TrendAI used Amazon &lt;a href="https://aws.amazon.com/sagemaker/ai/" target="_blank" rel="noopener"&gt;SageMaker AI&lt;/a&gt; to train the customized model. The training environment evolved across two stages of post-training. In the first stage, for early-stage SFT, TrendAI ran LLaMA-Factory on a JupyterLab instance in Amazon SageMaker Studio, using the SageMaker Distribution image on &lt;code&gt;p5en.48xlarge&lt;/code&gt; instances, rather than the serverless SFT option available through the AWS console. This workflow worked well for the team. Teams starting similar work today can also use &lt;a href="https://aws.amazon.com/sagemaker/ai/model-customization/" target="_blank" rel="noopener"&gt;Amazon SageMaker AI model customization&lt;/a&gt;, which provides pre-built recipes from the AWS Forge science team along with serverless options for techniques such as SFT, direct preference optimization (DPO), and reinforcement learning with verifiable rewards (RLVR). In the second stage, for iterative &lt;a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener"&gt;Group Relative Policy Optimization&lt;/a&gt; (GRPO), TrendAI moved to verl on &lt;a href="https://aws.amazon.com/eks/" target="_blank" rel="noopener"&gt;Amazon Elastic Kubernetes Service&lt;/a&gt; (Amazon EKS) with a custom container image, using Ray for distributed execution and vLLM for model rollouts. The move to EKS was not driven by a specific SageMaker feature limitation. Rather, EKS provided greater flexibility and fine-grained, instance-level control during development. The team also anticipated exploring more complex training setups in the next phase, where this flexibility would be beneficial.&lt;/p&gt; 
-&lt;p&gt;As shown in Figure 3, the training workflow combined SFT with multi-curriculum GRPO. SFT taught the model to follow instructions, produce the required output structure, and perform the tasks required by the solution. For more exploratory tasks, such as interpreting context and reasoning about threat actors’ possible intent and next actions, GRPO optimized the model’s behavior through reward functions. This approach guided the model toward desired outcomes without prescribing every possible reasoning path.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-3-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-3-1.png" alt="Training and evaluation workflow combining SFT with multi-curriculum GRPO for the customized model" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 3: Training and evaluation workflow for the customized cyber security LLM&lt;/p&gt;
-&lt;/div&gt; 
-&lt;p&gt;This approach is particularly valuable for complex behavioral modeling, where the correct response might not be explicitly represented in the training data. For example, attackers might use obfuscation or disguise to conceal their intentions, requiring the model to infer underlying behavior from contextual clues. Combining SFT for task-specific capabilities with GRPO for behavior optimization was intended to improve the model’s ability to handle both well-defined detection tasks and more complex, ambiguous scenarios.&lt;/p&gt; 
-&lt;h3 id="composite-reward-design"&gt;Composite reward design&lt;/h3&gt; 
-&lt;p&gt;To align the model’s behavior with the production detection workflow, TrendAI designed a composite reward that evaluated four complementary dimensions:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Label: Predict the correct threat classification. Exact matches received full credit, adjacent-tier misclassifications received partial credit, and extreme misclassifications received no credit.&lt;/li&gt; 
- &lt;li&gt;Risk score: Produce a numeric risk score consistent with the predicted classification. Continuous scoring provided incremental feedback and rewarded progressively better risk estimation.&lt;/li&gt; 
- &lt;li&gt;Evidence: Support non-benign predictions with concrete indicators from the observed behavior. Suspicious or attack predictions without supporting evidence received no credit.&lt;/li&gt; 
- &lt;li&gt;Joint term: Make sure that the predicted label and risk-score pair was consistent with the production routing logic. For example, a suspicious event required both the appropriate alert-side label and a risk score above a defined threshold.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Together, these components rewarded not only the final classification but also the evidence and internal consistency needed by the downstream detection workflow.&lt;/p&gt; 
-&lt;h3 id="evaluation-framework-and-results"&gt;Evaluation framework and results&lt;/h3&gt; 
-&lt;p&gt;TrendAI designed a two-level evaluation framework to measure the model’s foundational cyber security knowledge and its ability to perform the tasks required by the production detection system:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Level 1 – Foundational knowledge:&lt;/strong&gt; The team probed the base model using open-source cyber security examination and benchmark cases to assess its baseline understanding of cyber security concepts and threat behaviors.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Level 2 – Real-world detection capability:&lt;/strong&gt; The team evaluated the post-trained model on tasks required by the agentic detection system, using real-world examples and attack samples derived from production use cases. This level focused on the model’s ability to interpret contextual signals, identify threats, and produce outputs that were actionable within the detection workflow.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;To analyze the Level 2 performance, outputs were evaluated using two complementary approaches, heuristic and AI-based.&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Heuristic (Rule-based):&lt;/strong&gt; Uses deterministic rules (for example, keywords and regex) for strict output verification.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;AI Judge (LLM-as-a-Judge):&lt;/strong&gt; Captures semantic understanding with greater flexibility and tolerance.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Evaluation across both heuristic and AI judge perspectives demonstrates that post-training brought consistent performance gains over the base open-source model (30B+) across key tasks, including classification, alert generation, scenario matching, event relevance, and intention analysis.&lt;/p&gt; 
-&lt;h2 id="workstream-2-optimizing-long-context-inference"&gt;Workstream 2: Optimizing long-context inference&lt;/h2&gt; 
-&lt;p&gt;The second workstream focused on serving the customized model efficiently across the full range of production input and output lengths.&lt;/p&gt; 
-&lt;h3 id="empirical-optimization-methodology"&gt;Empirical optimization methodology&lt;/h3&gt; 
-&lt;p&gt;AWS FDE recommended evaluating serving configurations against representative traffic rather than relying only on short or synthetic benchmarks. The teams considered weight and KV-cache precision, GPU topology, batching, prefix caching, chunked prefill, and speculative decoding. They evaluated inference performance together with domain-specific output quality so that a faster configuration would not be adopted solely because it reduced latency or memory use.&lt;/p&gt; 
-&lt;p&gt;This workload-aware methodology was important because prompt length and semantics, output length, and concurrency can change which serving configuration performs best.&lt;/p&gt; 
-&lt;h3 id="deployment-configuration"&gt;Deployment configuration&lt;/h3&gt; 
-&lt;p&gt;TrendAI deployed the customized model on &lt;a href="https://aws.amazon.com/pm/ec2/" target="_blank" rel="noopener"&gt;Amazon Elastic Compute Cloud&lt;/a&gt; (Amazon EC2) G7e instances (&lt;code&gt;g7e.48xlarge&lt;/code&gt;), each with eight 96 GB NVIDIA RTX PRO 6000 Blackwell Server Edition GPUs. The serving stack used vLLM on Amazon EKS, with tensor parallelism across four GPUs (&lt;code&gt;TP=4&lt;/code&gt;) for contexts of up to 256K tokens.&lt;/p&gt; 
-&lt;p&gt;Following empirical recommendations from AWS FDE, TrendAI applied NVFP4 weight quantization with an FP8 KV cache, reducing the model’s weight footprint from 62 GB to approximately 15–19 GB. The team also enabled prefix caching and chunked prefill and set &lt;code&gt;max_num_batched_tokens&lt;/code&gt; to 8,192. Generation settings included a repetition penalty of 1.15 and a frequency penalty of 0.3 to help stabilize long reasoning outputs.&lt;/p&gt; 
-&lt;h3 id="validation-results"&gt;Validation results&lt;/h3&gt; 
-&lt;p&gt;TrendAI validated the selected configuration through a shadow pipeline using production traffic. As shown in Table 1, the results differed by AWS Region, with the most substantial improvement appearing in the long-tail latency measured in the US East (N. Virginia) Region (us-east-1).&lt;/p&gt; 
-&lt;p&gt;Average latency decreased by 79 percent, from 14.59 seconds to 3.13 seconds. P95 latency decreased by 88 percent, from 214.29 seconds to 25.24 seconds, and P99 latency decreased by 85 percent, from 225.72 seconds to 34.37 seconds. These results indicate that the optimized configuration primarily reduced severe latency outliers while preserving already-fast median responses.&lt;/p&gt; 
-&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
- &lt;tbody&gt; 
-  &lt;tr&gt; 
-   &lt;td rowspan="2"&gt;&lt;strong&gt;Region&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td rowspan="2"&gt;&lt;strong&gt;Pipeline&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td rowspan="2"&gt;&lt;strong&gt;Runs&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td colspan="4"&gt;&lt;strong&gt;Latency (s)&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Avg&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;P50&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;P95&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;P99&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td rowspan="2"&gt;&lt;code&gt;eu-central-1&lt;/code&gt;&lt;/td&gt; 
-   &lt;td&gt;Production (original)&lt;/td&gt; 
-   &lt;td&gt;251&lt;/td&gt; 
-   &lt;td&gt;2.10&lt;/td&gt; 
-   &lt;td&gt;1.73&lt;/td&gt; 
-   &lt;td&gt;5.37&lt;/td&gt; 
-   &lt;td&gt;7.13&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Shadow (optimized)&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;251&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;2.03&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;1.72&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;5.28&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;6.33&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td rowspan="2"&gt;&lt;code&gt;us-east-1&lt;/code&gt;&lt;/td&gt; 
-   &lt;td&gt;Production (original)&lt;/td&gt; 
-   &lt;td&gt;1402&lt;/td&gt; 
-   &lt;td&gt;14.59&lt;/td&gt; 
-   &lt;td&gt;1.09&lt;/td&gt; 
-   &lt;td&gt;214.29&lt;/td&gt; 
-   &lt;td&gt;225.72&lt;/td&gt; 
-  &lt;/tr&gt; 
-  &lt;tr&gt; 
-   &lt;td&gt;&lt;strong&gt;Shadow (optimized)&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;1288&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;3.13&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;1.04&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;25.24&lt;/strong&gt;&lt;/td&gt; 
-   &lt;td&gt;&lt;strong&gt;34.37&lt;/strong&gt;&lt;/td&gt; 
-  &lt;/tr&gt; 
- &lt;/tbody&gt; 
-&lt;/table&gt; 
-&lt;p&gt;&lt;em&gt;Table 1: End-to-end latency comparison between the production (original) and shadow (optimized) configurations&lt;/em&gt;&lt;/p&gt; 
-&lt;h2 id="how-aws-fde-supported-the-solution"&gt;How AWS FDE supported the solution&lt;/h2&gt; 
-&lt;p&gt;In this project, TrendAI and AWS FDE collaborated across three areas:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Training, data, and evaluation&lt;/strong&gt;: AWS FDE advised on GRPO and reinforcement learning with verifiable rewards (RLVR), programmatic reward design, and evaluation methods. TrendAI applied these methods to its post-training pipeline and measured the improvements.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Inference optimization&lt;/strong&gt;: AWS FDE recommended traffic-aware benchmarking and evaluated quantization, KV-cache precision, GPU topology, and batching options. TrendAI deployed the selected vLLM configuration and validated it through the shadow pipeline summarized in Table 1.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Inference optimization automation&lt;/strong&gt;: AWS FDE advised on an AI-assisted workflow for searching vLLM configurations. The approach provided a structured way to compare candidate settings as part of the broader inference optimization workstream.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;h2 id="lessons-learned"&gt;Lessons learned&lt;/h2&gt; 
-&lt;p&gt;Three lessons from the engagement can apply to other organizations building domain-specific LLM systems:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;&lt;strong&gt;Consider reinforcement learning when outputs are verifiable –&lt;/strong&gt;&amp;nbsp;When a task provides programmatically checkable labels, schemas, identifiers, or other ground truth, teams can consider RLVR after establishing a capable SFT baseline and reliable reward and evaluation mechanisms.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Treat prompts and traffic as part of the serving configuration –&lt;/strong&gt;&amp;nbsp;The performance of inference acceleration methods is closely related to the prompt distribution. Semantic structure, output style, concurrency, and the long-context tail can change the winning configuration.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Measure quality alongside speed when changing precision –&lt;/strong&gt;&amp;nbsp;Weight and KV-cache precision are powerful inference acceleration levers, but precision changes can degrade model quality even when they improve serving performance or memory efficiency. Teams should measure both inference performance and domain-specific quality before adopting a configuration.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
-&lt;p&gt;TrendAI and AWS FDE co-developed a practical approach for improving both sides of a cyber security LLM system: reinforcement learning with verifiable rewards for model behavior and empirical inference optimization for long-context serving. The engagement produced training, evaluation, and inference configuration recommendations, while TrendAI’s shadow deployment demonstrated substantial latency improvements for the evaluated production traffic.&lt;/p&gt; 
-&lt;p&gt;Together, these improvements provide a foundation for scaling LLM-assisted threat detection while maintaining detection quality, responsiveness, and cost efficiency.&lt;/p&gt; 
-&lt;p&gt;The real measure of cyber security AI is not simply how quickly a model produces a response, but whether it helps defenders make better decisions sooner. Through its work with the AWS FDE, TrendAI improved the model reasoning and inference foundation behind LLM-assisted threat detection in TrendAI Vision One.&lt;/p&gt; 
-&lt;p&gt;The result is designed to help security operations center (SOC) teams turn large volumes of security telemetry into clearer, more actionable investigations. This can give analysts more time to focus on high-priority threats, help organizations respond more consistently, and allow security operations to scale without relying on equivalent growth in specialist resources.&lt;/p&gt; 
-&lt;p&gt;AWS customers can start a trial of TrendAI Vision One to see how AI-assisted detection, investigation, and response can improve the efficiency of their security operations.&lt;/p&gt; 
-&lt;h2 id="next-steps"&gt;Next steps&lt;/h2&gt; 
-&lt;p&gt;To learn more about building domain-specialized models, explore the &lt;a href="https://aws.amazon.com/ai/forward-deployed-engineering/" target="_blank" rel="noopener"&gt;AWS Forward Deployed Engineering&lt;/a&gt; and its technical advisory services for generative AI projects. For guidance on deploying and operating containerized AI workloads at scale, see the &lt;a href="https://docs.aws.amazon.com/eks/" target="_blank" rel="noopener"&gt;Amazon EKS documentation&lt;/a&gt;. You can also explore AWS guidance on optimizing generative AI inference with &lt;a href="https://aws.amazon.com/sagemaker/ai/" target="_blank" rel="noopener"&gt;Amazon SageMaker AI&lt;/a&gt;. To customize open-weight models with pre-built recipes from the AWS Forge science team, see &lt;a href="https://aws.amazon.com/sagemaker/ai/model-customization/" target="_blank" rel="noopener"&gt;Amazon SageMaker AI model customization&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;To see how TrendAI Vision One applies these capabilities across AWS and other environments, &lt;a href="https://www.trendaisecurity.com/en-us/platform" target="_blank" rel="noopener"&gt;explore the platform&lt;/a&gt; or &lt;a href="https://aws.amazon.com/marketplace/pp/prodview-u2in6sa3igl7c" target="_blank" rel="noopener"&gt;start a free trial in AWS Marketplace&lt;/a&gt;.&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-4-1.jpg" alt="Greta Pan" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Greta Pan&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Greta is a Staff Data Analytics Engineer at TrendAI, where she leads the development and post-training of large language models for cyber defense, with a focus on endpoint detection and other cyber security use cases. Her work spans AI/generative AI/ML, data engineering, and bringing AI solutions from ideation to production.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-5-1.jpg" alt="Jack (Jaekyung) Cho" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Jack (Jaekyung) Cho&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Jack is an Applied Scientist at the AWS Forward Deployed Engineering (AWS FDE), specializing in custom model optimization and supporting the optimization requirements of physical AI projects. Over his 6 years of experience, he has worked extensively across robotics, reinforcement learning, autonomous driving, and LLM post-training, specifically focusing on large-scale model training and alignment tuning.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-6-1.jpg" alt="Angie Wang" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Angie Wang&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Angie is a Senior Product Manager, Technical at the AWS Forward Deployed Engineering (AWS FDE), where she works with customers across the Asia-Pacific region to accelerate the adoption of generative AI. With a background in computer science and venture capital investment, she bridges business strategy and technical execution to help customers identify high-impact AI use cases and bring them to production.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22019-7-1.jpg" alt="Ray Wang" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Ray Wang&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Ray is a Senior Solutions Architect at AWS. With 15 years of experience in the IT industry, Ray is dedicated to building modern solutions on the cloud, especially in NoSQL, big data, machine learning, and Generative AI. As a hungry go-getter, he passed all 12 AWS and 4 Anthropic certificates to make his technical field not only deep but wide. He loves to read and watch sci-fi movies in his spare time.&lt;/p&gt; 
  &lt;/div&gt; 
 &lt;/footer&gt;</content:encoded>
 					
