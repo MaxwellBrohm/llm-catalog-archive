@@ -12,13 +12,13 @@
 	<atom:link href="https://pytorch.org/blog/feed/" rel="self" type="application/rss+xml" />
 	<link>https://pytorch.org/blog/</link>
 	<description></description>
-	<lastBuildDate>Mon, 21 Dec 2026 14:02:34 +0000</lastBuildDate>
+	<lastBuildDate>Tue, 29 Dec 2026 17:53:55 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
 	<sy:updateFrequency>
 	1	</sy:updateFrequency>
-	<generator>https://wordpress.org/?v=7.1.5</generator>
+	<generator>https://wordpress.org/?v=7.2</generator>
 
 <image>
 	<url>https://pytorch.org/wp-content/uploads/2024/10/cropped-favicon-32x32.webp</url>
@@ -28,6 +28,239 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>From Atomic Contention to 100x Speedups: Redesigning PyTorch&#8217;s index_select Backward on AMD GPUs</title>
+		<link>https://pytorch.org/blog/from-atomic-contention-to-100x-speedups-redesigning-pytorchs-index_select-backward-on-amd-gpus/</link>
+		
+		<dc:creator><![CDATA[Meta Contributors: Yvonne Liu, Haoyu Zhang, Supadchaya Puangpontip, Benson Ma; AMD Contributors: Jeff Daily]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 17:55:00 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=221805</guid>
+
+					<description><![CDATA[<p>TL;DR To eliminate severe atomic-addition contention on duplicate-heavy recommendation model batches, Meta and AMD contributors redesigned PyTorch’s index_select backward path on AMD GPUs (AMD Instinct™ MI300X and MI350X) by replacing...</p>
+<p>The post <a href="https://pytorch.org/blog/from-atomic-contention-to-100x-speedups-redesigning-pytorchs-index_select-backward-on-amd-gpus/">From Atomic Contention to 100x Speedups: Redesigning PyTorch&#8217;s index_select Backward on AMD GPUs</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<h2>TL;DR</h2>
+<p>To eliminate severe atomic-addition contention on duplicate-heavy recommendation model batches, Meta and AMD contributors redesigned PyTorch’s index_select backward path on AMD GPUs (AMD Instinct<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/2122.png" alt="™" class="wp-smiley" style="height: 1em; max-height: 1em;" /> MI300X and MI350X) by replacing direct atomic scatter-adds with a sorted, chunked reduction strategy wired underneath index_add_. The new path achieves up to 119x speedups and geometric-mean speedups of 5.6x–6.7x across eligible calls.</p>
+<p>Recommendation models often process batches containing repeated user or item IDs. Deduplicating these IDs lets the model perform embedding lookups and other per-ID computations once per unique ID, avoiding redundant work. index_select then maps the results back to their original batch positions, as illustrated in Figure 1.</p>
+<p><em><img fetchpriority="high" decoding="async" class="alignnone wp-image-221828 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-1024x455.png" alt="Deduplication avoids repeated per-ID computation" width="1024" height="455" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-1024x455.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-300x133.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
+<p><em>Figure 1. Deduplication avoids repeated per-ID computation. index_select uses the inverse mapping to expand back to their original batch positions.</em></p>
+<p>During training, index_select backward pass is a scatter-add into the unique rows. Every position that points to the same unique row adds into it, using atomic additions. When many IDs map to the same row, those atomic updates contend for the same memory locations, making duplicate-heavy batches particularly costly (See Figure 2).</p>
+<p><em><img decoding="async" class="alignnone wp-image-221826 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_2_forward_hd-1024x740.png" alt="Stock index_select’s forward math" width="1024" height="740" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_2_forward_hd-1024x740.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_2_forward_hd-300x217.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /><img decoding="async" class="alignnone wp-image-221827 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_2_backward_hd-1024x740.png" alt="Stock index_select’s backward math" width="1024" height="740" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_2_backward_hd-1024x740.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_2_backward_hd-300x217.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
+<p><em>Figure 2. Stock index_select’s forward (top) and backward (bottom) math.</em></p>
+<p>Atomics have notoriously been a performance bottleneck. In our tests, the impact was more pronounced on the AMD hardware we evaluated. Existing optimizations, such as <a href="https://github.com/pytorch/pytorch/pull/146264">fastatomics</a> and <a href="https://github.com/pytorch/pytorch/pull/181955">scatter_add optimization</a>, have helped mitigate this bottleneck on AMD GPUs. However, the backward pass of index_select remains slow on highly skewed inputs (where most indices select only a few rows).</p>
+<p>In this blog, we will describe our journey optimizing the backward pass of PyTorch’s index_select, achieving peak latency speedups of 100x on AMD Instinct<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/2122.png" alt="™" class="wp-smiley" style="height: 1em; max-height: 1em;" /> MI350X (Figure 3) and 119x on AMD Instinct<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/2122.png" alt="™" class="wp-smiley" style="height: 1em; max-height: 1em;" /> MI300X, with corresponding geometric-mean speedups of 5.6x and 6.7x across eligible calls.</p>
+<p><em><img decoding="async" class="alignnone size-large wp-image-223383" src="https://pytorch.org/wp-content/uploads/2026/12/figure_3_optimized_path_hd-1024x614.png" alt="figure_3_optimized_path_hd" width="1024" height="614" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_3_optimized_path_hd-1024x614.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_3_optimized_path_hd-300x180.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
+<p><em>Figure 3. MI350X Latency comparison pre-optimized vs optimized for bf16, D (embedding dim) = 128, M (num of indices) = 7 million.</em></p>
+<h2>index_select math</h2>
+<p>As illustrated in Figure 2, we write the input as x with N rows of D feature dimensions each, and the index as idx with M entries, each a row number in [0, N). index_select’s forward gathers rows for each of the M indices, giving an MxD output from an NxD input. Every output row is written exactly once, so it&#8217;s fully parallel and limited only by memory bandwidth; duplicate indices just read the same input row more than once.</p>
+<p>In the backward pass, on the other hand, each input row receives the gradient of every output row that copied it: grad_x[r, :] = Σ grad_out[i, :] over all i with idx[i] = r, and rows nobody selected get zero. The stock backward kernel implements this as a scatter-add, zeros(N, D).index_add_(0, idx, grad_out).</p>
+<p>Why is the stock backward slow? It assigns one thread per element of grad_out, and each thread atomically adds its value into grad_x[idx[i], :]. When indices repeat, many threads atomically add to the same output locations. These updates contend with each other, so more repeated indices mean more contention and a slower backward pass. Throughput falls as contention rises: in our sweep with M = 7M, the stock backward took ~168 ms when all indices mapped to a single hot row, compared to ~3.2 ms when all indices were unique. On ROCm, bf16/fp16 atomics make it worse: unless the packed-pair path applies, each one is a compare-and-swap retry loop, and every add rounds to the low-precision output type.</p>
+<h2>The optimizations</h2>
+<h3>1. Replacing atomics with sorted reduction</h3>
+<p>The key optimization adds a sorted, chunked reduction path for eligible backward calls (see the <a href="#eligibility">Eligibility</a> section).</p>
+<p>Our first version of the sorted reduction path sorts (destination index, original gradient row) pairs so duplicate indices are contiguous. We call each consecutive sequence of equal indices in the sorted array a group. It then finds where each group starts and ends, splits groups larger than 512 entries into smaller chunks, and reduces each chunk in registers. If a group fits in one chunk, a single writer stores the result without atomic adds. If a group spans multiple chunks, each chunk sums its gradients first, then uses atomic adds to combine its result with the other chunks targeting the same row.</p>
+<p>A host-known upper-bound grid plus device-side early exit avoids host synchronization. The kernel reads the original contiguous gradient through the sorted permutation, avoiding a reordered gradient tensor.</p>
+<table>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>Duplication Level</th>
+<th>N (num of rows)</th>
+<th>Stock backward (ms)</th>
+<th>Optimized backward (ms)</th>
+<th>Speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uniform</td>
+<td>Low</td>
+<td>3,500,000</td>
+<td>1.6215</td>
+<td>4.3289</td>
+<td>0.37x</td>
+</tr>
+<tr>
+<td>Uniform</td>
+<td>Medium</td>
+<td>350,000</td>
+<td>1.4795</td>
+<td>2.0976</td>
+<td>0.71x</td>
+</tr>
+<tr>
+<td>Uniform</td>
+<td>High</td>
+<td>35,000</td>
+<td>1.4329</td>
+<td>1.8289</td>
+<td>0.78x</td>
+</tr>
+<tr>
+<td>Skewed</td>
+<td>Low</td>
+<td>3,500,000</td>
+<td>13.4018</td>
+<td>4.0132</td>
+<td>3.34x</td>
+</tr>
+<tr>
+<td>Skewed</td>
+<td>Medium</td>
+<td>350,000</td>
+<td>13.3274</td>
+<td>2.3042</td>
+<td>5.78x</td>
+</tr>
+<tr>
+<td>Skewed</td>
+<td>High</td>
+<td>35,000</td>
+<td>13.2867</td>
+<td>1.8897</td>
+<td>7.03x</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 1. Backward latency of the initial sorted-reduction path (M = 3,500,000).</em></p>
+<p>However, even though the sorted path does speed up the skewed cases by 7x, it regresses the performance by 3x when the indices are uniformly distributed. See Table 1. The intuitive fix would be gating the optimization by skewness (i.e., only enabling the optimization when the indices are skewed). However, one cannot simply know the skewness without inspecting the actual data, which will introduce a CPU-GPU synchronization point.</p>
+<h3>2. Improving the compact reduction kernel</h3>
+<p>Alternatively, we did a latency breakdown of our sorted path (Table 2) to find the cause of the slowdown. The largest cost came from compact reduction, the kernel that reads gradients using the sorted indices’ original positions and sums them in chunks for each destination row. The next largest cost was FP32 output conversion and accumulator initialization, followed by the sorting cost.</p>
+<table>
+<thead>
+<tr>
+<th>Bwd component</th>
+<th>Latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total profiled backward</td>
+<td>3213.5 us</td>
+</tr>
+<tr>
+<td>Compact reduction</td>
+<td>1979.8 us</td>
+</tr>
+<tr>
+<td>Output FP32→BF16 cast</td>
+<td>469.2 us</td>
+</tr>
+<tr>
+<td>FP32 accumulator init</td>
+<td>271.5 us</td>
+</tr>
+<tr>
+<td>Sort and segment</td>
+<td>249.3 us</td>
+</tr>
+<tr>
+<td>Radix sort</td>
+<td>174.9 us</td>
+</tr>
+<tr>
+<td>Unique-by-key</td>
+<td>74.4 us</td>
+</tr>
+<tr>
+<td>Result initialization</td>
+<td>125.5 us</td>
+</tr>
+<tr>
+<td>Index prep/bounds</td>
+<td>60.4 us</td>
+</tr>
+<tr>
+<td>Long-run metadata</td>
+<td>34.1 us</td>
+</tr>
+<tr>
+<td>Long reduction</td>
+<td>23.7 us</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 2. Sorted path (initial version) overhead breakdown.</em></p>
+<p>For uniform M≈N, atomic contention is already low. Most groups are short enough to fit in one chunk. Each chunk reduces gradients from only about 1.58 indices on average. Compact reduction therefore helps little with atomic adds while paying for:</p>
+<ul>
+<li>About 2.25M tiny reduction runs.</li>
+<li>Sorted positions lookups.</li>
+<li>Permuted gradient-row reads.</li>
+<li>Scheduling up to N reduction tasks before the actual number of groups is known, leaving roughly 1.31 million tasks with no group to process.</li>
+<li>FP32 accumulation output.</li>
+</ul>
+<p>To reduce the overhead of processing these small groups, we made three changes to the compact reduction kernel:</p>
+<ul>
+<li>Removed two synchronization barriers and the shared-memory metadata used by each reduction task in the D = 128, BF16 path.</li>
+<li>Numbered reduction tasks using the actual group count, num_segments, instead of the upper bound, max_segments, so the kernel skips unused task slots.</li>
+<li>Increased the launch configuration from one-wave-per-block, &lt;64, 1&gt;, to 4-waves-per-block, &lt;64, 4&gt;.</li>
+</ul>
+<p>The three changes produced ~35% performance boost in the compact reduction kernel.</p>
+<p>For D = 128, the &lt;64, 4&gt; layout assigns only two feature columns per thread in one wave, which we believe provides too little useful work per memory load of the rows. We therefore switched it to a &lt;16, 16&gt; layout, which assigns eight features per thread and four chunks per wave. The total data loaded is unchanged, but each wave needs about 4x fewer dependent memory waits and load instructions for the same work.</p>
+<p>The trade-off is that the 4 chunks in a wavefront run in lockstep, so a long chunk holds back the others; this kernel is therefore used only for schedules averaging under ~384 rows per chunk. This optimization yielded another 30% improvement in the performance of the compact reduction kernel.</p>
+<h3>3. Reducing sorting and conversion overhead</h3>
+<p>We then optimized the sort by forcing OneSweep radix sort on all M &gt;= 1,000,000, instead of defaulting to the merge sort algorithm when M &lt; 1,024&#215;1,024. We also changed to int32 keys instead of int64, since the sorted path already requires num_rows &lt;= INT_MAX and M &lt;= INT_MAX.</p>
+<p>To remove the FP32 conversion overhead, we switched from fp32 accumulation back to the input dtype, matching the stock backward kernel. The sums within each chunk are still computed in FP32 registers.</p>
+<p>Together, these two component savings amount to approximately 26% of the initial version latency.</p>
+<h3>4. Increasing parallelism for hot rows</h3>
+<p>After all the above optimizations, there was still a regression at D=128 when M is around 1 million and the index covers a few hundred to a few thousand distinct rows. We found the causes:</p>
+<ul>
+<li>Too few compact tasks. With 512-entry boundaries there are about 2,000-3,000 tasks of up to 512 serial rows each, which cannot fill 256-304 CUs.</li>
+<li>A serial final pass. long_final_pass sums every chunk of a run in one block of inner_size threads, one chunk after another: 445 us of a 750 us call for a single hot row on MI300X.</li>
+</ul>
+<p>We could raise the M &gt;= 1,000,000 threshold to restrict the sorted path to larger inputs, where its overhead is easier to amortize. Instead, we increased parallelism so these smaller workloads could also benefit: the reduction now uses three paths &#8211; short runs of up to 512 entries are reduced directly; mid-length runs of 513–8,192 entries use 128- or 512- entry chunks; and long runs of more than 8,192 entries use 512-entry chunks followed by a second reduction pass. We kept 512-entry chunks for long runs because they performed best in the single-hot-row case.</p>
+<p>To parallelize the long final pass, we give it 1024-thread blocks whose y threads stride over the chunks and are combined in lane order through shared memory, so it stays deterministic and needs no atomics. It also bounds the loop by the chunks actually used, so calls with no long runs exit at once.</p>
+<p>Finally, we extend the packed bf16 atomic optimization (v2bf16) to fp16 with v2f16. When a row is split across chunks, each chunk&#8217;s sums are added to the fp16 output two values at a time instead of one, halving the number of atomics. Without it, the finer chunk stride made fp16 slower at M = 4M.</p>
+<p>Figure 4 illustrates the final sorted path. Together, they make backward <strong>1.03x &#8211; 100x faster</strong> than stock index_add_ across every index distribution, for bf16, fp16 and fp32 at D=128 and 256, with M &gt;= 1,000,000. Full sweeping results can be found in the next section.</p>
+<p><em><img decoding="async" class="alignnone wp-image-221829 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_4_hd-1024x498.png" alt="Illustration of the final sorted path" width="1024" height="498" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_4_hd-1024x498.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_4_hd-300x146.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
+<p><em>Figure 4. Illustration of the final sorted path.</em></p>
+<h2>Performance benchmarks</h2>
+<h3>Throughput</h3>
+<p>As can be seen in Figure 5 and 6, the sorted path is faster in all 24 cells on both MI350X<sup>[1]</sup> and MI300X.</p>
+<p><strong>one_hot</strong> means every index hits one row; a <strong>Zipf</strong> distribution with exponent 1.2 is a power-law popularity distribution: a steep head plus a long tail. One row takes about a fifth of the hits, yet every row is still hit, which is the classic shape of real-world ID and item popularity; <strong>uniform_div_1000</strong> means every row gets about 1,000 hits, no hot rows; <strong>all_unique</strong> means no repeated rows.</p>
+<p><em><img decoding="async" class="alignnone wp-image-221823 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_5_hd-1024x515.png" alt="MI350X geomean-over-M speedup" width="1024" height="515" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_5_hd-1024x515.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_5_hd-300x151.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
+<p><em>Figure 5. MI350X geomean-over-M speedup.</em></p>
+<p><em><img decoding="async" class="alignnone wp-image-221822 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_6_hd-1024x515.png" alt="MI300X geomean-over-M speedup" width="1024" height="515" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_6_hd-1024x515.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_6_hd-300x151.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
+<p><em>Figure 6. MI300X geomean-over-M speedup.</em></p>
+<p>The sorted path has also been validated on a few Meta production models, reducing end-to-end training step time by <strong>5%–8%</strong>. These results demonstrate that the kernel-level speedups translate into measurable gains in model-level training performance.</p>
+<hr />
+<p><sup>[1]</sup> The AMD MI350X and MI300X benchmarks were using ROCm version 7.0.2, AMD driver version 6.14, and were power capped at 1000W, which follows Meta’s in-house server settings.</p>
+<h3>Memory</h3>
+<p>These throughput gains come at the cost of additional temporary GPU memory for sorting index–position pairs, storing segment boundaries and chunk metadata, and buffering partial reductions. However, it reads gradients directly from the original tensor through the sorted permutation, avoiding a full reordered copy of the gradient tensor. It uses ≈24.5 MB for the M=N=1,000,000, D = 128, BF16 case.</p>
+<h2>Integration</h2>
+<p>The sorted path is wired into index_add_, not into a new autograd function. index_select&#8217;s backward is unchanged: it is still the CompositeImplicitAutograd index_select_backward, which computes zeros(N, D).index_add_(0, idx, grad). That call reaches the ROCm index_add_ kernel (index_add_cuda_impl in Indexing.cu), which keeps its existing early exits: deterministic mode still routes to index_put_(…, accumulate=True), and empty slices return immediately. It then calls index_add_sorted_rocm. If the inputs pass the <a href="#eligibility">gate</a>, the sorted path adds the reduced gradients into the output and returns; otherwise the stock atomic kernels run as before.</p>
+<p>We wired it like this deliberately. An earlier version registered a CUDA kernel for index_select_backward directly, which turned the composite op into one that autograd could no longer differentiate through, breaking double backward, forward-mode AD and torch.compile. Wiring it into index_add_ keeps index_select and its autograd formulas untouched, so double backward, forward AD and torch.compile still work as before. Every other index_add_ caller with an eligible shape also benefits, including direct index_add_ calls and other ops whose backward uses it. Nothing else changes: no model, Python or API changes, and unsupported shapes fall back to the original kernels.</p>
+<h2 id="eligibility">Eligibility</h2>
+<p>The same optimization is available in both <strong>PyTorch index_select</strong> and <strong>FBGEMM group_index_select</strong>, and is only enabled when all of the following hold:</p>
+<ul>
+<li>MI300X or MI350X.</li>
+<li>alpha == 1.</li>
+<li>dtype is fp16, bf16, fp32 or fp64.</li>
+<li>result, source and index are contiguous, and source.dim() == result.dim() &gt; 0.</li>
+<li>num_indices (M) &gt;= 1,000,000 and &lt;= INT_MAX; 0 &lt; num_rows &lt;= INT_MAX.</li>
+<li>Flattened inner size (D) is 128 or 256.</li>
+<li>For fp16/bf16, the result is 4-byte aligned (needed by the packed output atomics).</li>
+</ul>
+<p><strong>Why is it gated to M &gt;= 1,000,000?</strong> because the sorted path has a fixed per-call cost (about ten kernel launches plus a radix sort) that only pays off when there are enough indices to amortize it. At 1M and above it beat the baseline in every swept case, the smallest gain being 1.03x, while on small or low-contention inputs the fixed cost would make it slower than the baseline&#8217;s direct atomics.</p>
+<p><strong>Why is it gated to D ∈ {128, 256} ?</strong> because its dense reduction kernel is specialized for those row widths (16 × 16 or 32 × 8 thread subgroups, 8 features per lane). When we tried D = 64 it was slower than the baseline in 21 of 144 cases (down to 0.66x) on low-contention inputs, so D = 64 and other widths keep the existing kernels.</p>
+<p>Calls that do not meet the eligibility conditions continue to use the stock backward kernels, and other atomic-based operations are unchanged.</p>
+<h2>What’s next</h2>
+<p>This optimization is not specific to the index_select kernel, kernels that share the same scatter-add backward can all benefit from it, such as gather, cummax/cummin, x[idx] (_index_put_impl_), embedding_dense_backward_cuda.</p>
+<p>The optimization is not specific to AMD hardware either. In our in-house tests on B200, index_add_ uses a TMA bulk-reduce kernel, but hot rows still serialize: with a single hot row at bf16, D128, M = 7M, B200 takes 30.8 ms versus 1.67 ms for the MI350X sorted path. A sorted path could help NVIDIA GPUs on high-contention inputs, while the TMA kernel should stay for near-unique indices.</p>
+<p>We will continue to:</p>
+<ul>
+<li>Extend the sorted reduction to the kernels above, starting with scatter_add -based backward passes.</li>
+<li>Tune the gate: sweep M between 8K and 1M to find where the sorted path starts paying off, and revisit D = 64, which was slower than the baseline on low-contention inputs.</li>
+<li>Prototype the sorted path on NVIDIA, choosing between it and the TMA kernel based on index contention.</li>
+</ul>
+<p>Code: <a href="https://github.com/pytorch/pytorch/pull/200477">https://github.com/pytorch/pytorch/pull/200477</a></p>
+<p>The post <a href="https://pytorch.org/blog/from-atomic-contention-to-100x-speedups-redesigning-pytorchs-index_select-backward-on-amd-gpus/">From Atomic Contention to 100x Speedups: Redesigning PyTorch&#8217;s index_select Backward on AMD GPUs</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>Customizing PyTorch Linux Wheels for Managed Software Stacks</title>
 		<link>https://pytorch.org/blog/customizing-pytorch-linux-wheels-for-managed-software-stacks/</link>
 		
@@ -79,7 +312,7 @@
 </table>
 <p>The diagram below shows where downstream customization fits into the shared Linux wheel build process. Downstream builds can adjust build configuration and Python requirements. During repair, the custom policy chooses which runtime libraries to bundle, and uses wheel-local runtime paths with an optional platform tag override.</p>
 <p><!-- IMAGE PLACEHOLDER: Figure 1 - download from the Google Doc and upload to the WP media library, then replace this comment with the real <img> or WP image block --></p>
-<p><em><img fetchpriority="high" decoding="async" class="alignnone wp-image-221538 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/flow.png" alt="" width="1600" height="670" srcset="https://pytorch.org/wp-content/uploads/2026/12/flow.png 1600w, https://pytorch.org/wp-content/uploads/2026/12/flow-300x126.png 300w, https://pytorch.org/wp-content/uploads/2026/12/flow-1024x429.png 1024w" sizes="(max-width: 1600px) 100vw, 1600px" /></em></p>
+<p><em><img decoding="async" class="alignnone wp-image-221538 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/flow.png" alt="" width="1600" height="670" srcset="https://pytorch.org/wp-content/uploads/2026/12/flow.png 1600w, https://pytorch.org/wp-content/uploads/2026/12/flow-300x126.png 300w, https://pytorch.org/wp-content/uploads/2026/12/flow-1024x429.png 1024w" sizes="(max-width: 1600px) 100vw, 1600px" /></em></p>
 <p><em>Figure 1. Downstream customization of PyTorch Linux wheels. Blue denotes upstream defaults; orange highlights downstream choices. Under the custom policy, repair sets wheel-local runtime paths, while the deployment environment must make any unbundled runtime libraries available to the dynamic loader.</em></p>
 <p>In custom mode, the repair process unpacks the wheel and invokes the required downstream hook against its <code>torch/</code> directory. The hook completely replaces the built-in dependency copier. After it completes, the shared tooling applies wheel-local runtime paths, preserves or overrides platform tags, and repacks the wheel.</p>
 <p>Upstream maintains the shared repair process; downstream distributors implement their dependency-copying logic, provide compatible external libraries, and validate the resulting artifacts in their deployment environments.</p>
@@ -1078,60 +1311,7 @@ REGISTER_PRIVATEUSE1_PROFILER(AIUActivityProfiler);
 		
 		
 			</item>
-		<item>
-		<title>Building the Open Intelligence Layer: Quarterly Progress Across PyTorch Foundation Projects</title>
-		<link>https://pytorch.org/blog/building-the-open-intelligence-layer-quarterly-progress-across-pytorch-foundation-projects/</link>
-		
-		<dc:creator><![CDATA[PyTorch Foundation]]></dc:creator>
-		<pubDate>Fri, 04 Dec 2026 16:45:45 +0000</pubDate>
-				<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=216521</guid>
-
-					<description><![CDATA[<p>TL;DR Open source artificial intelligence advances most reliably when developers, researchers, and systems architects collaborate openly on shared infrastructure. Over the past year, the PyTorch Foundation has evolved into a...</p>
-<p>The post <a href="https://pytorch.org/blog/building-the-open-intelligence-layer-quarterly-progress-across-pytorch-foundation-projects/">Building the Open Intelligence Layer: Quarterly Progress Across PyTorch Foundation Projects</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<h2>TL;DR</h2>
-<p>Open source artificial intelligence advances most reliably when developers, researchers, and systems architects collaborate openly on shared infrastructure. Over the past year, the PyTorch Foundation has evolved into a multi-project home supporting key open source projects that developers use for training, optimizing, serving, and running models on any chip in any cloud for any agent, including PyTorch, vLLM, DeepSpeed, Ray, Helion, and Safetensors.</p>
-<p>The third quarter marked a period of engineering velocity across this ecosystem, delivering foundational upgrades that streamline how teams train, optimize and serve models in real-world production environments. These quarterly achievements represent far more than routine software releases; together, they solve the critical friction points of modern AI systems.</p>
-<p>In this update, project maintainers share key engineering milestones and runtime improvements shipped across our hosted ecosystem during the past quarter.</p>
-<h2><img decoding="async" class="alignnone size-medium wp-image-70360" src="https://pytorch.org/wp-content/uploads/2026/04/PyTorch-Logo-2022_RGB_PyTorchLogo_Horiz_fullColor_RGB-300x118.png" alt="" width="300" height="118" srcset="https://pytorch.org/wp-content/uploads/2026/04/PyTorch-Logo-2022_RGB_PyTorchLogo_Horiz_fullColor_RGB-300x118.png 300w, https://pytorch.org/wp-content/uploads/2026/04/PyTorch-Logo-2022_RGB_PyTorchLogo_Horiz_fullColor_RGB-1024x404.png 1024w" sizes="(max-width: 300px) 100vw, 300px" /></h2>
-<h2>Faster Cadence and Broadened Hardware Support</h2>
-<p>The core PyTorch project increased development momentum in Q3 by shipping three releases, culminating in <a href="https://pytorch.org/blog/pytorch-2-15-release-blog/">PyTorch 2.15</a>. This release brings substantial performance and stability gains across both torch.compile and the distributed execution stack. Alongside runtime enhancements, the contributor community achieved an exceptional milestone by closing more than 3,000 open issues in a single month, burning down long-standing technical debt in the TorchScript backlog.</p>
-<p>Hardware platform support continues to broaden across the ecosystem. PyTorch added initial enablement for NVIDIA Rubin architectures, rolled out experimental ROCm wheels for AMD platforms, and incorporated key updates across Intel architectures. Navigating out-of-tree backends is now significantly more straightforward thanks to a refreshed platform page on the official Get Started site. On the mobile and edge fronts, ExecuTorch continues to gain strong traction in embedded environments and local model deployments, while AOTInductor bridges work between cloud servers and edge devices. Looking ahead, the PyTorch 2.16 branch cut is scheduled for the end of November, with the final release planned before year-end.</p>
-<h2><img decoding="async" class="alignnone size-medium wp-image-3612" src="https://pytorch.org/wp-content/uploads/2025/05/vllm-logo-text-light-300x86.png" alt="" width="300" height="86" srcset="https://pytorch.org/wp-content/uploads/2025/05/vllm-logo-text-light-300x86.png 300w, https://pytorch.org/wp-content/uploads/2025/05/vllm-logo-text-light-1024x294.png 1024w" sizes="(max-width: 300px) 100vw, 300px" /></h2>
-<h2>Modernized Engine and Day-0 Model Delivery</h2>
-<p>vLLM kept its two-week release cadence while reworking core parts of the serving engine. Model Runner V2 is now the only execution engine in vLLM: the <a href="https://github.com/vllm-project/vllm/pull/63373">Model Runner V1 removal</a> merged this month and deleted 37k lines, and v0.34 will be the first release without it. A new Rust frontend is available as an opt-in, drop-in replacement for the Python API server, the KV cache layout is now standardized across attention types, and vLLM finished the <a href="https://vllm.ai/blog/2026-11-06-stable-abi-cuda">first stage of its migration to the libtorch stable ABI</a>. For long-context and agentic workloads, vLLM added native tiered KV cache offloading to CPU memory and disk, with integrations for Mooncake and LMCache.</p>
-<p>DeepSeek V4.1 Flash shows how these improvements add up on NVIDIA hardware. In the three weeks after the model’s release, vLLM <a href="https://vllm.ai/blog/2026-10-07-deepseek-v41-flash">improved its AgentX throughput by 5.3x</a> under a 150 tokens/s per user constraint. On a full GB300 NVL72 rack with P/D disaggregation and Wide-EP, vLLM <a href="https://vllm.ai/blog/2026-10-23-deepseek-v41-flash-pd-wide-ep">serves the model at 954K tokens/s per GPU</a>, with decode throughput within 6% of DeepSeek’s own DeepInfer engine. On Vera Rubin NVL72, vLLM <a href="https://vllm.ai/blog/2026-11-12-deepseek-v41-flash-vera-rubin">reaches 58x the throughput of GB300 NVL72 at 387 tokens/s per user</a>.</p>
-<p>Hardware coverage also broadened across AMD and Google TPUs. On AMD Instinct MI355X, vLLM <a href="https://vllm.ai/blog/2026-10-16-kimi-k3-mi355x">matched NVIDIA HGX B300 throughput per GPU for Kimi K3 on AgentX</a>. It also added P/D disaggregation for DeepSeek V4 Pro through the MoRI-IO KV connector, added MoRI EP V2 support, and shipped day-0 Instinct support for MiniMax M3.1 Flash and Kimi K3.1 Pro. In October, <a href="https://vllm.ai/blog/2026-10-20-vllm-torchtpu">vLLM TorchTPU</a> launched with Google, bringing native PyTorch serving to TPUs with speculative decoding, prefix caching, KV cache offloading, and disaggregated serving. The launch also included a community TPU capacity pool for open-source contributors.</p>
-<p>The project delivered day-0 support for major model releases including <a href="https://vllm.ai/blog/2026-11-04-kimi-k31-pro">Kimi K3.1 Pro</a>, <a href="https://vllm.ai/blog/2026-10-07-deepseek-v41-flash">DeepSeek V4.1 Flash</a>, and <a href="https://vllm.ai/blog/2026-10-23-minimax-m31-flash">MiniMax M3.1 Flash</a>. Speculative decoding is a first-class part of Model Runner V2, with support for EAGLE, MTP, DFlash, and DSpark along with <a href="https://vllm.ai/blog/2026-10-14-adaptive-verification-online-estimator">adaptive verification</a>. Model-specific kernel work also accelerated, including the <a href="https://vllm.ai/blog/2026-10-16-kimi-k3-megakernel">megakernel optimizations for Kimi K3</a>. For the rest of Q4, the maintainers plan to make the Rust frontend the default, deepen support for agentic serving workloads, keep optimizing for NVIDIA Vera Rubin, and bring up AMD MI455X and TPU v7+. The full roadmap is at <a href="https://roadmap.vllm.ai">roadmap.vllm.ai</a>, and maintainers will meet the community at PyTorch Day Korea on November 21 and PyTorch Day China in Beijing on December 12.</p>
-<h2><img decoding="async" class="alignnone size-medium wp-image-216534" src="https://pytorch.org/wp-content/uploads/2026/12/deepspeed-logo-uppercase-bold-white-1.15-1-300x80.png" alt="" width="300" height="80" srcset="https://pytorch.org/wp-content/uploads/2026/12/deepspeed-logo-uppercase-bold-white-1.15-1-300x80.png 300w, https://pytorch.org/wp-content/uploads/2026/12/deepspeed-logo-uppercase-bold-white-1.15-1.png 582w" sizes="(max-width: 300px) 100vw, 300px" /></h2>
-<h2>Advanced Offloading and Hardware Diversity</h2>
-<p>DeepSpeed focused heavily on memory efficiency for frontier model training and welcomed Huawei to its Technical Steering Committee this quarter. Engineering efforts concentrated on multi-tier memory offloading for both optimizer states and activation memory, with dedicated technical guides slated for publication soon.</p>
-<p>Accelerator coverage expanded with newly established Apple Metal continuous integration workflows, revived NPU testing pipelines, and the onboarding of Kunlunxin hardware. DeepSpeed also revitalized its hybrid engine to enable fluid transitions between distributed training and token sampling, while advancing model distillation tooling. Development is progressing on Ray-native pipeline parallelism and AutoEP for automated expert parallelism. In addition, the DeepSpeed team will present a <a href="https://arxiv.org/abs/2605.01938">research paper</a> at the Supercomputing conference analyzing the energy consumption and efficiency of host offloading on Grace Hopper clusters.</p>
-<h2><img decoding="async" class="alignnone size-medium wp-image-5720" src="https://pytorch.org/wp-content/uploads/2025/10/Ray-300x111.png" alt="Ray" width="300" height="111" srcset="https://pytorch.org/wp-content/uploads/2025/10/Ray-300x111.png 300w, https://pytorch.org/wp-content/uploads/2025/10/Ray-1024x378.png 1024w, https://pytorch.org/wp-content/uploads/2025/10/Ray.png 1391w" sizes="(max-width: 300px) 100vw, 300px" /></h2>
-<h2>The Workload Runtime for the Frontier</h2>
-<p>Ray’s recent releases focus on reliability at scale. The team <a href="https://www.anyscale.com/blog/how-we-scaled-ray-from-batch-inference-to-10000-node-training-clusters">hardened Ray on 10,000-node clusters</a>, while <a href="https://github.com/ray-project/ray/releases/tag/ray-2.59.0">Ray Serve LLM and Ray Data LLM reached general availability</a>, providing stable APIs for online serving and batch inference.</p>
-<p>Ray is supporting several prominent frontier-model efforts. <a href="https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf">NVIDIA’s Nemotron 3 Ultra</a> uses Ray to coordinate reinforcement learning across more than 3,000 GPUs. <a href="https://microsoft.ai/pdf/mai-thinking-1.pdf">Microsoft AI’s MAI-Thinking-1</a> uses Ray for fault recovery and RL orchestration, as well as a 30,000-CPU-core pipeline for building software-engineering environments. Reflection uses Ray and KubeRay for the document-processing pipeline behind <a href="https://reflection.ai/documents/beam-model-tech-report">Beam</a>, its 501B-parameter open-weight model.</p>
-<p>In AI for science, <a href="https://www.anyscale.com/blog/lila-sciences-anyscale-glm-training-one-million-tokens">Lila Sciences and the SkyRL team</a> demonstrated million-token-per-sequence GLM training. <a href="https://periodic.com/news/ai-infrastructure-at-periodic">Periodic Labs</a> is using Ray within its scientific RL infrastructure to train models that analyze experiments in the search for better superconductors and magnets.</p>
-<p>For agentic workloads, Ray introduced <a href="https://www.anyscale.com/blog/announcing-native-sandboxing-in-ray">experimental native sandboxes</a>, developed with Google and built on gVisor. Teams can schedule isolated environments for model-generated code alongside their training and inference workers using the same Ray primitives. The launch demonstrated scaling to 100,000 sandboxes in 20 seconds across thousands of Google Kubernetes Engine nodes.</p>
-<p>The community is growing rapidly. <a href="https://www.anyscale.com/blog/ray-summit-2026-recap">Ray Summit</a>, co-located with the vLLM conference, brought together more than 2,000 attendees and over 800 hands-on training participants. The new <a href="https://pytorch.org/blog/announcing-the-special-interest-group-sig-for-ray-on-accelerators/">Accelerator Special Interest Group</a> invites hardware vendors and contributors to collaborate on hardware-aware scheduling, communication, and testing, while <a href="https://www.anyscale.com/blog/donate-kuberay-cncf">KubeRay’s acceptance into CNCF Sandbox</a> strengthens collaboration with the Kubernetes ecosystem.</p>
-<h2><img decoding="async" class="alignnone size-medium wp-image-77451" src="https://pytorch.org/wp-content/uploads/2026/05/Helion-medium2-300x82.png" alt="" width="300" height="82" srcset="https://pytorch.org/wp-content/uploads/2026/05/Helion-medium2-300x82.png 300w, https://pytorch.org/wp-content/uploads/2026/05/Helion-medium2.png 743w" sizes="(max-width: 300px) 100vw, 300px" /></h2>
-<h2>Megakernels Across Heterogeneous Silicon</h2>
-<p>Helion advanced portable kernel authoring, demonstrating that developers can achieve peak performance without managing separate device implementations. Helion added a CuTe DSL backend for NVIDIA Blackwell and a Pallas backend for Google TPUs. Authoring from a single kernel source, Helion outpaced cuDNN FlashAttention 4 and FlexAttention on Blackwell, while exceeding Tokamax performance on TPU hardware.</p>
-<p>The project also delivered its Megakernel compiler, which fuses multiple discrete operations and overlaps computational execution with weight memory loading. The first production Megakernel is currently running in Spark Open Release through SGLang. Helion is now integrated directly into the Hugging Face kernels registry, supported by collaborative contributions from Google, NVIDIA, AMD, Intel, Red Hat, Hugging Face, and IBM. Following four releases and five conference presentations across San Jose and China during Q3, Helion is focusing its upcoming efforts on generalizing the CuTe DSL backend, broadening kernel coverage, and open-sourcing additional Megakernels.</p>
-<h2><img decoding="async" class="alignnone size-medium wp-image-61384" src="https://pytorch.org/wp-content/uploads/2026/04/safetensors-300x54.png" alt="" width="300" height="54" srcset="https://pytorch.org/wp-content/uploads/2026/04/safetensors-300x54.png 300w, https://pytorch.org/wp-content/uploads/2026/04/safetensors.png 437w" sizes="(max-width: 300px) 100vw, 300px" /></h2>
-<h2>Faster Model Loading on GPUs</h2>
-<p>Safetensors focused this quarter on how quickly weights get from disk to GPU. A new prefetch API reads a checkpoint and copies it to a CUDA device in the background, handing tensors to the framework as zero-copy views as soon as they land. A prefetch plan lets each process declare which tensors, or which rows of a tensor, it needs; anything left out is never read or allocated, which suits tensor-parallel serving where each GPU holds only its share of the model. On a 704 GB checkpoint served across eight GPUs with vLLM, cold load time went from over an hour with the 0.8 default loader to about 15 seconds. The prefetch loader is available today in the 0.9 release candidates for PyTorch on Linux, with the final 0.9 release planned for end of the year.</p>
-<h2>Join the PyTorch Community and Build With Us</h2>
-<p>Open source AI advances fastest when developers, researchers, and systems engineers build together. At PyTorch Conference North America 2026, Foundation-hosted projects PyTorch, vLLM, DeepSpeed, Ray, Helion, and Safetensors featured heavily in keynotes, technical ecosystem milestones, and our annual Contributor Awards celebrating cross-stack collaboration. You can explore the full <a href="https://pytorch.org/blog/pytorch-conference-north-america-2026-accelerating-open-intelligence-together/">event recap</a> of these technical presentations and milestones directly on our event page.</p>
-<p>We invite you to test the PyTorch 2.15 release in your environment, integrate vLLM Model Runner V2 into your inference stack, and benchmark Helion kernels in your training workflows. Share your benchmarks and questions on the PyTorch developer forums and GitHub, and register to connect with the team and fellow builders in person at our upcoming PyTorch Days in <a href="https://pytorch.org/event/pytorch-day-korea-2026/">Korea</a>, <a href="https://pytorch.org/event/pytorch-day-japan-2026/">Japan</a> and <a href="https://pytorch.org/event/pytorch-day-china-2026/">China</a>.</p>
-<p>The post <a href="https://pytorch.org/blog/building-the-open-intelligence-layer-quarterly-progress-across-pytorch-foundation-projects/">Building the Open Intelligence Layer: Quarterly Progress Across PyTorch Foundation Projects</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
 	</channel>
 </rss>
 
-<!-- plugin=object-cache-pro client=phpredis metric#hits=4634 metric#misses=61 metric#hit-ratio=98.7 metric#bytes=1508639 metric#prefetches=239 metric#store-reads=35 metric#store-writes=8 metric#store-hits=246 metric#store-misses=45 metric#sql-queries=20 metric#ms-total=643.94 metric#ms-cache=25.96 metric#ms-cache-avg=0.6181 metric#ms-cache-ratio=4.0 -->
+<!-- plugin=object-cache-pro client=phpredis metric#hits=4548 metric#misses=60 metric#hit-ratio=98.7 metric#bytes=1574775 metric#prefetches=153 metric#store-reads=62 metric#store-writes=8 metric#store-hits=257 metric#store-misses=44 metric#sql-queries=19 metric#ms-total=593.17 metric#ms-cache=26.06 metric#ms-cache-avg=0.3776 metric#ms-cache-ratio=4.4 -->
