@@ -12,7 +12,7 @@
 	<atom:link href="https://pytorch.org/blog/feed/" rel="self" type="application/rss+xml" />
 	<link>https://pytorch.org/blog/</link>
 	<description></description>
-	<lastBuildDate>Tue, 29 Dec 2026 17:53:55 +0000</lastBuildDate>
+	<lastBuildDate>Wed, 30 Dec 2026 15:16:09 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -28,6 +28,307 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>Faster Muse Spark Open decoding on AMD MI350X with TLX kernels</title>
+		<link>https://pytorch.org/blog/faster-muse-spark-open-decoding-on-amd-mi350x-with-tlx-kernels/</link>
+		
+		<dc:creator><![CDATA[Zitong Zeng, Hongtao Yu, Puyan Lotfi, Corbin Robeck, Nick Riasanovsky, Lei Wang, Shane Nay, Alireza Shamsoshoara, Alexey Loginov (Meta) and Bangtian Liu, Zhewen Yu, Xinyi Song, Stanley Winata, Hai Xiao, Shucai Xiao (AMD)]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 17:00:07 +0000</pubDate>
+				<category><![CDATA[Blog]]></category>
+		<guid isPermaLink="false">https://pytorch.org/?p=223642</guid>
+
+					<description><![CDATA[<p>TL;DR TLX kernels improve time per output token (TPOT) of Muse Spark Open (MXFP4) on 8x AMD MI350X (TP8/EP8) by 19–61% at batch size 1–64 compared with stock SGLang 1.0.0...</p>
+<p>The post <a href="https://pytorch.org/blog/faster-muse-spark-open-decoding-on-amd-mi350x-with-tlx-kernels/">Faster Muse Spark Open decoding on AMD MI350X with TLX kernels</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[<h2>TL;DR</h2>
+<p><a href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/">TLX kernels</a> improve time per output token (TPOT) of Muse Spark Open (MXFP4) on 8x AMD MI350X (TP8/EP8) by 19–61% at batch size 1–64 compared with stock SGLang 1.0.0 (median of 3 runs): 61% lower at batch size 1, 19% lower at 64.<sup><a id="fnref1" href="#fn1">[1]</a></sup></p>
+<p><a href="https://research.meta.ai/blog/muse-spark-open">Muse Spark Open</a> is Meta&#8217;s open-weights, mixture-of-experts (MoE) model containing 816B parameters with about 42B active per token. We start from stock <a href="https://hub.docker.com/r/lmsysorg/sglang-rocm/tags">SGLang 1.0.0</a> with adopted public recipe flags of the <a href="https://www.lmsys.org/blog/2026-10-15-meta-muse-spark-open/#amd-support">public SGLang ROCm recipe</a> (TP8/EP8), serving AMD&#8217;s MXFP4 checkpoint <a href="https://huggingface.co/amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4">amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4</a>, and replace most of its GPU kernels with kernels written in <a href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/">TLX</a>, Meta&#8217;s hardware-native extension to Triton. The rest of the serving stack is unchanged.</p>
+<p><img fetchpriority="high" decoding="async" class="alignnone size-large wp-image-223647" src="https://pytorch.org/wp-content/uploads/2026/12/fig1_throughput_vs_speed-1024x700.png" alt="fig1_throughput_vs_speed" width="1024" height="700" srcset="https://pytorch.org/wp-content/uploads/2026/12/fig1_throughput_vs_speed-1024x700.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/fig1_throughput_vs_speed-300x205.png 300w, https://pytorch.org/wp-content/uploads/2026/12/fig1_throughput_vs_speed.png 2040w" sizes="(max-width: 1024px) 100vw, 1024px" /><br />
+<em>Figure 1. Output throughput per GPU against speed per request (1 / TPOT), SGLang 1.0.0 and TLX: each point is one batch size, 64 at the left and 1 at the right. Up and to the right is better.</em></p>
+<p>The TLX kernels compute the same math as the AITER, FlyDSL, PyTorch, and SGLang Triton kernels they replace. Which ones run depends on the batch size:</p>
+<ul>
+<li><strong>Batch size 9–64:</strong> five kernel groups, in layer order:
+<ul>
+<li><strong>Attention input</strong> (q/k norm, RoPE, KV-cache write): SGLang and AITER kernels → one fused TLX kernel.</li>
+<li><strong>Attention:</strong> Triton unified attention → TLX paged attention with FP8 K/V.</li>
+<li><strong>Dense GEMMs:</strong> SGLang&#8217;s Triton split-K GEMMs → TLX GEMMs.</li>
+<li><strong>Layer boundary</strong> (o_proj to routing): 11 kernels → one TLX kernel per layer.</li>
+<li><strong>MoE </strong>(expert GEMMs to all-reduce): six kernels → one tensor-parallel TLX kernel per layer.</li>
+</ul>
+</li>
+<li><strong>Batch size 1–8:</strong> each of layers 1–60 runs as one TLX decode monokernel launch per GPU; layers 0 and 61 run the kernels above.</li>
+</ul>
+<h2>Results</h2>
+<ul>
+<li><strong>Output throughput per GPU is 1.26–2.6x faster than SGLang 1.0.0&#8217;s:</strong> 13 → 34 tokens/s per GPU at batch size 1, 278 → 349 at 64.</li>
+<li><strong>Time per output token is</strong><strong> 19–61%</strong> <strong>lower</strong><strong> at batch size from 1 to 64:</strong> 9.34 → 3.59 ms at batch size 1, 15.97 → 10.41 ms at 16, 25.38 → 20.47 ms at 64.</li>
+<li><strong>Accuracy is </strong><strong>validated with no regression</strong><strong>:</strong> On GSM8K, AIME26, GPQA Diamond, MindCube and Video-MME every paired TLX − SGLang difference has a 95% interval that includes zero; for example, GSM8K scores 97.80% with SGLang 1.0.0 and 97.73% with TLX (Table 2).</li>
+<li><strong>Memory:</strong> The tensor-parallel expert copy and the monokernel&#8217;s reference integration, which holds SGLang&#8217;s stored experts until its first decode step, raise the weights to 186.5 GB per GPU at load (87.4 GB stock) and shrink the KV-cache pool to 3.1M tokens (19.2M stock).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Batch size</th>
+<th>1</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>16</th>
+<th>32</th>
+<th>64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TPOT, SGLang 1.0.0 (ms)</td>
+<td>9.34</td>
+<td>9.83</td>
+<td>10.66</td>
+<td>12.18</td>
+<td>15.97</td>
+<td>20.32</td>
+<td>25.38</td>
+</tr>
+<tr>
+<td>TPOT, TLX (ms)</td>
+<td>3.59</td>
+<td>4.16</td>
+<td>5.35</td>
+<td>7.29</td>
+<td>10.41</td>
+<td>14.16</td>
+<td>20.47</td>
+</tr>
+<tr>
+<td>TPOT change</td>
+<td>−61.6%</td>
+<td>−57.7%</td>
+<td>−49.8%</td>
+<td>−40.1%</td>
+<td>−34.8%</td>
+<td>−30.3%</td>
+<td>−19.3%</td>
+</tr>
+<tr>
+<td>Tokens/s per GPU, SGLang 1.0.0</td>
+<td>13</td>
+<td>24</td>
+<td>45</td>
+<td>77</td>
+<td>114</td>
+<td>177</td>
+<td>278</td>
+</tr>
+<tr>
+<td>Tokens/s per GPU, TLX</td>
+<td>34</td>
+<td>56</td>
+<td>88</td>
+<td>126</td>
+<td>177</td>
+<td>254</td>
+<td>349</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 1. Median TPOT and output throughput per GPU at each batch size (end to end, median of </em><em>three</em><em> runs). S</em><em>GLang </em><em>random prompts, ~8K input / 1K output tokens.</em></p>
+<h3>Accuracy</h3>
+<p>Every paired TLX − SGLang difference in Table 2 has a 95% bootstrap interval that includes zero; for GPQA Diamond, where TLX scores 1.4 points higher, zero is the interval&#8217;s lower end. Most TLX kernels are bit-identical to the kernels they replace or differ by a few ulp; the tensor-parallel experts and the monokernel add FP32 partial sums in a different order, so long generations can diverge.</p>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>SGLang</th>
+<th>TLX</th>
+<th>TLX − SGLang [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GSM8K (1,319 problems)</td>
+<td>97.80%</td>
+<td>97.73%</td>
+<td>−0.08 [−0.61, +0.45]</td>
+</tr>
+<tr>
+<td>AIME26 (30 × 8): pass@1 / pass@8</td>
+<td>96.25% / 100%</td>
+<td>96.25% / 100%</td>
+<td>+0.00 [−3.75, +2.92]</td>
+</tr>
+<tr>
+<td>GPQA Diamond (198 × 8, mean)</td>
+<td>89.20%</td>
+<td>90.59%</td>
+<td>+1.39 [0.00, +2.90]</td>
+</tr>
+<tr>
+<td>MindCube tinybench (1,050)</td>
+<td>78.86%</td>
+<td>77.81%</td>
+<td>−1.05 [−3.81, +1.71]</td>
+</tr>
+<tr>
+<td>Video-MME short (900, no subtitles)</td>
+<td>89.67%</td>
+<td>89.56%</td>
+<td>−0.11 [−1.56, +1.44]</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 2. Accuracy on the same 8x MI350X node (TP8/EP8, MXFP4 checkpoint), with the paired per-question difference and its 95% bootstrap interval. GSM8K: sgl-eval 0.1.3, temperature 1.0, top-p 1.0. AIME26 and GPQA Diamond: sgl-eval with the model card&#8217;s settings (temperature 1.0, top-p 1.0, reasoning effort xhigh, 160K context), eight samples per problem. Video-MME short: 900 questions over 300 videos, lmms-eval prompt, videos decoded with </em><em>D</em><em>ecord </em><em>0.6.0 in both arms.</em></p>
+<h2>The Model: Muse Spark Open</h2>
+<p>Muse Spark Open is Meta&#8217;s open-weights multimodal MoE model: 816B parameters, about 42B active per token, and a 1M-token context. Images, video and audio go through their own encoders into the decoder&#8217;s 8,192-wide hidden state; this post measures the language decoder, since the encoders are not on the decode path. We serve <a href="https://huggingface.co/amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4">AMD&#8217;s MXFP4 checkpoint</a> quantized with AMD Quark from Meta&#8217;s BF16 weights.</p>
+<p><img decoding="async" class="alignnone size-large wp-image-223650" src="https://pytorch.org/wp-content/uploads/2026/12/fig2_decoder_layer-1024x672.png" alt="fig2_decoder_layer" width="1024" height="672" srcset="https://pytorch.org/wp-content/uploads/2026/12/fig2_decoder_layer-1024x672.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/fig2_decoder_layer-300x197.png 300w, https://pytorch.org/wp-content/uploads/2026/12/fig2_decoder_layer.png 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /><br />
+<em>Figure 2. Muse Spark Open, one decoder layer, simplified. Schematic, following the model description in the </em><a href="https://www.lmsys.org/blog/2026-10-15-meta-muse-spark-open/"><em>SGLang day-0 post</em></a><em>.</em></p>
+<ul>
+<li><strong>Sliding-window and global attention</strong><strong>:</strong> Of the 62 decoder layers, 46 attend over the last 2,048 tokens and 16 over the full context. Each layer’s 128 query heads share 16 KV heads, each 64 wide. Queries and keys are RMS-normalized before RoPE, and the attention output goes through an RMSNorm times a sigmoid gate.</li>
+<li><strong>A pooled mixture of experts with per-expert norms</strong><strong>:</strong> In every layer, the router scores 256 SwiGLU experts from the 8,192-wide hidden state and keeps the top eight. A learned pooler compresses each token to the 4096-wide expert width before the experts, and an unpooler restores the 8,192 width after. Each selected expert&#8217;s output is RMS-normalized before it is weighted and summed, so a scheme that splits one expert across GPUs must add its partial outputs before the norm.</li>
+<li><strong>MXFP4 experts</strong><strong>:</strong> AMD Quark quantizes the routed experts of layers 1-60 to OCP MXFP4 (4-bit E2M1 values, one E8M0 scale per 32); everything else stays BF16. The recipe&#8217;s MoE kernels and ours quantize expert activations to MXFP4 (A4W4).</li>
+</ul>
+<h2>Kernel Performance</h2>
+<p>In the profile, a batch-16 decode step goes from 14.69 to 8.56 ms of GPU time and from 1,402 to 478 launches. Figure 3 shows one sliding-window layer of it: The layer’s 23 kernels in 207 µs become seven in 128 µs, most of the saving in the layer boundary and the MoE experts. At batch size four the same layer is 21 kernels in 170 µs with SGLang, six in 97 µs with the TLX kernels, and one 71 µs launch with the monokernel.</p>
+<p><img decoding="async" class="alignnone size-large wp-image-223649" src="https://pytorch.org/wp-content/uploads/2026/12/fig3_layer_kernels_bs16_bs4-1024x787.png" alt="fig3_layer_kernels_bs16_bs4" width="1024" height="787" srcset="https://pytorch.org/wp-content/uploads/2026/12/fig3_layer_kernels_bs16_bs4-1024x787.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/fig3_layer_kernels_bs16_bs4-300x230.png 300w, https://pytorch.org/wp-content/uploads/2026/12/fig3_layer_kernels_bs16_bs4.png 2040w" sizes="(max-width: 1024px) 100vw, 1024px" /><br />
+<em>Figure 3. One sliding-window layer at batch size 16 and 4, rank 0, kernels drawn back to back; at batch size </em><em>four </em><em>also the TLX decode monokernel, which runs batch sizes 1–8 in the measured configuration.</em></p>
+<h2>Kernel Optimization</h2>
+<p>The speedups come from four kinds of change. Most kernel groups use more than one, so we attribute each group&#8217;s end-to-end gain to its main category; the shares are approximate, measured at batch size 16, where the steps below take TPOT from 16.19 to 10.37 ms:</p>
+<ul>
+<li><strong>Spreading work evenly across GPUs (about 2.2 ms, 38%):</strong> Tensor-parallel MXFP4 experts give every GPU the same share of every token, so no step waits on the GPU that drew the most experts; the layer boundary also splits the pooler and router across the GPUs instead of computing them on all eight.</li>
+<li><strong>Using memory bandwidth and CUs fully (about 1.9 ms, 32%):</strong> FP8 K/V through LDS and split-KV plans that fill all 256 CUs in attention, and decode GEMM plans that stream BF16 weights close to the HBM bandwidth floor.</li>
+<li><strong>Fusion to cut launches (about 1.75 ms, 30%):</strong> Chains of small 4–6 µs kernels become one kernel, and the 11 launches from o_proj to routing become one persistent launch. At batch size 1–8 the decode monokernel runs a whole layer in one launch, cutting TPOT a further 33%, from 5.33 to 3.59 ms, at batch size 1.</li>
+<li><strong>Overlapping communication with compute:</strong> The all-reduce and all-gather run inside the GEMM and MoE kernels, and the monokernel issues weight loads before its inputs arrive and passes values between GPUs through tagged mailboxes. This is part of the gains above rather than a separate share.</li>
+</ul>
+<p>The subsections follow the order of Table 3 (Appendix: Kernel changes), which lists the TLX kernels of each group and their pull requests. Each subsection notes its categories.</p>
+<h3>Small-Kernel Fusions: Fewer 4–6 µs Launches</h3>
+<p><em>Category: fusion to cut launches.</em></p>
+<p>At decode, the small kernels of a layer (norms, RoPE, the KV-cache write, quantization, routing) move only kilobytes, yet each takes 4–6 µs, almost all of it launch cost. So each chain of small kernels that works on the same rows becomes one kernel that keeps the intermediates in registers and rounds at the same points: <code>tlx.ops.qk_norm_rope_kv_cache</code> does the q/k norm, RoPE, the FP8 KV-cache write and the query in one program per token, and the attention-output norm × gate and the boundary norms are fused the same way. SGLang 1.0.0 already folds part of this into its QKV epilogue, so the phase gains only 1.20 → 1.13 ms per step at batch size 16 (profile). Together the fusions lower TPOT from 10.77 to 9.97 ms at batch size 4 and from 16.19 to 15.60 ms at 16 (end to end).</p>
+<h3>MoE: Tensor-Parallel Experts in One Launch</h3>
+<p><em>Categories</em><em>: spreading work evenly across GPUs; overlapping communication with compute; fusion to cut launches.</em></p>
+<p>Baseline expert parallelism puts each expert on one GPU, so a decode step waits for the GPU that drew the most of its experts, and the finalize, unpooler, and all-reduce follow as separate launches. The <code>tlx.ops.tpmoe_mxfp4</code> kernel keeps a tensor-parallel copy of every expert on every GPU (an eighth of each expert&#8217;s intermediate and output columns) and runs the whole decode MoE block in one persistent launch: MXFP4 quantization of the pooled rows, both expert GEMMs, the all-gather of the intermediate, the per-expert norm and weighted sum on this GPU&#8217;s columns, its slice of the unpooler, the all-reduce and the next layer&#8217;s norm boundary. Every GPU does the same share of work for every token (Figure 4). Together with the MoE front end (row 03 of Table 3), this kernel cuts TPOT from 15.60 to 13.39 ms at batch size 16.</p>
+<p><img decoding="async" class="alignnone size-large wp-image-223646" src="https://pytorch.org/wp-content/uploads/2026/12/fig4_tpmoe_schematic-1024x753.png" alt="fig4_tpmoe_schematic" width="1024" height="753" srcset="https://pytorch.org/wp-content/uploads/2026/12/fig4_tpmoe_schematic-1024x753.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/fig4_tpmoe_schematic-300x221.png 300w, https://pytorch.org/wp-content/uploads/2026/12/fig4_tpmoe_schematic.png 2040w" sizes="(max-width: 1024px) 100vw, 1024px" /><br />
+<em>Figure 4. The decode MoE block: where expert weights live with expert-parallel (SGLang) and tensor-parallel (TLX) experts, and the stages of <code>tpmoe_mxfp4</code> on one GPU. Schematic.</em></p>
+<h3>Attention: FP8 K/V End to End</h3>
+<p><em>Category: using memory bandwidth and CUs fully.</em></p>
+<p>TLX paged attention for MI350X keeps K and V in FP8 through LDS and upcasts after the read, which halves the LDS footprint of a KV tile. With TP8, each GPU holds only two of the 16 KV heads, so the decode plans split the KV sequence far enough to fill 256 CUs. They also take SGLang&#8217;s int64 sequence lengths, which removes a cast kernel per layer, and apply the output RMSNorm times sigmoid gate in the split-K reduce, bit-identically. The 16 full-attention layers use the same kernel with plans for their longer context. At batch size 16, attention takes 0.89 ms instead of 2.51 ms per step (profile), and TPOT drops from 13.39 to 11.78 ms (end to end).</p>
+<h3>Dense GEMMs: Decode Projections</h3>
+<p><em>Category: using memory bandwidth and CUs fully.</em></p>
+<p>At decode, the dense projections are skinny GEMMs (1–64 rows) bound by reading BF16 weights, so their floor is the weight bytes divided by 5.41 TB/s (measured HBM read bandwidth). Measured plans move them from SGLang&#8217;s Triton split-K GEMM and AITER&#8217;s Triton GEMM to two existing <code>tlx.ops.mm</code> kernels: for up to 8, 16 or 32 rows by shape (and all rows of o_proj), an unsplit register kernel streams the weight through L2 without keeping it; above that, a split-K kernel covers the 256 CUs with 512–1,152 programs and adds the FP32 partials in a fixed order. TPOT drops from 8.14 to 7.85 ms at batch size 4 and from 11.78 to 11.53 ms at 16 (end to end).</p>
+<h3>Layer Boundary: Output Projection to Routing in One Launch</h3>
+<p><em>Categories</em><em>: fusion to cut launches; overlapping communication with compute; spreading work evenly across GPUs.</em></p>
+<p>After attention, Muse Spark Open runs the o_proj GEMM, an all-reduce, the boundary norms, the pooler, the router, top-8, and the expert sort as separate launches, and every GPU computes the whole pooler and router for every token. One fused TLX kernel runs all of it as one persistent launch per layer: each GPU computes its o_proj partial, the GPUs exchange the partials over AMD Infinity Fabric and add them in rank order, the boundary norms run on the summed rows, and each GPU computes only its share of the pooler (FP8 with per-row scales) and of the router&#8217;s logits; these are gathered, and every GPU picks the top eight and hands the routing straight to <code>tpmoe_mxfp4</code>. At batch size 16 this phase takes 2.01 ms instead of 4.34 ms per step (profile); with the TLX all-reduce in the other layers, TPOT drops from 7.85 to 6.70 ms at batch size 4 and from 11.53 to 10.37 ms at 16 (end to end).</p>
+<p>Cross-GPU sums are deterministic. TLX lets a kernel pin a layout where it matters: In the all-reduce, each lane loads the same 16-byte slice from all eight GPUs, adds the copies in FP32 in rank order and rounds once to BF16 (Figure 5). All the all-reduce paths use this sum, so every rank and path produce the same bits, whatever the token count.</p>
+<p><img decoding="async" class="alignnone size-large wp-image-223648" src="https://pytorch.org/wp-content/uploads/2026/12/fig5_allreduce_layout-1024x599.png" alt="fig5_allreduce_layout" width="1024" height="599" srcset="https://pytorch.org/wp-content/uploads/2026/12/fig5_allreduce_layout-1024x599.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/fig5_allreduce_layout-300x175.png 300w, https://pytorch.org/wp-content/uploads/2026/12/fig5_allreduce_layout.png 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /><br />
+<em>Figure 5. MI350X all-reduce: the pinned layout gives each lane one slice from all </em><em>eight</em><em> GPUs (schematic).</em></p>
+<h3>Decode Monokernel: One Launch per Layer at Batch Size 1–8</h3>
+<p><em>Category: fusion to cut launches; overlapping communication with compute.</em></p>
+<p>At batch size 1–8 a layer of the TLX kernels is still six launches, each with its own ramp-up and drain. The decode monokernel, <code>tlx.ops.muse_decode_monokernel</code>, runs each of layers 1–60 as one persistent launch per GPU: 256 programs, one per compute unit, resident for the whole layer. A static plan places the stages, from the QKV projection to the experts and the unpooler, on programs in order. Each program issues its weight loads before it waits for its inputs, and each GPU reads only its eighth of the pooler, unpooler, and router.</p>
+<p>Stages pass values through mailboxes: Each 32-bit value travels with a per-launch tag in one 8-byte store, so it is its own ready flag, with no fence, no clearing, and no host state across graph replays. Values for other GPUs are pushed over AMD Infinity Fabric. With every program resident and each stage reading only what earlier stages wrote, the launch cannot deadlock, and a wait past its deadline traps instead of hanging. A first stage warms the launch&#8217;s code into the L2 of every XCD.</p>
+<p>End to end, the monokernel lowers TPOT from 5.33 to 3.59 ms at batch size 1 (−33%), 5.81 to 4.16 ms at 2, 6.70 to 5.35 ms at 4, and 8.11 to 7.29 ms at 8 (−10%), compared with the same TLX kernels without it.</p>
+<p>Figure 6 shows one launch at batch size four, timed inside the kernel. Each stage starts as soon as its inputs arrive. Attention and routing take the first 36 µs, through three exchanges with the other GPUs (numbered lines); the expert GEMMs take about 21 µs; the last 14 µs are a chain of exchanges in which most programs wait. That tail, and issuing expert weights before routing finishes, are the next targets.</p>
+<p><img decoding="async" class="alignnone size-large wp-image-223651" src="https://pytorch.org/wp-content/uploads/2026/12/fig6_monokernel_timeline-1024x783.png" alt="fig6_monokernel_timeline" width="1024" height="783" srcset="https://pytorch.org/wp-content/uploads/2026/12/fig6_monokernel_timeline-1024x783.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/fig6_monokernel_timeline-300x229.png 300w, https://pytorch.org/wp-content/uploads/2026/12/fig6_monokernel_timeline.png 2040w" sizes="(max-width: 1024px) 100vw, 1024px" /><br />
+<em>Figure 6. One sliding-window layer inside the decode monokernel at batch size 4, stage by stage (rank 0, in-kernel timestamps, standalone replay with random expert routing). Measured.</em></p>
+<h2>Future Work</h2>
+<p><strong>Upstreaming into SGLang</strong><strong>:</strong> The TLX kernels run through fbtriton with a custom integration layer with SGLang (Appendix: reproducing the baseline). Moving it upstream (e.g., <a href="https://github.com/sgl-project/sglang/pull/51303">sgl-project/sglang#51303</a> and <a href="https://github.com/sgl-project/sglang/pull/57078/">sgl-project/sglang#57078</a>) would let the recipe enable kernel groups with server flags.</p>
+<p><strong>Closing the gap between TLX builds</strong><strong>:</strong> These results use TLX&#8217;s bundled Triton. uTLX (triton-utlx-rocm) provides the same tlx module as a stock-Triton plugin, a better fit for upstream SGLang images, but these kernels run slower on it today because of compiler gaps we are closing.</p>
+<p><strong>MI450</strong><strong>: </strong>AMD&#8217;s next generation GPU adds the Tensor Data Mover for asynchronous HBM–LDS tile copies. TLX already uses it for MXFP8 GEMMs and flash attention, and we plan to port this post&#8217;s kernels to MI450 and validate them on Muse Spark Open.</p>
+<h2>Appendix: reproducing the baseline</h2>
+<h3>Stock SGLang</h3>
+<p>The stock numbers use the public SGLang ROCm nightly image <a href="https://hub.docker.com/r/lmsysorg/sglang-rocm/tags">lmsysorg/sglang-rocm:v1.0.0-rocm10-mi35x-20261203</a> (SGLang main 22b626be16, digest sha256:2648b731edd8c2228d4eb636b251fb0dd1fb0124ef817e37f5a9377966cbec58; ROCm 10.0.0, PyTorch 2.11, ROCm Triton 3.8.0, AITER, FlyDSL 0.4.2) and AMD&#8217;s MXFP4 checkpoint <a href="https://huggingface.co/amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4">amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4</a> at revision 17159bf7. Server, with the upstream MI350X/MI355X recipe flags and no speculative decoding:</p>
+<pre><code class="language-bash">export SGLANG_USE_AITER=1 SGLANG_USE_AITER_UNIFIED_ATTN=1 MUSE_MOE_BACKEND=flydsl
+python3 -m sglang.launch_server --model-path amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4 \
+  --tp-size 8 --ep-size 8 --attention-backend aiter --page-size 16 \
+  --kv-cache-dtype fp8_e4m3 --context-length 32768 --mem-fraction-static 0.85 \
+  --max-running-requests 128 --swa-full-tokens-ratio 0.2 \
+  --prefill-decode-interval 20 --scheduler-recv-interval 20 --tokenizer-worker-num 4 \
+  --reasoning-parser muse --tool-call-parser muse --admin-api-key $KEY</code></pre>
+<p><em>Server command (FP8 KV cache, the recipe&#8217;s default, set explicitly).</em></p>
+<pre><code class="language-bash"># one concurrency C; we used C = 1, 2, 4, 8, 16, 32, 64, three runs each after one warm-up pass
+SGLANG_ADMIN_API_KEY=$KEY python3 -m sglang.benchmark.serving --backend sglang \
+  --dataset-name random --dataset-path ShareGPT_V3_unfiltered_cleaned_split.json \
+  --random-input-len 8192 --random-output-len 1024 --random-range-ratio 0.8 \
+  --num-prompts $((4*C)) --max-concurrency $C --warmup-requests $((4*C)) --seed 1 --flush-cache
+sgl-eval run gsm8k --base-url http://127.0.0.1:30000/v1 --temperature 1.0 --top-p 1.0 --max-tokens 16384 --num-threads 64   # sgl-eval 0.1.3</code></pre>
+<p><em>Benchmark and accuracy commands.</em></p>
+<p>The TLX numbers use the same checkpoint, server flags and benchmark commands, with the changes below.</p>
+<h3>TLX (SGLang 1.0.0 nightly)</h3>
+<p>The TLX configuration is the stock image with three changes:</p>
+<ul>
+<li>Triton is replaced by the Triton build of <a href="https://github.com/facebookexperimental/triton">facebookexperimental/triton</a> at 6f4f919e (3.9.0+fb, main of 2026-12-10, with every kernel in this post), which provides TLX and the tlx.ops kernels (triton.tlx.ops).</li>
+<li>SGLang is the branch <a href="https://github.com/zztbit/sglang/tree/muse-fbtriton-tlx">zztbit/sglang:muse-fbtriton-tlx</a>, which is 22b626be16 plus rocm_muse_spark/tlx_ops.py, tlx_tp_moe.py and tlx_monokernel.py, one branch at each kernel call site that calls the triton.tlx.ops kernel instead of the stock one when its switch is on and the shapes are supported, and the run kit benchmark/muse_fbtriton_tlx/.</li>
+<li>The TLX switches are set (all off by default; listed in the branch README), with &#8211;mem-fraction-static 0.86 (0.85 gives the same TPOT).</li>
+</ul>
+<p>ROCm, PyTorch, AITER, FlyDSL, the model, the server flags and the benchmark client stay the same.</p>
+<pre><code class="language-bash">git clone https://github.com/zztbit/sglang.git -b muse-fbtriton-tlx &amp;&amp; cd sglang
+git checkout 172673f40cd22e411f87e383b21b95bd0eafeaef
+docker build -f benchmark/muse_fbtriton_tlx/Dockerfile -t muse-fbtriton-tlx .   # about 40 minutes
+
+export MODEL_DIR=/path/to/Muse-Spark-Open-816B-A42B-Quark-MXFP4 DATA_DIR=/path/to/data
+benchmark/muse_fbtriton_tlx/serve.sh tlx      # or: stock | control (TLX image, no switches)
+docker exec -i muse-tlx bash -s -- tlx &lt; benchmark/muse_fbtriton_tlx/bench.sh</code></pre>
+<p><em>Build, start and benchmark the TLX configuration. serve.sh starts the server with the flags above; bench.sh runs the warm-up, three runs per batch size and five cold prefills, and prints the medians.</em></p>
+<p>The TLX switches, the kernel each one swaps in and the shapes it covers are listed in <a href="https://github.com/zztbit/sglang/blob/muse-fbtriton-tlx/benchmark/muse_fbtriton_tlx/README.md">benchmark/muse_fbtriton_tlx/README.md</a> on the branch; serve.sh tlx sets them. Each hook logs its first use, so grep &#8216;TLX hook engaged&#8217; in the server log lists the kernels that ran.</p>
+<h2>Appendix: Kernel changes</h2>
+<p>Table 3 lists the kernel groups in the order of the kernel optimization subsection, with the SGLang 1.0.0 kernels each group replaces and the TLX kernels that replace them.</p>
+<table>
+<thead>
+<tr>
+<th>Kernel group</th>
+<th>Stock SGLang kernels</th>
+<th>TLX kernels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>00 SGLang 1.0.0 kernels</strong></td>
+<td>SGLang 1.0.0&#8217;s decode kernels (AITER, FlyDSL, PyTorch and SGLang Triton)</td>
+<td>— (the same kernels on the TLX build of Triton)</td>
+</tr>
+<tr>
+<td><strong>01 Small-kernel fusions</strong></td>
+<td><code>_qkv_epilogue</code> and AITER <code>scaled_quant_kernel</code> (QK norm, RoPE, KV write, FP8 quant); <code>_fused_norm_residual</code>, <code>_rms_norm_gate_fwd</code></td>
+<td><code>qk_norm_rope_kv_cache</code> (<a href="https://github.com/facebookexperimental/triton/pull/5114">#5114</a>); <code>rmsnorm</code>, <code>norm_residual_norm</code>, <code>rmsnorm_gate</code> (<a href="https://github.com/facebookexperimental/triton/pull/5062">#5062</a>, <a href="https://github.com/facebookexperimental/triton/pull/5069">#5069</a>, <a href="https://github.com/facebookexperimental/triton/pull/5126">#5126</a>)</td>
+</tr>
+<tr>
+<td><strong>02 MoE experts</strong></td>
+<td>FlyDSL <code>mfma_moe1</code>, <code>mfma_moe2</code>, <code>muse_moe_finalize</code> on expert-parallel experts; AITER Lamport all-reduce; <code>_dense_partial</code> + <code>_unpool_reduce_boundary</code> (unpooler, boundary)</td>
+<td><code>tpmoe_mxfp4</code> with <code>moe_finalize_sharded</code> and <code>moe_mxfp4_mids_all_gather</code>: tensor-parallel experts to the next norm boundary in one launch (<a href="https://github.com/facebookexperimental/triton/pull/5558">#5558</a>, <a href="https://github.com/facebookexperimental/triton/pull/5559">#5559</a>, <a href="https://github.com/facebookexperimental/triton/pull/5560">#5560</a>, <a href="https://github.com/facebookexperimental/triton/pull/5561">#5561</a>, <a href="https://github.com/facebookexperimental/triton/pull/5673">#5673</a>, <a href="https://github.com/facebookexperimental/triton/pull/5741">#5741</a>)</td>
+</tr>
+<tr>
+<td><strong>03 MoE front end</strong></td>
+<td><code>_dense_partial</code> + <code>_joint_epilogue</code> (router, pooler, top-k); PyTorch <code>FillFunctor</code> ×2; AITER <code>opus_moe_sorting</code>; <code>_mxfp4_quant_rows</code>, <code>_moe_mxfp4_sort_kernel</code></td>
+<td><code>router_gemm</code>, <code>moe_router_topk_align</code>, <code>moe_routing</code>, <code>moe_mxfp4_sort_quant</code> (<a href="https://github.com/facebookexperimental/triton/pull/5192">#5192</a>, <a href="https://github.com/facebookexperimental/triton/pull/5013">#5013</a>, <a href="https://github.com/facebookexperimental/triton/pull/5128">#5128</a>, <a href="https://github.com/facebookexperimental/triton/pull/5356">#5356</a>); row 06 replaces them in layers 1–60</td>
+</tr>
+<tr>
+<td><strong>04 Attention</strong></td>
+<td>SGLang Triton unified attention: <code>_unified_attention_gluon_kernel</code> + <code>reduce_segments</code> (batch size 16), <code>_swa_verify_partials</code> + <code>_reduce_norm_gate</code> (batch size 4)</td>
+<td><code>paged_attention_decode</code>: FP8 K/V, split-KV decode plans, norm × gate in the reduce (<a href="https://github.com/facebookexperimental/triton/pull/4987">#4987</a>, <a href="https://github.com/facebookexperimental/triton/pull/5036">#5036</a>, <a href="https://github.com/facebookexperimental/triton/pull/5111">#5111</a>, <a href="https://github.com/facebookexperimental/triton/pull/5228">#5228</a>, <a href="https://github.com/facebookexperimental/triton/pull/5672">#5672</a>, <a href="https://github.com/facebookexperimental/triton/pull/5711">#5711</a>)</td>
+</tr>
+<tr>
+<td><strong>05 Dense GEMMs</strong></td>
+<td>SGLang Triton split-K GEMM <code>_dense_partial</code> (QKV, pooler, unpooler); AITER Triton <code>_gemm_a16_w16</code> (o_proj)</td>
+<td><code>mm</code> register-kernel plans for 1–64 rows (<a href="https://github.com/facebookexperimental/triton/pull/5229">#5229</a>, <a href="https://github.com/facebookexperimental/triton/pull/4720">#4720</a>)</td>
+</tr>
+<tr>
+<td><strong>06 Layer boundary</strong></td>
+<td>AITER <code>_gemm_a16_w16</code> (o_proj) and Lamport all-reduce, <code>_fused_norm_residual</code>, and row 03&#8217;s router, pooler, top-k and sort kernels: 11 launches</td>
+<td><code>mm_all_reduce_norm_residual_norm</code> with <code>route=</code>, pooler and router split across the GPUs (<a href="https://github.com/facebookexperimental/triton/pull/5620">#5620</a>, <a href="https://github.com/facebookexperimental/triton/pull/5712">#5712</a>); <code>all_reduce</code> with a cooperative boundary in layers 0 and 61 (<a href="https://github.com/facebookexperimental/triton/pull/5232">#5232</a>)</td>
+</tr>
+<tr>
+<td><strong>07 Decode monokernel</strong></td>
+<td>All 21 launches of a layer at batch size 4 (Figure 3)</td>
+<td><code>muse_decode_monokernel</code>: the whole layer in one persistent launch per GPU, batch size 1–8, layers 1–60 (<a href="https://github.com/facebookexperimental/triton/pull/5665">#5665</a>)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 3. Kernel groups: the SGLang 1.0.0 kernels each group replaces and the TLX kernels that replace them. Numbers in parentheses are pull requests in facebookexperimental/triton.</em></p>
+<hr />
+<p id="fn1">[1] Median of three runs per batch size. SGLang random prompts, ~8K input / 1K output tokens (<code>--random-input-len 8192 --random-output-len 1024 --random-range-ratio 0.8</code>), context length 32,768, FP8 (e4m3) KV cache. Checkpoint amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4 at revision 17159bf7. Stock: lmsysorg/sglang-rocm:v1.0.0-rocm10-mi35x-20261203 (sha256:2648b731…cbec58). Full commands in &#8220;Appendix: reproducing the baseline&#8221;. TLX holds extra expert copies: 186.5 GB of weights per GPU at load vs 87.4 GB stock, and a KV-cache pool of 3.1M vs 19.2M tokens (see Results, Memory). <a href="#fnref1"><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/21a9.png" alt="↩" class="wp-smiley" style="height: 1em; max-height: 1em;" /></a></p>
+<p>The post <a href="https://pytorch.org/blog/faster-muse-spark-open-decoding-on-amd-mi350x-with-tlx-kernels/">Faster Muse Spark Open decoding on AMD MI350X with TLX kernels</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>From Atomic Contention to 100x Speedups: Redesigning PyTorch&#8217;s index_select Backward on AMD GPUs</title>
 		<link>https://pytorch.org/blog/from-atomic-contention-to-100x-speedups-redesigning-pytorchs-index_select-backward-on-amd-gpus/</link>
 		
@@ -42,7 +343,7 @@
 										<content:encoded><![CDATA[<h2>TL;DR</h2>
 <p>To eliminate severe atomic-addition contention on duplicate-heavy recommendation model batches, Meta and AMD contributors redesigned PyTorch’s index_select backward path on AMD GPUs (AMD Instinct<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/2122.png" alt="™" class="wp-smiley" style="height: 1em; max-height: 1em;" /> MI300X and MI350X) by replacing direct atomic scatter-adds with a sorted, chunked reduction strategy wired underneath index_add_. The new path achieves up to 119x speedups and geometric-mean speedups of 5.6x–6.7x across eligible calls.</p>
 <p>Recommendation models often process batches containing repeated user or item IDs. Deduplicating these IDs lets the model perform embedding lookups and other per-ID computations once per unique ID, avoiding redundant work. index_select then maps the results back to their original batch positions, as illustrated in Figure 1.</p>
-<p><em><img fetchpriority="high" decoding="async" class="alignnone wp-image-221828 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-1024x455.png" alt="Deduplication avoids repeated per-ID computation" width="1024" height="455" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-1024x455.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-300x133.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
+<p><em><img decoding="async" class="alignnone wp-image-221828 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-1024x455.png" alt="Deduplication avoids repeated per-ID computation" width="1024" height="455" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-1024x455.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_1_hd-300x133.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
 <p><em>Figure 1. Deduplication avoids repeated per-ID computation. index_select uses the inverse mapping to expand back to their original batch positions.</em></p>
 <p>During training, index_select backward pass is a scatter-add into the unique rows. Every position that points to the same unique row adds into it, using atomic additions. When many IDs map to the same row, those atomic updates contend for the same memory locations, making duplicate-heavy batches particularly costly (See Figure 2).</p>
 <p><em><img decoding="async" class="alignnone wp-image-221826 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_2_forward_hd-1024x740.png" alt="Stock index_select’s forward math" width="1024" height="740" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_2_forward_hd-1024x740.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_2_forward_hd-300x217.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /><img decoding="async" class="alignnone wp-image-221827 size-large" src="https://pytorch.org/wp-content/uploads/2026/12/figure_2_backward_hd-1024x740.png" alt="Stock index_select’s backward math" width="1024" height="740" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure_2_backward_hd-1024x740.png 1024w, https://pytorch.org/wp-content/uploads/2026/12/figure_2_backward_hd-300x217.png 300w" sizes="(max-width: 1024px) 100vw, 1024px" /></em></p>
@@ -1243,75 +1544,7 @@ for e in json.load(open("trace.json"))["traceEvents"]:
 		
 		
 			</item>
-		<item>
-		<title>PyTorch Profiler Integration with Spyre</title>
-		<link>https://pytorch.org/blog/pytorch-profiler-integration-with-spyre/</link>
-		
-		<dc:creator><![CDATA[Kavya Govindarajan (IBM), Divyansh Khanna (ex-Meta), Priyanka Naik (IBM), Seep Goel (IBM), Raghu Kiran Ganti (IBM), Scott Schneider (Meta), IBM Spyre Team]]></dc:creator>
-		<pubDate>Thu, 10 Dec 2026 13:50:28 +0000</pubDate>
-				<category><![CDATA[Blog]]></category>
-		<guid isPermaLink="false">https://pytorch.org/?p=218256</guid>
-
-					<description><![CDATA[<p>TL;DR Earlier PyTorch Profiler supported accelerator profiling by requiring accelerator backends to check in backend specific profiling code into PyTorch Kineto. With the new REGISTER_PRIVATEUSE1_PROFILER macro, any out-of-tree backend can...</p>
-<p>The post <a href="https://pytorch.org/blog/pytorch-profiler-integration-with-spyre/">PyTorch Profiler Integration with Spyre</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></description>
-										<content:encoded><![CDATA[<h2>TL;DR</h2>
-<p>Earlier PyTorch Profiler supported accelerator profiling by requiring accelerator backends to check in backend specific profiling code into PyTorch Kineto. With the new <code>REGISTER_PRIVATEUSE1_PROFILER</code> macro, any out-of-tree backend can register a Kineto profiler in as little as 7 lines of code, moving accelerator-specific code out of PyTorch&#8217;s dependency tree and decoupling accelerator development from Kineto. Spyre is the first data-flow accelerator to implement and use this macro, allowing us to now profile a Spyre model with the same <code>torch.profiler.profile()</code> call used for CUDA.</p>
-<p>The PyTorch Profiler (<code>torch.profiler</code>) is PyTorch&#8217;s built-in tool for analysing where a model actually spends its time and memory. Training or inference code is wrapped in a <code>torch.profiler.profile()</code> context manager, which then records every operator that runs, from high-level calls like <code>aten::matmul</code> and <code>aten::conv2d</code> down to the device kernels they launch, with start and end times, call counts and input shapes. It can trace activity on the CPU and on accelerators (for example, <code>ProfilerActivity.CPU</code> and <code>ProfilerActivity.CUDA</code>), which shows how host-side work lines up with device execution and where the gaps are. The results come out in several forms: <code>key_averages().table()</code> prints a sorted summary of the most expensive ops, <code>export_chrome_trace()</code> writes a timeline you can open in Chrome&#8217;s trace viewer or Perfetto, and TensorBoard integration gives you an interactive dashboard. Under the hood it&#8217;s built on Kineto, a library that collects device activity (which is <a href="https://github.com/pytorch/kineto/issues/1478">now upstreamed</a> in PyTorch via <a href="https://github.com/pytorch/pytorch/pull/198648">PR #198648</a>), so backends beyond CUDA can feed their own events into the same timeline. Together these features show you whether your model is compute-bound, memory-bound or stalled on data loading, which tells you where optimization will pay off.</p>
-<h2>How does PyTorch Profiling work?</h2>
-<p>PyTorch profiling has a control plane in PyTorch, an interface through Kineto and an accelerator/backend specific layer.</p>
-<p><code><img decoding="async" class="alignnone wp-image-218335 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/figure1-profiler-layers.png" alt="" width="2120" height="1148" srcset="https://pytorch.org/wp-content/uploads/2026/12/figure1-profiler-layers.png 2120w, https://pytorch.org/wp-content/uploads/2026/12/figure1-profiler-layers-300x162.png 300w, https://pytorch.org/wp-content/uploads/2026/12/figure1-profiler-layers-1024x555.png 1024w" sizes="(max-width: 2120px) 100vw, 2120px" /></code></p>
-<ol>
-<li><code>torch.profiler</code> is the Python API to profiler. It captures CPU-side events, converting raw activities into Python objects.</li>
-<li>PyTorch does not know the accelerator specific details, so it uses Kineto as the interface to the accelerator. <code>libkineto</code> is the C++ library which serves as an abstraction layer between the application and the backend tracing library.</li>
-<li>Backend is the device support. CUPTI for NVIDIA, ROCtracer/rocprofiler-sdk for AMD, XPUPTI for Intel GPUs and AIUPTI for Spyre which all had their implementations in Kineto. These plugins supply the activity records from the backends.</li>
-</ol>
-<p>Traditionally, in-built support of PyTorch Profiler existed only for accelerators like NVIDIA GPUs. Integration for new accelerators had to be done with an in-tree <code>aiupti</code> plugin which then had to be built into a custom Kineto.</p>
-<p>IBM Spyre is a PCIe-attached AI accelerator card built for running AI inference in enterprise systems, with as little data traffic to and from the host CPU as possible. It grew out of IBM Research&#8217;s RaPiD (Reduced Precision Dataflow) architecture. Software support for Spyre comes through <a href="https://github.com/torch-spyre/torch-spyre">torch-spyre</a>, which registers Spyre as a native PyTorch device and compiler backend, and through a vLLM plugin for serving large language models. Developers can target Spyre with familiar PyTorch and vLLM tools while the compiler maps their models onto the hardware.</p>
-<p>PyTorch didn&#8217;t always have a clean way to support new hardware like Spyre. In its early years, each new accelerator either needed its own entry hard-coded into PyTorch&#8217;s core <code>DeviceType</code> and dispatch-key enums, which is how XLA, HPU, MLC, VE and others arrived, or the vendor had to maintain a fork of PyTorch and rebase it with every release. Neither approach scaled. Upstream maintainers had to review and own code for hardware they couldn&#8217;t test, and vendors carried a heavy maintenance burden. The <code>PrivateUse1</code> dispatch key (along with <code>PrivateUse2</code> and <code>PrivateUse3</code>) first appeared in the dispatcher as a reserved placeholder. For a long time it was little more than an empty slot: it showed up in error messages as <code>privateuseone</code>, had no Python-level integration, and lacked support across much of the framework. That started to change around the PyTorch 2.0 cycle in 2023. <code>torch.utils.rename_privateuse1_backend()</code> and <code>generate_methods_for_privateuse1_backend()</code> arrived, along with device-module registration, AMP, serialization, random number generator (RNG) and storage hooks. Later came the C++ <code>PrivateUse1HooksInterface</code> and a reference &#8220;open registration&#8221; extension in PyTorch&#8217;s own test suite. Kineto, the library behind <code>torch.profiler</code>, could however only natively trace CUDA (via CUPTI), ROCm (via roctracer) and later Intel XPU. Every other vendor had to add an in-tree plugin to Kineto or ship a separate profiler of its own, such as the <code>torch_npu</code> profiler, whose traces didn&#8217;t line up with PyTorch&#8217;s CPU timeline.</p>
-<p>This gap in profiling support for <code>PrivateUse1</code> has now been bridged with the new <code>REGISTER_PRIVATEUSE1_PROFILER</code> macro.</p>
-<p><a href="https://www.google.com/url?q=https://github.com/pytorch/pytorch/pull/172154&amp;sa=D&amp;source=docs&amp;ust=1796822026227398&amp;usg=AOvVaw2RUCz9jCv3PVi1xDPKKnU_">PR #172154</a> has introduced a way for out-of-tree backends to have a supported hook into Kineto, allowing full integration for third-party accelerators through <code>PrivateUse1</code>. The <code>REGISTER_PRIVATEUSE1_PROFILER</code> macro will allow the backend-specific code to move out of Kineto and into a backend-specific repo, integrating through this macro. Accelerators no longer need to tie their release cadence with Kineto&#8217;s and PyTorch maintainers no longer carry hardware code they cannot test.</p>
-<p>The macro registers the profiler with the <code>PrivateUse1ProfilerRegistry</code> when the library loads and is used by Kineto when tracing begins. The registry handles initialization order in both directions: if the backend library loads before Kineto initializes, the factory is held and forwarded at <code>onKinetoInit()</code> and if Kineto is already up, it&#8217;s forwarded immediately.</p>
-<pre><code class="language-cpp">class MyActivityProfiler : public libkineto::IActivityProfiler {
-  const std::string&amp; name() const override;
-  const std::set&lt;libkineto::ActivityType&gt;&amp; availableActivities() const override;
-  std::unique_ptr&lt;libkineto::IActivityProfilerSession&gt; configure(
-      const std::set&lt;libkineto::ActivityType&gt;&amp; types,
-      const libkineto::Config&amp; config) override;
-  // ...
-};
-REGISTER_PRIVATEUSE1_PROFILER(MyActivityProfiler);</code></pre>
-<p>torch-spyre (<a href="https://github.com/torch-spyre/torch-spyre">https://github.com/torch-spyre/torch-spyre</a>), the PyTorch backend for IBM&#8217;s Spyre AIU, uses the above integration. Its profiler used to live in a separate kineto-spyre plugin and is now built into torch-spyre under <code>torch_spyre/csrc/profiler/</code>. There, <code>AIUActivityProfiler</code> implements <code>IActivityProfiler</code> on top of <code>libaiupti</code>, Spyre&#8217;s low-level tracing library, which reads hardware counters and runtime control-block timestamps. <code>SpyreActivityProfiler.cpp</code> registers it with <code>REGISTER_PRIVATEUSE1_PROFILER(AIUActivityProfiler)</code>. torch-spyre also adds <code>RECORD_FUNCTION</code> markers on every kernel launch path, so the trace shows both host-side launch overhead and on-device kernel execution. When a profiling window opens, the profiler turns on <a href="https://github.com/torch-spyre/torch-spyre/blob/main/torch_spyre/csrc/profiler/AiuptiActivityApi.cpp">AIUPTI tracing</a> for the requested activity types: compute kernels, host<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/2194.png" alt="↔" class="wp-smiley" style="height: 1em; max-height: 1em;" />device copies and synchronization, memory and memset events, and runtime and thread activity. AIUPTI writes these records into buffers that the profiler manages. When the window closes, the profiler flushes the buffers and processes the trace in two passes. The first pass links each device activity back to the CPU-side PyTorch op that launched it, using correlation IDs that Kineto passes down through the Spyre runtime. The second pass turns every record into a Kineto trace event. The profiler also tells Kineto about the device and its streams, so the trace shows each Spyre stream as its own lane next to the CPU threads. Profiling a Spyre workload looks like profiling any other device:</p>
-<pre><code class="language-python">import torch
-from torch.profiler import profile, ProfilerActivity
-
-model = MyModel().to("spyre")
-x = torch.randn(8, 1024, device="spyre")
-
-with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.PrivateUse1]) as prof:
-    model(x)
-
-print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=10))
-prof.export_chrome_trace("spyre_trace.json")  # open in Perfetto</code></pre>
-<p><img decoding="async" class="alignnone wp-image-218336 size-full" src="https://pytorch.org/wp-content/uploads/2026/12/image-23-scaled.png" alt="" width="2560" height="884" srcset="https://pytorch.org/wp-content/uploads/2026/12/image-23-scaled.png 2560w, https://pytorch.org/wp-content/uploads/2026/12/image-23-300x104.png 300w, https://pytorch.org/wp-content/uploads/2026/12/image-23-1024x354.png 1024w" sizes="(max-width: 2560px) 100vw, 2560px" /></p>
-<p>Spyre is the first out-of-tree backend to implement this integration with <strong>~1480</strong> lines of IBM-specific code moved out of PyTorch&#8217;s dependency tree (Kineto <a href="https://github.com/pytorch/kineto/pull/1366">PR #1366</a>) into <a href="https://github.com/torch-spyre/torch-spyre/blob/main/torch_spyre/csrc/profiler/AiuptiActivityApi.cpp">torch-spyre</a> and replaced with the following glue on the backend:</p>
-<pre><code class="language-cpp">#include &lt;torch/csrc/profiler/standalone/privateuse1_profiler.h&gt;
-#include "AiuptiActivityProfiler.h"
-
-#if defined(HAS_AIUPTI) &amp;&amp; defined(USE_KINETO)
-namespace KINETO_NAMESPACE {
-REGISTER_PRIVATEUSE1_PROFILER(AIUActivityProfiler);
-}
-#endif</code></pre>
-<h2>Conclusion</h2>
-<p>IBM Spyre is the first data flow accelerator to fully integrate with the out-of-tree profiling support in PyTorch. Compared to other PrivateUse1 backends we have support to expose device memcpy, memset and runtime activities as well. We hope this blog and our code serves as a guide on how other accelerators can integrate with the PyTorch profiler.</p>
-<p>The post <a href="https://pytorch.org/blog/pytorch-profiler-integration-with-spyre/">PyTorch Profiler Integration with Spyre</a> appeared first on <a href="https://pytorch.org">PyTorch</a>.</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
 	</channel>
 </rss>
 
-<!-- plugin=object-cache-pro client=phpredis metric#hits=4548 metric#misses=60 metric#hit-ratio=98.7 metric#bytes=1574775 metric#prefetches=153 metric#store-reads=62 metric#store-writes=8 metric#store-hits=257 metric#store-misses=44 metric#sql-queries=19 metric#ms-total=593.17 metric#ms-cache=26.06 metric#ms-cache-avg=0.3776 metric#ms-cache-ratio=4.4 -->
+<!-- plugin=object-cache-pro client=phpredis metric#hits=4675 metric#misses=61 metric#hit-ratio=98.7 metric#bytes=1577949 metric#prefetches=252 metric#store-reads=35 metric#store-writes=6 metric#store-hits=259 metric#store-misses=45 metric#sql-queries=16 metric#ms-total=521.81 metric#ms-cache=18.92 metric#ms-cache-avg=0.4730 metric#ms-cache-ratio=3.6 -->
