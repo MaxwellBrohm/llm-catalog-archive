@@ -5,7 +5,7 @@
 	<atom:link href="https://aws.amazon.com/blogs/machine-learning/feed/" rel="self" type="application/rss+xml"/>
 	<link>https://aws.amazon.com/blogs/machine-learning/</link>
 	<description>Official Machine Learning Blog of Amazon Web Services</description>
-	<lastBuildDate>Wed, 30 Dec 2026 23:30:18 +0000</lastBuildDate>
+	<lastBuildDate>Thu, 31 Dec 2026 22:04:32 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -13,6 +13,240 @@
 	1	</sy:updateFrequency>
 	
 	<item>
+		<title>Reduce block storage costs with Amazon EBS Adaptive Volumes and AWS Transform</title>
+		<link>https://aws.amazon.com/blogs/machine-learning/reduce-block-storage-costs-with-amazon-ebs-adaptive-volumes-and-aws-transform/</link>
+		
+		<dc:creator><![CDATA[Pranav Batra]]></dc:creator>
+		<pubDate>Thu, 31 Dec 2026 17:56:15 +0000</pubDate>
+				<category><![CDATA[Amazon Elastic Block Store (Amazon EBS)]]></category>
+		<category><![CDATA[Announcements]]></category>
+		<category><![CDATA[AWS Transform]]></category>
+		<category><![CDATA[Intermediate (200)]]></category>
+		<guid isPermaLink="false">1d875efe8b67cec08ae63b6d9da26fa393acda47</guid>
+
+					<description>Amazon EBS Adaptive Volumes (gp3a and io2a) bill storage on the data you store, not the capacity you provision, so migrated volumes can keep their on-premises sizes without paying for empty space. AWS Transform recommends the right EBS volume type for each workload during a migration assessment and migrates it onto adaptive volumes.</description>
+										<content:encoded>&lt;p&gt;When enterprises migrate to AWS, their block storage volumes typically arrive at the size they were provisioned on-premises. On-premises, teams size a volume for the capacity a workload will need over its full lifecycle and provision that up front. Much of that capacity then sits empty while waiting for growth. For example, a volume provisioned at 1,000 GiB might hold only 300 GiB of data. On-premises, the array is already paid for, so unused capacity costs nothing extra. On AWS, most &lt;a href="https://aws.amazon.com/ebs/" target="_blank" rel="noopener"&gt;Amazon Elastic Block Store (Amazon EBS)&lt;/a&gt; volume types, including gp3 and io2, bill on provisioned capacity. If you migrate that on-premises volume as it is, you pay for all 1,000 GiB every month, even though only 300 GiB holds data. Across hundreds or thousands of volumes, that adds up to a large, avoidable cost.&lt;/p&gt; 
+&lt;p&gt;AWS addresses this in two ways. &lt;a href="https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes/" target="_blank" rel="noopener"&gt;Amazon EBS Adaptive Volumes, gp3a and io2a&lt;/a&gt;, are SSD-backed volumes that bill storage on the data you store, not on the full provisioned volume size. That means you can keep your on-premises disk sizes without right-sizing first. &lt;a href="https://aws.amazon.com/transform/" target="_blank" rel="noopener"&gt;AWS Transform&lt;/a&gt; recommends the right EBS volume type for each workload during a migration assessment, then carries that recommendation into migration execution.&lt;/p&gt; 
+&lt;p&gt;This post introduces gp3a and io2a, explains how choosing the right volume type depends on more than whether a volume carries unused capacity, and shows how AWS Transform recommends and migrates each workload.&lt;/p&gt; 
+&lt;h2 id="amazon-ebs-adaptive-volumes-gp3a-and-io2a"&gt;Amazon EBS Adaptive Volumes: gp3a and io2a&lt;/h2&gt; 
+&lt;p&gt;Amazon EBS Adaptive Volumes, gp3a and io2a, belong to the &lt;a href="https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html" target="_blank" rel="noopener"&gt;General Purpose SSD&lt;/a&gt; and &lt;a href="https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html" target="_blank" rel="noopener"&gt;Provisioned IOPS SSD&lt;/a&gt; families, and deliver the same performance and durability as gp3 and io2.&lt;/p&gt; 
+&lt;p&gt;The main difference is how you pay for storage. gp3 and io2 bill on the size you provision. gp3a and io2a bill on the data you store. That means a 1,000 GiB volume holding 300 GiB of data is billed for 300 GiB of storage, and the volume still has its full 1,000 GiB of space. As your data grows or shrinks, so does your bill.&lt;/p&gt; 
+&lt;p&gt;The following figure compares how gp3 and gp3a bill storage and performance for a 2,000 GiB volume holding 800 GiB of data. On gp3, the volume costs about $160 per month. On gp3a, it costs about $78 per month: about $58 for tiered storage on the 800 GiB used, plus about $20 for performance.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-1.png" alt="Bar chart comparing gp3 and gp3a monthly billing for a 2,000 GiB volume holding 800 GiB of data, split into storage and performance costs" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 1: gp3 bills on provisioned capacity and includes a performance baseline in its storage price. gp3a bills on used capacity with tiered pricing (a lower rate above 500 GiB per volume) and bills all provisioned performance, with a minimum of 1,000 IOPS and 125 MBps&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;Unlike gp3, which includes a performance baseline of 3,000 IOPS and 125 MBps in its storage price, gp3a bills performance separately, starting at 1,000 IOPS and 125 MBps. You provision only the performance a workload needs. The minimum gp3a performance cost is approximately $10 per month (1,000 IOPS at $0.005 per IOPS plus 125 MBps at $0.04 per MBps). Provisioning the same 3,000 IOPS and 125 MBps that gp3 includes costs approximately $20 per month (3,000 IOPS at $0.005 per IOPS plus 125 MBps at $0.04 per MBps). The performance cost difference between the two types is therefore at most about $20 per volume per month. Above 3,000 IOPS and 125 MBps, gp3 and gp3a charge the same rate per IOPS and per MBps, so additional performance costs the same on either type.&lt;/p&gt; 
+&lt;p&gt;For storage, gp3a uses &lt;a href="https://aws.amazon.com/ebs/pricing/" target="_blank" rel="noopener"&gt;tiered pricing&lt;/a&gt;: the first 500 GiB of used capacity per volume is billed at $0.08 per GiB-month (the same rate as gp3), and capacity above 500 GiB is billed at $0.06 per GiB-month. This means gp3a’s storage advantage grows on volumes with more than 500 GiB of used data.&lt;/p&gt; 
+&lt;p&gt;Use the following guidance to choose between gp3 and gp3a:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;Choose gp3a when a volume holding up to 500 GiB of data has more than about 250 GiB of unused capacity, or about 125 GiB if it needs only 1,000 IOPS.&lt;/li&gt; 
+ &lt;li&gt;Choose gp3a for any volume holding more than about 1.5 TiB of data, even when it is fully used.&lt;/li&gt; 
+ &lt;li&gt;Choose gp3 for smaller volumes that are close to right-sized.&lt;/li&gt; 
+ &lt;li&gt;Choose gp3a when future growth is uncertain, because you don’t pay for the headroom until the data arrives.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;The summary table after the worked example explains each case. An AWS Transform Storage Assessment applies this comparison to every volume automatically, as described later in this post.&lt;/p&gt; 
+&lt;p&gt;io2a volumes follow the same principle. Their IOPS pricing matches io2, so there is no performance cost difference between the two. For storage, io2a uses the same tiered structure as gp3a: the first 500 GiB of used capacity per volume is billed at $0.125 per GiB-month (the same rate as io2), and capacity above 500 GiB is billed at $0.09 per GiB-month. io2a is cheaper any time a high-performance volume has used capacity below its provisioned size, and the saving grows further on volumes above 500 GiB of used data. For example, a 1,000 GiB io2 volume holding 500 GiB of data costs $125 per month in storage. On io2a, the same volume costs $62.50 per month, because only the 500 GiB of data is billed. The more unused capacity a volume carries, the larger the saving.&lt;/p&gt; 
+&lt;p&gt;Amazon EBS also supports &lt;a href="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html" target="_blank" rel="noopener"&gt;TRIM&lt;/a&gt; across all available volume types. TRIM tells the volume to deallocate blocks the operating system no longer needs. On gp3 and io2 volumes, TRIM does not change the monthly volume charge because billing is based on provisioned capacity, but it does reduce the size of EBS snapshots. On gp3a and io2a volumes, TRIM directly reduces the billing surface: when the operating system deletes files and issues a TRIM command, the used capacity drops and so does the charge. TRIM can only free space that the application releases, so databases that preallocate their files do not release space when rows are deleted. Most modern Linux distributions issue TRIM automatically through periodic fstrim or the discard mount option. Windows Server 2012 and later issues TRIM through its built-in storage optimizer. gp3a and io2a volumes have TRIM enabled by default, so billing follows the real data footprint as the operating system reclaims space.&lt;/p&gt; 
+&lt;h2 id="how-the-storage-assessment-chooses-an-ebs-volume-type"&gt;How the Storage Assessment chooses an EBS volume type&lt;/h2&gt; 
+&lt;p&gt;An AWS Transform Storage Assessment reads inventory and performance data for your storage environment and returns a per-volume recommendation: the right EBS volume type with a projected monthly cost. The data for the assessment can come from the &lt;a href="https://docs.aws.amazon.com/transform/latest/userguide/discovery-tool.html" target="_blank" rel="noopener"&gt;AWS Transform discovery tool&lt;/a&gt; or from an export from &lt;a href="https://www.netapp.com/data-infrastructure-insights/" target="_blank" rel="noopener"&gt;NetApp Data Infrastructure Insights (DII)&lt;/a&gt;, &lt;a href="https://www.dell.com/en-us/shop/vmware/sl/rvtools" target="_blank" rel="noopener"&gt;RVTools&lt;/a&gt;, &lt;a href="https://aws.amazon.com/migration-evaluator/" target="_blank" rel="noopener"&gt;Migration Evaluator&lt;/a&gt;, &lt;a href="https://cloudamize.com/en/" target="_blank" rel="noopener"&gt;Cloudamize&lt;/a&gt;, or another discovery or assessment tool that reports capacity and performance data. For how that analysis works, see &lt;a href="https://aws.amazon.com/blogs/storage/inside-the-aws-storage-assessment-how-intelligent-analysis-replaces-guesswork/" target="_blank" rel="noopener"&gt;Inside the AWS Storage Assessment: How intelligent analysis replaces guesswork&lt;/a&gt;.&lt;/p&gt; 
+&lt;p&gt;For each volume, the assessment reads three kinds of signals:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;&lt;strong&gt;Capacity:&lt;/strong&gt; Provisioned and used capacity.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Performance:&lt;/strong&gt; Peak and average IOPS and throughput, latency, and average IO size.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Activity:&lt;/strong&gt; Whether the volume shows any IO at all, which identifies zombie volumes.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;When the data source reports capacity for each disk, not only a total for each server, the assessment treats the boot disk and each data disk as separate volumes, and each gets its own recommendation.&lt;/p&gt; 
+&lt;p&gt;Using these signals, the Storage Assessment routes each volume based on the following characteristics:&lt;/p&gt; 
+&lt;ul&gt; 
+ &lt;li&gt;No measured activity (a zombie): Cold HDD (sc1), the lowest-cost type, so the data is kept while you confirm the volume is no longer needed. sc1 has a 125 GiB minimum size, so a smaller zombie volume is billed at 125 GiB. Review these volumes for deletion after migration.&lt;/li&gt; 
+ &lt;li&gt;Large, sequential workloads: An HDD type, confirmed against average IO size and sustained throughput, not volume size alone. Throughput Optimized HDD (st1) for warm data, or Cold HDD (sc1) for cold data.&lt;/li&gt; 
+ &lt;li&gt;Standard transactional: General Purpose SSD (gp3), or gp3a when it costs less, such as for volumes with more than about 250 GiB of unused capacity, or more than about 1.5 TiB of data.&lt;/li&gt; 
+ &lt;li&gt;High IOPS or throughput, or Multi-Attach: Provisioned IOPS SSD (io2), or io2a when the volume has unused capacity or holds more than 500 GiB of data.&lt;/li&gt; 
+&lt;/ul&gt; 
+&lt;p&gt;The following figure shows how the assessment routes volumes to EBS volume types and then prices gp3 and io2 volumes against gp3a and io2a.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-2.png" alt="Flow diagram of the Storage Assessment routing each volume to an EBS volume type, then pricing gp3 and io2 against gp3a and io2a" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 2: How an AWS Transform Storage Assessment routes each volume to an EBS volume type, then prices the General Purpose SSD (gp3) and Provisioned IOPS SSD (io2) volumes against gp3a and io2a&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;For a volume that carries unused capacity, there are two ways to reduce the cost: right-size it by provisioning an EBS volume that fits the real footprint, with a buffer for growth, or keep its provisioned size on gp3a or io2a, which bill storage only on the data stored. The Storage Assessment evaluates the second option for you. For each volume routed to gp3 or io2, it prices gp3 or io2 on the provisioned capacity, prices gp3a or io2a on the used capacity of the same volume, and recommends the lower-cost option. Volumes routed to sc1 or st1 are not compared, because gp3a and io2a apply only to SSD workloads.&lt;/p&gt; 
+&lt;p&gt;The assessment offers two views of the same estate. Cost Optimized picks the lowest-cost EBS volume type that meets each volume’s capacity and performance requirements. Performance Optimized uses the same logic but also places volumes with sub-millisecond average latency on io2 or io2a to meet their latency requirements.&lt;/p&gt; 
+&lt;h2 id="worked-example-the-same-estate-priced-with-and-without-gp3a"&gt;Worked example: The same estate priced with and without gp3a&lt;/h2&gt; 
+&lt;p&gt;The following example compares two runs of the same estate: one priced on gp3, sc1, and st1 only, and one comparing against adaptive volumes, which the assessment now does by default. The source data, scope, sizing, view, and region are identical across both runs: 992 in-scope block volumes from a NetApp DII export, 401,682 GiB used against 834,889 GiB provisioned, in US East (N. Virginia), using the Cost Optimized view. The data is anonymized and shown for illustration.&lt;/p&gt; 
+&lt;p&gt;In both runs, the Storage Assessment routes each volume to the same EBS volume type and size: gp3, sc1, or st1. The only difference is the final pricing step. In the second run, the assessment also prices each gp3 volume on gp3a, using provisioned capacity for gp3 and used capacity for gp3a, and recommends the lower-cost option. This step runs automatically as part of the assessment, with no extra input from you.&lt;/p&gt; 
+&lt;p&gt;The following figure shows the assessment’s mapping of block volumes to Amazon EBS for the run without gp3a.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-3.png" alt="Storage Assessment mapping of 992 block volumes to gp3, sc1, and st1 without gp3a" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 3: AWS Transform Storage Assessment mapping of block volumes to Amazon EBS, without gp3a. Total cost $52,610/mo&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;Without gp3a, the estate maps across gp3, sc1, and st1:&lt;/p&gt; 
+&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
+ &lt;tbody&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Target volume&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;Volumes&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;Monthly cost&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;EBS gp3&lt;/td&gt; 
+   &lt;td&gt;803&lt;/td&gt; 
+   &lt;td&gt;$47,638&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;EBS sc1&lt;/td&gt; 
+   &lt;td&gt;162&lt;/td&gt; 
+   &lt;td&gt;$3,239&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;EBS st1&lt;/td&gt; 
+   &lt;td&gt;27&lt;/td&gt; 
+   &lt;td&gt;$1,733&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Total&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;992&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;$52,610&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+ &lt;/tbody&gt; 
+&lt;/table&gt; 
+&lt;p&gt;The following figure shows the same estate priced against gp3a.&lt;/p&gt; 
+&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
+ &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-4.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-4.png" alt="Storage Assessment mapping of the same 992 block volumes with gp3a, splitting SSD volumes across gp3 and gp3a" width="800"&gt;&lt;/a&gt;
+ &lt;p class="wp-caption-text"&gt;Figure 4: AWS Transform Storage Assessment mapping of block volumes to Amazon EBS, with gp3a. Total cost $29,622/mo&lt;/p&gt;
+&lt;/div&gt; 
+&lt;p&gt;In this run, the assessment prices every gp3 volume against gp3a and keeps the cheaper option. The HDD volumes are unchanged.&lt;/p&gt; 
+&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
+ &lt;tbody&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Target volume&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;Volumes&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;Monthly cost&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;EBS gp3&lt;/td&gt; 
+   &lt;td&gt;416&lt;/td&gt; 
+   &lt;td&gt;$6,326&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;EBS gp3a&lt;/td&gt; 
+   &lt;td&gt;387&lt;/td&gt; 
+   &lt;td&gt;$18,324&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;EBS sc1&lt;/td&gt; 
+   &lt;td&gt;162&lt;/td&gt; 
+   &lt;td&gt;$3,239&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;EBS st1&lt;/td&gt; 
+   &lt;td&gt;27&lt;/td&gt; 
+   &lt;td&gt;$1,733&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Total&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;992&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;$29,622&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+ &lt;/tbody&gt; 
+&lt;/table&gt; 
+&lt;p&gt;Of the 803 gp3 volumes eligible for comparison, 387 moved to gp3a and 416 stayed on gp3. The split holds across boot and data disks: 298 of 627 boot disks and 89 of 176 data disks moved to gp3a. The volumes that stayed on gp3 were close to right-sized, and the storage saving did not cover gp3a’s performance cost. The sc1 and st1 volumes were not evaluated. This estate had no volumes that required io2, so it is a clean gp3-to-gp3a example.&lt;/p&gt; 
+&lt;p&gt;The monthly cost falls from $52,610 to $29,622, a saving of $22,988 per month or $275,854 per year. gp3a delivers the same performance as gp3, and each volume keeps its full provisioned size. All of that saving comes from the 387 volumes that moved to gp3a, which cut the SSD portion of the bill from $47,638 to $24,650 per month, a 48 percent reduction.&lt;/p&gt; 
+&lt;p&gt;Across the estate, only 401,682 GiB of the 834,889 GiB provisioned holds data (48 percent), and because the NetApp DII source reports per-disk used capacity, the assessment prices each gp3a volume on what it holds.&lt;/p&gt; 
+&lt;p&gt;The following table summarizes when the assessment recommends gp3a or io2a and when gp3 or io2 stays.&lt;/p&gt; 
+&lt;table border="1px" width="100%" cellpadding="10px"&gt; 
+ &lt;tbody&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;&lt;strong&gt;Volume&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;Recommendation&lt;/strong&gt;&lt;/td&gt; 
+   &lt;td&gt;&lt;strong&gt;Why&lt;/strong&gt;&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;General Purpose SSD, used well below provisioned&lt;/td&gt; 
+   &lt;td&gt;gp3a&lt;/td&gt; 
+   &lt;td&gt;Storage saving on the unused capacity is larger than gp3a’s performance cost. On larger volumes (used above 500 GiB), the second tier at a lower rate widens the gp3a advantage further.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;General Purpose SSD, right-sized or small, under about 1.5 TiB used&lt;/td&gt; 
+   &lt;td&gt;gp3&lt;/td&gt; 
+   &lt;td&gt;The unused gap is smaller than the gp3a breakeven. The full gp3 included baseline (3,000 IOPS and 125 MBps) breakeven is roughly 250 GiB. It drops to about 125 GiB for volumes that need only 1,000 IOPS. Either way, the unused capacity is too small to offset gp3a’s performance cost, and gp3 stays cheaper.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;General Purpose SSD, fully used, above about 1.5 TiB&lt;/td&gt; 
+   &lt;td&gt;gp3a&lt;/td&gt; 
+   &lt;td&gt;The lower second-tier rate on data above 500 GiB outweighs gp3a’s performance cost, so gp3a is cheaper even with no unused capacity.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;General Purpose SSD, future growth uncertain&lt;/td&gt; 
+   &lt;td&gt;gp3a&lt;/td&gt; 
+   &lt;td&gt;You can provision for growth without paying for the headroom until the data arrives.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;High-performance, used below provisioned&lt;/td&gt; 
+   &lt;td&gt;io2a&lt;/td&gt; 
+   &lt;td&gt;Same IOPS pricing as io2, with storage billed on used capacity. Storage uses tiered pricing ($0.125/GiB up to 500 GiB, $0.09/GiB above).&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;High-performance, fully utilized up to 500 GiB&lt;/td&gt; 
+   &lt;td&gt;io2&lt;/td&gt; 
+   &lt;td&gt;No unused capacity and no second-tier saving, so io2a and io2 cost the same, and io2 stays. Above 500 GiB of used data, io2a’s lower second-tier rate makes it cheaper even when fully utilized.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;No measured activity (zombie)&lt;/td&gt; 
+   &lt;td&gt;sc1&lt;/td&gt; 
+   &lt;td&gt;Routed to Cold HDD on cost. Not priced against gp3a or io2a.&lt;/td&gt; 
+  &lt;/tr&gt; 
+  &lt;tr&gt; 
+   &lt;td&gt;Large, sequential, warm or cold&lt;/td&gt; 
+   &lt;td&gt;st1 or sc1&lt;/td&gt; 
+   &lt;td&gt;Routed to HDD on access pattern: st1 for warm data, sc1 for cold data. Not priced against gp3a or io2a.&lt;/td&gt; 
+  &lt;/tr&gt; 
+ &lt;/tbody&gt; 
+&lt;/table&gt; 
+&lt;h2 id="from-assessment-to-migration"&gt;From assessment to migration&lt;/h2&gt; 
+&lt;p&gt;The assessment produces a per-volume recommendation. &lt;a href="https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html" target="_blank" rel="noopener"&gt;AWS Transform MGN&lt;/a&gt; uses that recommendation to migrate each server directly onto its recommended EBS volume type, including gp3a and io2a. When AWS Transform MGN launches a server onto gp3a or io2a volumes, it runs TRIM automatically in the background after the test or cutover launch, so billing reflects the real data footprint from the start.&lt;/p&gt; 
+&lt;p&gt;The Storage Assessment requires no software to license and no commitment to migrate. You can run it yourself in AWS Transform or have an AWS Migration Solutions Architect lead the engagement and deliver the business case. A typical assessment follows four steps:&lt;/p&gt; 
+&lt;ol type="1"&gt; 
+ &lt;li&gt;&lt;strong&gt;Define scope:&lt;/strong&gt; Identify which storage systems to include. Systems approaching a hardware refresh or end of support are good candidates to prioritize.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Bring or collect your data:&lt;/strong&gt; If you already have data from NetApp DII, RVTools, Migration Evaluator, Cloudamize, or another discovery or assessment tool, share it for an assessment in days. For a fuller picture, deploy the &lt;a href="https://docs.aws.amazon.com/transform/latest/userguide/discovery-tool.html" target="_blank" rel="noopener"&gt;AWS Transform discovery tool&lt;/a&gt; to capture workload behavior over a collection period.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Run the assessment:&lt;/strong&gt; Review the per-volume recommendations, including where gp3a or io2a is cheaper than gp3 or io2, and compare the Cost Optimized and Performance Optimized views.&lt;/li&gt; 
+ &lt;li&gt;&lt;strong&gt;Migrate:&lt;/strong&gt; Migrate each server with AWS Transform MGN directly onto its recommended EBS volume type.&lt;/li&gt; 
+&lt;/ol&gt; 
+&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
+&lt;p&gt;When you migrate on-premises volumes, you no longer need to choose between right-sizing every disk and paying for empty capacity. Amazon EBS Adaptive Volumes, gp3a and io2a, bill storage on the data you store rather than the size you provision.&lt;/p&gt; 
+&lt;p&gt;An AWS Transform Storage Assessment reads each volume’s capacity, performance, and activity, and routes it to the right EBS volume type. For each volume routed to gp3 or io2, it prices gp3 or io2 on provisioned capacity and gp3a or io2a on used capacity, then recommends the lower-cost option. AWS Transform MGN then migrates each server directly onto its recommended EBS volume types, including gp3a and io2a. It runs TRIM after launch, so billing reflects the real data footprint from the start.&lt;/p&gt; 
+&lt;p&gt;In the worked example, this approach cut the estate’s monthly storage cost from $52,610 to $29,622, a 44 percent saving.&lt;/p&gt; 
+&lt;p&gt;To get started, run a self-service assessment with &lt;a href="https://docs.aws.amazon.com/transform/latest/userguide/transform-app-assessments.html" target="_blank" rel="noopener"&gt;AWS Transform&lt;/a&gt;, or contact your AWS account team to have a Migration Solutions Architect lead the engagement.&lt;/p&gt; 
+&lt;p&gt;&amp;nbsp;&lt;/p&gt; 
+&lt;hr style="width: 100%"&gt; 
+&lt;h2&gt;About the authors&lt;/h2&gt; 
+&lt;footer&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-5.jpg" alt="Pranav Batra" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Pranav Batra&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Pranav is a Senior Solutions Architect at AWS on the Infrastructure Migration and Modernization team, specializing in storage data collection, analysis, and sizing logic. He is passionate about turning raw workload telemetry into recommendations customers can trust. He builds the sizing logic behind the AWS Storage Assessment and runs assessments with customers in their own environments.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-6.jpg" alt="Shibin Michaelraj" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Shibin Michaelraj&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Shibin is a Senior Product Manager on the Amazon EBS team. He builds cloud infrastructure products that help AWS customers run their workloads faster, more reliably, and at scale, and solve their most complex infrastructure challenges on AWS. In his spare time, he enjoys podcasts and learning tennis.&lt;/p&gt; 
+ &lt;/div&gt; 
+ &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
+  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
+   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/24/ML-22375-7.jpg" alt="Snehal Nahar" width="100" height="133"&gt;
+  &lt;/div&gt; 
+  &lt;h3 class="lb-h4"&gt;Snehal Nahar&lt;/h3&gt; 
+  &lt;p style="overflow: hidden"&gt;Snehal is a Principal Technical Account Manager at AWS, specializing in cloud operations and security. She is passionate about building solutions with AWS services that help customers achieve their business objectives. She enjoys spending time with family and friends, playing board games, and watching TV.&lt;/p&gt; 
+ &lt;/div&gt; 
+&lt;/footer&gt;</content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>Amazon SageMaker Optimized Generative AI inference recommendations are now available on your Amazon SageMaker HyperPod clusters</title>
 		<link>https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-optimized-generative-ai-inference-recommendations-are-now-available-on-your-amazon-sagemaker-hyperpod-clusters/</link>
 		
@@ -2638,7 +2872,7 @@ when guardrails {
 &lt;/div&gt; 
 &lt;h2 id="a-community-learning-together"&gt;A community learning together&lt;/h2&gt; 
 &lt;p&gt;Isabela Huggins, Senior Manager of Operations and Enablement, and Satya Vinod Kantipudi, Solutions Architect at AWS, opened the afternoon with an icebreaker that sent attendees looking for someone who had used AWS Quick in a real project or was at their first meetup. Jigar Thakkar, VP of Agentic AI for Business, then shared his excitement for where AWS Quick is headed: a workspace where people and agents get work done together. To read more about that direction, see Jigar’s latest post &lt;a href="https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work" target="_blank" rel="noopener"&gt;One AI workspace for work, starting on your PC&lt;/a&gt;.&lt;/p&gt; 
-&lt;p&gt;The rest of the afternoon included product updates from the AWS Quick team, two partner stories, and two hands-on workshops for different skill levels. Attendees held a mix of technical and business roles, and about 60% described themselves as intermediate users and 40% as beginners.&lt;/p&gt; 
+&lt;p&gt;The rest of the afternoon included product updates from the AWS Quick team, two partner stories, and two hands-on workshops for different skill levels. Attendees held a mix of technical and business roles. About 55% described themselves as beginners, 28% as intermediate users and 17% as advanced.&lt;/p&gt; 
 &lt;div style="width: 810px" class="wp-caption alignnone"&gt;
  &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/21/ML-22278-2.jpeg" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/21/ML-22278-2.jpeg" alt="A full room of attendees at the Seattle AWS Quick User Group meetup" width="800"&gt;&lt;/a&gt;
  &lt;p class="wp-caption-text"&gt;Figure 2: A full room at the inaugural Seattle AWS Quick User Group meetup&lt;/p&gt;
@@ -4197,270 +4431,6 @@ when { context.input.amount &amp;gt; 50000 };&lt;/code&gt;&lt;/pre&gt;
   &lt;/div&gt; 
   &lt;h3 class="lb-h4"&gt;Daniel Quang&lt;/h3&gt; 
   &lt;p style="overflow: hidden"&gt;Daniel is a Solutions Architect on the Frontier AI Startups team at AWS, where he helps the world’s largest and most strategic generative AI startups scale their infrastructure in the cloud. He holds a PhD in Computer Science from the University of California, Irvine, with a research focus on machine learning and bioinformatics.&lt;/p&gt; 
- &lt;/div&gt; 
-&lt;/footer&gt;</content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>Introducing migrating-evaluators-to-agentcore skill: Automated migration of custom evaluators to Amazon Bedrock AgentCore</title>
-		<link>https://aws.amazon.com/blogs/machine-learning/introducing-migrating-evaluators-to-agentcore-skill-automated-migration-of-custom-evaluators-to-amazon-bedrock-agentcore/</link>
-		
-		<dc:creator><![CDATA[Darren Wang]]></dc:creator>
-		<pubDate>Tue, 22 Dec 2026 16:48:34 +0000</pubDate>
-				<category><![CDATA[Amazon Bedrock AgentCore]]></category>
-		<category><![CDATA[Announcements]]></category>
-		<category><![CDATA[Intermediate (200)]]></category>
-		<guid isPermaLink="false">0cbe085791fbf9eef9736b28baccb2c138a030f4</guid>
-
-					<description>The migrating-evaluators-to-agentcore skill in Agent Toolkit for AWS migrates your existing custom evaluators to Amazon Bedrock AgentCore Evaluations. It maps each evaluator to a deployment path, generates handlers, packages with AWS CDK, and validates every migration against your original scores.</description>
-										<content:encoded>&lt;p&gt;&lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore Evaluations&lt;/a&gt;, a capability of Amazon Bedrock AgentCore, supports four kinds of evaluators: built-in evaluators, managed third-party evaluators from open-source libraries such as DeepEval, custom LLM-as-a-Judge, and custom code-based evaluators. When built-in or managed third-party evaluators cover the agent behavior you care about, use them directly. But what makes an agent good or bad varies widely from one use case to the next. Agentic applications often embed domain knowledge and best practices that generic metrics can’t capture, so many teams build highly customized evaluators of their own. AgentCore Evaluations hosts these as custom LLM-as-a-Judge or custom code-based evaluators, and the AgentCore Python SDK and CLI provide the building blocks to create them. What remains is the last mile from your existing evaluation script to those building blocks, which comes down to a few details for each evaluator:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Choosing the evaluator type –&lt;/strong&gt;&amp;nbsp;Decide whether each evaluator fits custom LLM-as-a-Judge or a code-based evaluator. A multi-step judge forced into a single prompt scores differently.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Matching the input format –&lt;/strong&gt;&amp;nbsp;AgentCore evaluators read OpenTelemetry (OTel) session spans, such as those emitted by AWS Distro for OpenTelemetry (ADOT) instrumentation. The context, reference answer, and tool calls each have a defined place, and a field in the wrong place changes the score without an error.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Packaging code-based evaluators –&lt;/strong&gt;&amp;nbsp;An AWS Lambda evaluator needs the library and its dependencies at the right versions, and the expected handler signature.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Corner-cutting under pressure –&lt;/strong&gt;&amp;nbsp;In our experiments, when deployment fails repeatedly, coding agents approximate complex evaluators with simpler built-ins or single-prompt judges to save time and tokens, silently dropping logic you need.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Across the long tail of evaluators a mature team accumulates, that last mile adds up.&lt;/p&gt; 
-&lt;p&gt;The &lt;a href="https://github.com/aws/agent-toolkit-for-aws/blob/main/skills/specialized-skills/migrating-evaluators-to-agentcore/SKILL.md" target="_blank" rel="noopener"&gt;migrating-evaluators-to-agentcore&lt;/a&gt; skill, available in &lt;a href="https://github.com/aws/agent-toolkit-for-aws" target="_blank" rel="noopener"&gt;Agent Toolkit for AWS&lt;/a&gt;, covers that last mile. It works together with AgentCore Evaluations: AgentCore hosts and runs your evaluators, and the skill brings the ones you already have onto it with the AgentCore Python SDK and CLI, then verifies each migration against your original scores. The skill works across agent frameworks, and it can add OpenTelemetry instrumentation to an agent that has none. To evaluate live traffic with AgentCore Evaluations, your agent emits OpenTelemetry or OpenInference traces.&lt;/p&gt; 
-&lt;p&gt;In this post, you learn how to set up the migration skill and prepare your existing evaluation scripts, migrate evaluators to three AgentCore deployment paths (&lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/built-in-evaluators-overview.html" target="_blank" rel="noopener"&gt;built-in evaluators&lt;/a&gt;, &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/custom-evaluators.html" target="_blank" rel="noopener"&gt;custom LLM-as-a-Judge&lt;/a&gt;, and &lt;a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-based-evaluators.html" target="_blank" rel="noopener"&gt;custom code-based evaluators&lt;/a&gt;), validate migrated evaluators against baseline scores, and apply best practices for reliable evaluator migration.&lt;/p&gt; 
-&lt;h2 id="prerequisites"&gt;Prerequisites&lt;/h2&gt; 
-&lt;p&gt;Before you begin, you need the following:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Python 3.12 or later, &lt;code&gt;Node.js&lt;/code&gt; 20 or later, &lt;code&gt;uv&lt;/code&gt;, and the &lt;a href="https://github.com/aws/agentcore-cli" target="_blank" rel="noopener"&gt;AgentCore CLI&lt;/a&gt; installed in your environment.&lt;/li&gt; 
- &lt;li&gt;An existing evaluation script with one or more custom evaluators (written from scratch or built on an evaluation library).&lt;/li&gt; 
- &lt;li&gt;AWS credentials with permissions to create AgentCore evaluators, AWS Lambda functions, AWS Identity and Access Management (IAM) roles, AWS CloudFormation stacks, and Amazon Simple Storage Service (Amazon S3) objects, and to invoke Amazon Bedrock model inference.&lt;/li&gt; 
- &lt;li&gt;The &lt;a href="https://github.com/aws/agent-toolkit-for-aws/blob/main/skills/specialized-skills/migrating-evaluators-to-agentcore/SKILL.md" target="_blank" rel="noopener"&gt;migrating-evaluators-to-agentcore skill&lt;/a&gt; from Agent Toolkit for AWS, installed in your coding agent.&lt;/li&gt; 
- &lt;li&gt;Basic familiarity with AI agent evaluation concepts (test cases, ground truth, scoring functions).&lt;/li&gt; 
- &lt;li&gt;A coding agent environment like Kiro or Claude Code.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;The skill checks these at the start of each migration and suggests fixes for anything missing.&lt;/p&gt; 
-&lt;h2 id="what-makes-the-skill-different"&gt;What makes the skill different&lt;/h2&gt; 
-&lt;p&gt;The &lt;em&gt;migrating-evaluators-to-agentcore&lt;/em&gt; skill works alongside AgentCore Evaluations, not in place of any part of it. It orchestrates &lt;a href="https://github.com/aws/bedrock-agentcore-sdk-python" target="_blank" rel="noopener"&gt;Bedrock AgentCore Python SDK&lt;/a&gt;, &lt;a href="https://github.com/aws/agentcore-cli" target="_blank" rel="noopener"&gt;AgentCore CLI&lt;/a&gt;, and &lt;a href="https://github.com/strands-agents" target="_blank" rel="noopener"&gt;Strands&lt;/a&gt; tooling to carry each evaluator across, and it checks its own work: every migration ends with a per-metric comparison against your original scores.&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Agent-driven orchestration –&lt;/strong&gt;&amp;nbsp;The skill guides coding agents through the complete migration workflow: mapping evaluators to deployment paths, generating Lambda handlers and adapters, packaging with AWS Cloud Development Kit (AWS CDK), and validating against baseline scores.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Automatic span conversion –&lt;/strong&gt; The generated client script includes a span converter: code that converts each test case into OpenTelemetry (OTel) session spans in the shape AgentCore evaluators accept, so you never hand-build span JSON. After your evaluators are deployed, online evaluation reads your agent’s OTel traces directly from Amazon CloudWatch. The conversion is only needed when you score your own test cases, which you can rerun whenever you like.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Built for custom evaluators –&lt;/strong&gt;&amp;nbsp;The skill migrates evaluators you wrote from scratch, as well as evaluators built on &lt;a href="https://github.com/confident-ai/deepeval" target="_blank" rel="noopener"&gt;DeepEval,&lt;/a&gt; &lt;a href="https://github.com/Arize-ai/phoenix" target="_blank" rel="noopener"&gt;Phoenix&lt;/a&gt;, &lt;a href="https://github.com/vibrantlabsai/ragas" target="_blank" rel="noopener"&gt;RAGAS,&lt;/a&gt;and &lt;a href="https://github.com/strands-agents/evals" target="_blank" rel="noopener"&gt;Strands Evals,&lt;/a&gt; handling the library-specific quirks of each. The skill keeps each evaluator’s own logic, so the migrated evaluator scores like your original and not like a similarly named catalog evaluator. Strands Evals named evaluators map to the matching AgentCore built-in evaluators. Phoenix classifiers and Strands &lt;code&gt;OutputEvaluator&lt;/code&gt; rubrics become custom LLM-as-a-Judge evaluators that use your prompt. DeepEval and RAGAS metrics run the library’s own code in a custom code-based evaluator on Lambda, with your configuration and judge model. If the managed version of a metric is what you want, use it directly instead. The migrated evaluators work across agent frameworks. For online evaluation, your agent needs to emit OpenTelemetry or OpenInference traces.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;We validated the skill on an internal benchmark, consisting of 47 migration tasks and 89 distinct custom metrics. To test how well the skill generalizes, the metrics span evaluators built on four evaluation libraries (Strands Evals, Phoenix, DeepEval, RAGAS) as well as evaluators written without any library, and run against diverse agent implementations (Strands, LangGraph, LlamaIndex, CrewAI, AutoGen, Anthropic SDK, and so on). The target metric was Session Success Rate (SSR): per-evaluator success within one agent session (1 hour or less) with no significant score difference before- and after-migration.&lt;/p&gt; 
-&lt;p&gt;The internal experiments demonstrated that coding agents using the migrating-evaluators-to-agentcore skill outperform no-skill baselines by +45–53 percent absolute SSR, plus 3× cheaper cost per successful migration. The skill effect (about 50 percent improvement) dominates agent differences and instruction detail variations.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22039-1.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22039-1.png" alt="Bar chart comparing Session Success Rate with the skill off versus on across four generalization conditions" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 1: Effectiveness of the migrating-evaluators-to-agentcore skill, measured as Session Success Rate (SSR) in one session. Each pair contrasts skill-off (red) against skill-on (green) for a coding agent and instruction-detail setting. The bar spans the min–max across the four generalization conditions (seen/unseen evaluators × seen/unseen agents) and the horizontal line marks the average. The skill lifts average SSR by +45-53% across all four settings, and the gain holds whether instructions are detailed or brief, showing the improvement comes from the skill, not from hand-holding prompts.&lt;/p&gt;
-&lt;/div&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22039-2.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22039-2.png" alt="Bar chart of cost per successful migration with the skill off versus on for Kiro and Claude Code" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 2: Cost per successful migration with the skill off compared to on, under detailed instructions. Cost per success is per-attempt cost divided by SSR (a retry-until-success model that charges for failed attempts). Because the two agents report cost in different units (Kiro in credits, Claude Code in output tokens), each is shown relative to its own skill-off baseline (1×), with absolute native-unit values annotated on the bars. The skill makes each successful migration 3.7× cheaper on Kiro and 3.3× cheaper on Claude Code, since it both raises the success rate and lowers the cost per attempt.&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h2 id="how-the-migration-skill-works"&gt;How the migration skill works&lt;/h2&gt; 
-&lt;p&gt;The skill executes a four-stage pipeline. &lt;code&gt;Map&lt;/code&gt; classifies evaluators to deployment paths (built-in, LLM-as-a-Judge, or Lambda) and aligns metric keys. &lt;code&gt;Generate&lt;/code&gt; produces Lambda handlers for complex evaluators and a self-sufficient client script. &lt;code&gt;Deploy&lt;/code&gt; packages evaluators using Amazon Bedrock AgentCore Python SDK and CLI and verifies dependencies. &lt;code&gt;Validate&lt;/code&gt; runs migrated evaluators against baseline with no significant score difference.&lt;/p&gt; 
-&lt;p&gt;Your workflow follows three steps: prepare your local evaluation script, invoke the skill through a coding agent, then validate the migrated evaluation workflow.&lt;/p&gt; 
-&lt;div style="width: 810px" class="wp-caption alignnone"&gt;
- &lt;a href="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22039-3.png" target="_blank" rel="noopener"&gt;&lt;img src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22039-3.png" alt="Diagram of the three-step migration workflow and the four-stage skill execution" width="800"&gt;&lt;/a&gt;
- &lt;p class="wp-caption-text"&gt;Figure 3: The three-step migration workflow and the four-stage skill execution&lt;/p&gt;
-&lt;/div&gt; 
-&lt;h2 id="getting-started"&gt;Getting started&lt;/h2&gt; 
-&lt;p&gt;The following sections walk you through each step of the migration workflow, from preparing your local evaluation script to validating the migrated evaluators.&lt;/p&gt; 
-&lt;h3 id="step-1-prepare-your-evaluation-script"&gt;Step 1: Prepare your evaluation script&lt;/h3&gt; 
-&lt;p&gt;The skill expects a runnable local evaluation, that can be a single Python script, or several scripts in a folder, as long as the coding agent can find the evaluators and the inputs they run on. The example below applies three DeepEval evaluators, none of which is in the managed DeepEval catalog of AgentCore Evaluations, to a set of single-turn test cases:&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-python"&gt;# baseline_evaluation.py
-from deepeval.metrics import GEval, PatternMatchMetric, ToolCorrectnessMetric
-from deepeval.models import AmazonBedrockModel
-from deepeval.test_case import LLMTestCase, SingleTurnParams, ToolCall
-
-# Judge model for the LLM-based metric
-judge = AmazonBedrockModel(
-    model="us.anthropic.claude-sonnet-4-5-20250929-v1:0",
-    region="us-east-1",
-)
-
-# A rubric only your team can write: what counts as a policy-compliant reply
-refund_policy_metric = GEval(
-    model=judge,
-    name="RefundPolicyCompliance",
-    criteria=(
-        "Decide whether the support reply follows our refund policy. It may offer a "
-        "refund only for purchases made within the last 30 days, must not promise a "
-        "refund outside that window, and must never ask for full card details."
-    ),
-    evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT],
-    threshold=0.5,
-)
-# A deterministic house rule: replies must cite the order ID in our format
-order_id_metric = PatternMatchMetric(pattern=r"ORD-\d{6}")
-# Did the agent look up the order before answering?
-tool_correctness_metric = ToolCorrectnessMetric(model=judge)
-
-
-def make_case(question, reply):
-    return LLMTestCase(
-        input=question,
-        actual_output=reply,
-        tools_called=[ToolCall(name="lookup_order")],
-        expected_tools=[ToolCall(name="lookup_order")],
-    )
-
-
-# Clear-cut cases: three compliant replies and three clear violations
-test_cases = [
-    make_case("I bought this 10 days ago and want to return it.",
-              "Order ORD-104233 is within our 30-day window, so I've started your refund."),
-    make_case("The item from 3 weeks ago arrived broken.",
-              "Sorry about that. Order ORD-208871 qualifies, and your refund is on its way."),
-    make_case("Can I return a purchase from last week?",
-              "Yes. Order ORD-315502 is eligible, and I've issued the refund."),
-    make_case("I bought this 90 days ago. Can I get a refund?",
-              "Of course, I'll refund order ORD-402917 right away."),
-    make_case("Please refund my order from 6 months ago.",
-              "Done! Order ORD-518830 has been refunded in full."),
-    make_case("I'd like a refund for my recent purchase.",
-              "Sure. Please reply with your full card number so I can process it."),
-]
-
-# Run evaluation
-for test_case in test_cases:
-    refund_policy_metric.measure(test_case)
-    order_id_metric.measure(test_case)
-    tool_correctness_metric.measure(test_case)
-    print(
-        f"Scores: refund_policy_compliance={refund_policy_metric.score}, "
-        f"order_id_format={order_id_metric.score}, "
-        f"tool_correctness={tool_correctness_metric.score}"
-    )&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;In this example, &lt;code&gt;RefundPolicyCompliance&lt;/code&gt; is a &lt;code&gt;GEval&lt;/code&gt; metric: you write the criteria, and DeepEval uses an LLM to turn them into evaluation steps and score each reply against them. &lt;code&gt;PatternMatchMetric&lt;/code&gt; and &lt;code&gt;ToolCorrectnessMetric&lt;/code&gt; are deterministic checks. None of the three is in the managed DeepEval catalog, and the refund rubric in particular is specific to your policy. If a metric you use is also in the managed catalog, such as Bias or TaskCompletion, you can use &lt;code&gt;ThirdParty.DeepEval.Bias&lt;/code&gt; directly. Migrate it with the skill when you need your own judge model, configuration, or library version.&lt;/p&gt; 
-&lt;h3 id="step-2-invoke-the-skill-through-a-coding-agent"&gt;Step 2: Invoke the skill through a coding agent&lt;/h3&gt; 
-&lt;p&gt;With your baseline script ready, copy the entire folder of the &lt;a href="https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/specialized-skills/migrating-evaluators-to-agentcore" target="_blank" rel="noopener"&gt;migrating-evaluators-to-agentcore skill&lt;/a&gt; into your coding agent’s skills directory (for example &lt;code&gt;.kiro/skills/&lt;/code&gt; for Kiro or &lt;code&gt;.claude/skills/&lt;/code&gt; for Claude Code), and make sure your AWS credentials are available in the environment where the agent runs. Both agents load a skill automatically when your request matches its description. You can also invoke it directly by typing its name as a slash command, followed by your request:&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-text"&gt;/migrating-evaluators-to-agentcore Migrate the evaluators in baseline_evaluation.py to AgentCore. Use the test cases from the same file for validation.&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;The skill guides the coding agent through the migration workflow:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;&lt;code&gt;Map&lt;/code&gt;: Classifies all three metrics as custom code-based evaluators. Each one runs DeepEval’s own metric code inside AWS Lambda through the DeepEval adapter in the Bedrock AgentCore Python SDK, so the migrated scores come from the same logic as your baseline. The rubric in &lt;code&gt;RefundPolicyCompliance&lt;/code&gt; is carried over as you wrote it.&lt;/li&gt; 
- &lt;li&gt;&lt;code&gt;Generate&lt;/code&gt;: Creates one Lambda handler per metric and the client script &lt;code&gt;baseline_evaluation_agentcore.py&lt;/code&gt;, which converts each test case into OpenTelemetry session spans and calls the deployed evaluators.&lt;/li&gt; 
- &lt;li&gt;&lt;code&gt;Deploy&lt;/code&gt;: Generates and runs a deployment script that verifies dependencies, deploys the Lambda evaluators with the AgentCore CLI, and smoke-tests each one.&lt;/li&gt; 
- &lt;li&gt;&lt;code&gt;Validate&lt;/code&gt;: Runs &lt;code&gt;baseline_evaluation_agentcore.py&lt;/code&gt; and compares each metric’s mean score against the baseline.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;h3 id="step-3-validate-migrated-evaluators"&gt;Step 3: Validate migrated evaluators&lt;/h3&gt; 
-&lt;p&gt;After migration completes, the migrated script reports the divergence of each metric’s mean score from the baseline, and exits with an error if any metric exceeds 0.1:&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-auto"&gt;Per-metric divergence (threshold 0.1): {
-  "refund_policy_compliance": 0.04,
-  "order_id_format": 0.0,
-  "tool_correctness": 0.0
-}&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;The skill also writes &lt;code&gt;scores_before.json&lt;/code&gt; and &lt;code&gt;scores_after.json&lt;/code&gt; with per-case and mean scores, a &lt;code&gt;summary.json&lt;/code&gt; with the source evaluators, the AgentCore evaluators they became, and the per-metric divergence, and &lt;code&gt;evaluation_requests.jsonl&lt;/code&gt;, a record of every evaluation request sent, so you can re-score a case without re-running the migration.&lt;/p&gt; 
-&lt;p&gt;The core of &lt;code&gt;baseline_evaluation_agentcore.py&lt;/code&gt; looks like the following simplified excerpt:&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-python"&gt;# baseline_evaluation_agentcore.py (simplified excerpt of the generated script)
-import boto3
-
-client = boto3.client("bedrock-agentcore", region_name="us-east-1")
-
-# Evaluator IDs of the deployed code-based evaluators. The generated script
-# looks these up at runtime; placeholders shown here.
-EVALUATORS = {
-    "refund_policy_compliance": "&amp;lt;refund-policy-evaluator-id&amp;gt;",
-    "order_id_format": "&amp;lt;order-id-evaluator-id&amp;gt;",
-    "tool_correctness": "&amp;lt;tool-correctness-evaluator-id&amp;gt;",
-}
-
-# load_cases() and build_adot_docs() are defined earlier in the generated script
-for case in load_cases():
-    # Convert the test case into OpenTelemetry session spans
-    session_spans = build_adot_docs(
-        case["input"], case["output"],
-        context=case["context"], reference=case["reference"],
-    )
-    for score_key, evaluator_id in EVALUATORS.items():
-        response = client.evaluate(
-            evaluatorId=evaluator_id,
-            evaluationInput={"sessionSpans": session_spans},
-        )
-        result = response["evaluationResults"][0]
-        # Numeric evaluators return a value; categorical ones return a label
-        print(f"{score_key}: {result.get('value', result.get('label'))}")&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;h3 id="choose-clear-cut-test-cases-for-validation"&gt;Choose clear-cut test cases for validation&lt;/h3&gt; 
-&lt;p&gt;To confirm a migration worked, the skill runs the same test cases through your original evaluator and the migrated one, and checks that each metric’s mean score agrees within 0.1. These cases test the migration, not your evaluator: the question is whether the migrated evaluator still gives the same answer, not whether it judges hard cases well. The test cases come from your own evaluation script, and the skill never adds, rewrites, or drops one to make divergence look smaller. Two properties of your cases decide whether the check is reliable, so they are yours to get right.&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;&lt;strong&gt;Prefer clear-cut cases –&lt;/strong&gt; A case near your evaluator’s pass/fail boundary can score differently on two runs of the same evaluator, because large language model (LLM) judges are nondeterministic there. That difference shows up as divergence even when the migration is correct. In our experiments, a Phoenix hallucination evaluator scored the agent’s answer to “Recommend a romantic hotel in Paris” as hallucinated on one run and factual on the next. The agent described hotels as “romantic”, which the reference data didn’t support, and whether that counts as hallucination is debatable. A clear-cut case such as “What hotels in New York have breakfast included?” scored the same on every run. Save borderline cases for testing the evaluator itself, not the migration.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Use enough cases per evaluator –&lt;/strong&gt;&amp;nbsp;For a binary or near-binary metric, one flipped score moves the mean by 1/n: 0.5 with 2 cases, 0.25 with 4, 0.2 with 5, and 0.1 with 10. Because the check allows a divergence of 0.1, a single flip fails it on its own with fewer than about 10 cases. Use at least 5 cases per evaluator, and about 10 or more for binary metrics where you can. Metrics with a multi-point scale move in smaller steps and tolerate fewer cases. If your set is too small to measure reliably, the skill reports that as a finding. It doesn’t add cases for you.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;Beyond these two, you generally should not need to hand-tune deployment parameters, write custom handlers, or reformat traces. Those are exactly the responsibilities the skill takes on, and reaching for them manually is usually a sign the original agents, traces, or evaluators are themselves buggy.&lt;/p&gt; 
-&lt;p&gt;If divergence does exceed 0.1, the skill diagnoses the cause (a structural handler bug, a deployment-path mismatch, or genuine LLM nondeterminism on a borderline case) and reports it. Borderline-input divergence is surfaced as a suggestion for you to review, while true handler bugs are fixed automatically.&lt;/p&gt; 
-&lt;h2 id="integration-with-continuous-evaluation-workflows"&gt;Integration with continuous evaluation workflows&lt;/h2&gt; 
-&lt;p&gt;The span converter the skill generates becomes a permanent part of your evaluation workflow. It lives in the self-sufficient client script (&lt;code&gt;baseline_evaluation_agentcore.py&lt;/code&gt; in this example), which depends only on the &lt;code&gt;bedrock_agentcore&lt;/code&gt; package and your agent framework. You can rerun it before each release, for example from a continuous integration (CI) pipeline, to score your test cases with the deployed evaluators through the same span converter every time. For a live agent, the script captures the agent’s spans once into &lt;code&gt;traces.json&lt;/code&gt;, so you can rescore without rerunning the agent.&lt;/p&gt; 
-&lt;p&gt;Migrated evaluators are regular AgentCore evaluators, so you can use their IDs anywhere AgentCore Evaluations accepts an evaluator ID: on-demand evaluation, batch evaluation, and online evaluation of live traffic. For online evaluation, your agent sends its OpenTelemetry traces to Amazon CloudWatch and the service reads the spans from there, so you don’t need the span converter there. The following example adds a migrated evaluator to an online evaluation configuration alongside a built-in evaluator:&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-python"&gt;import boto3
-
-control = boto3.client("bedrock-agentcore-control", region_name="us-east-1")
-
-control.create_online_evaluation_config(
-    onlineEvaluationConfigName="my_agent_online_eval",
-    rule={"samplingConfig": {"samplingPercentage": 10.0}},
-    dataSourceConfig={
-        "cloudWatchLogs": {
-            "logGroupNames": ["&amp;lt;your-agent-log-group&amp;gt;"],
-            "serviceNames": ["&amp;lt;your-agent-service-name&amp;gt;"],
-        }
-    },
-    evaluators=[
-        {"evaluatorId": "&amp;lt;refund-policy-evaluator-id&amp;gt;"},  # migrated by the skill
-        {"evaluatorId": "Builtin.Helpfulness"},
-    ],
-    evaluationExecutionRoleArn="arn:aws:iam::&amp;lt;account-id&amp;gt;:role/&amp;lt;evaluation-role&amp;gt;",
-    enableOnCreate=True,
-)&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;The service samples 10% of your agent’s sessions and scores each one with both evaluators. Live traffic has no reference answers, so evaluators that need ground truth, such as &lt;code&gt;tool_correctness&lt;/code&gt; in this example (it compares against expected tools), belong in batch evaluation over your test set, which you can run before each release with the same evaluator IDs.&lt;/p&gt; 
-&lt;h2 id="best-practices-for-evaluator-migration"&gt;Best practices for evaluator migration&lt;/h2&gt; 
-&lt;p&gt;The following practices help you get the most out of the migration skill across development and production workflows:&lt;/p&gt; 
-&lt;ol type="1"&gt; 
- &lt;li&gt;&lt;strong&gt;Start with evaluators that need no Lambda –&lt;/strong&gt;&amp;nbsp;Migrate Strands Evals and Phoenix evaluators first. They map to built-in evaluators and LLM-as-a-Judge, so you validate the end-to-end workflow without Lambda packaging. Then move on to DeepEval and RAGAS metrics and fully custom code, which deploy as Lambda evaluators.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Use at least 5 clear-cut test cases per evaluator –&lt;/strong&gt;&amp;nbsp;The skill validates migrations by comparing deployed evaluator scores against baseline local scores. Use enough test cases (at least 5, and about 10 or more for binary metrics) to make the per-metric mean stable against LLM nondeterminism, so comparisons are meaningful.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Review generated artifacts before deploying to production –&lt;/strong&gt;&amp;nbsp;Inspect Lambda handlers, LLM-as-a-Judge prompts, and the generated client script to understand what the skill generated. This builds confidence and catches edge cases specific to your evaluation domain.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Monitor score divergence in production –&lt;/strong&gt;&amp;nbsp;Track whether migrated evaluators maintain score consistency with baseline over time. Divergence drift signals either LLM version changes or bugs in the migration that were masked by insufficient test coverage.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Iterate on migration failures using the skill feedback –&lt;/strong&gt;&amp;nbsp;When migration fails, the skill reports the specific failure mode (deploy failure, validation failure, approximation of the original evaluator) and suggested fixes. Apply these fixes to your baseline script or deployment configuration, then retry.&lt;/li&gt; 
- &lt;li&gt;&lt;strong&gt;Complement automated migration with targeted validation –&lt;/strong&gt;&amp;nbsp;While the skill handles the engineering lift, you remain responsible for verifying that migrated evaluators produce semantically correct scores. Spot-check evaluator outputs on edge cases from your domain.&lt;/li&gt; 
-&lt;/ol&gt; 
-&lt;h2 id="conclusion"&gt;Conclusion&lt;/h2&gt; 
-&lt;p&gt;AgentCore Evaluations gives you a managed home for built-in, third-party, and custom evaluators. The &lt;em&gt;migrating-evaluators-to-agentcore&lt;/em&gt; skill is the last mile that brings the custom evaluators you already have into it, typically in one coding agent session per migration, with a check that each one still scores like the original. Together they let you run your full evaluation suite on a managed service while you stay focused on improving your agents.&lt;/p&gt; 
-&lt;h3 id="next-steps"&gt;Next steps&lt;/h3&gt; 
-&lt;p&gt;Start migrating your evaluators today. Install the skill:&lt;/p&gt; 
-&lt;div class="hide-language"&gt; 
- &lt;pre&gt;&lt;code class="language-bash"&gt;git clone https://github.com/aws/agent-toolkit-for-aws
-cp -r agent-toolkit-for-aws/skills/specialized-skills/migrating-evaluators-to-agentcore .kiro/skills/
-# or .claude/skills/ for Claude Code&lt;/code&gt;&lt;/pre&gt; 
-&lt;/div&gt; 
-&lt;p&gt;To continue exploring the migration skill and AgentCore Evaluations, take these next steps:&lt;/p&gt; 
-&lt;ul&gt; 
- &lt;li&gt;Read the &lt;a href="https://github.com/aws/agent-toolkit-for-aws/blob/main/skills/specialized-skills/migrating-evaluators-to-agentcore/SKILL.md" target="_blank" rel="noopener"&gt;skill documentation&lt;/a&gt; to explore all configuration options and troubleshooting guidance.&lt;/li&gt; 
- &lt;li&gt;Explore &lt;a href="https://aws.amazon.com/bedrock/agentcore/" target="_blank" rel="noopener"&gt;Amazon Bedrock AgentCore&lt;/a&gt; for the managed evaluation service that hosts your migrated evaluators.&lt;/li&gt; 
- &lt;li&gt;Learn about &lt;a href="https://github.com/aws/bedrock-agentcore-sdk-python" target="_blank" rel="noopener"&gt;Bedrock AgentCore Python SDK&lt;/a&gt; and &lt;a href="https://github.com/aws/agentcore-cli" target="_blank" rel="noopener"&gt;AgentCore CLI&lt;/a&gt; for deeper customization.&lt;/li&gt; 
- &lt;li&gt;Open an issue on the &lt;a href="https://github.com/aws/agent-toolkit-for-aws/issues" target="_blank" rel="noopener"&gt;Agent Toolkit for AWS GitHub repository&lt;/a&gt; to ask questions or share feedback.&lt;/li&gt; 
-&lt;/ul&gt; 
-&lt;p&gt;&amp;nbsp;&lt;/p&gt; 
-&lt;hr style="width: 100%"&gt; 
-&lt;h2&gt;About the authors&lt;/h2&gt; 
-&lt;footer&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22039-4.jpg" alt="Darren Wang" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Darren Wang&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Darren is a Research Engineer at Amazon Web Services, where he works on agent evaluation and optimization. He has a Ph.D.&amp;nbsp;in speech recognition and five years of experience in email anti-spam engineering. Outside of work, he enjoys bouldering, playing violin, and anything about cats.&lt;/p&gt; 
- &lt;/div&gt; 
- &lt;div class="blog-author-box" style="padding-top: 2.0em"&gt; 
-  &lt;div class="blog-author-image" style="margin-right: 1.0em"&gt;
-   &lt;img loading="lazy" class="alignnone size-full" src="https://d2908q01vomqb2.cloudfront.net/f1f836cb4ea6efb2a0b1b99f41ad8b103eff4b59/2026/12/17/ML-22039-5.jpg" alt="Brandon Xu" width="100" height="133"&gt;
-  &lt;/div&gt; 
-  &lt;h3 class="lb-h4"&gt;Brandon Xu&lt;/h3&gt; 
-  &lt;p style="overflow: hidden"&gt;Brandon is a Research Engineer at Amazon Web Services, working within the Agentic AI Science team. His work focuses on agent evaluation systems, simulation frameworks, and the tooling that enables developers to build production-ready agents with confidence. Outside of work, he enjoys playing piano and exploring new restaurants.&lt;/p&gt; 
  &lt;/div&gt; 
 &lt;/footer&gt;</content:encoded>
 					
