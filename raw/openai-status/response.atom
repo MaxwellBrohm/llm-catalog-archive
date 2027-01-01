@@ -2,11 +2,29 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://status.openai.com/</id>
     <title>OpenAI status</title>
-    <updated>2026-12-31T06:20:48.213Z</updated>
+    <updated>2027-01-01T06:54:06.622Z</updated>
     <generator>incident.io</generator>
     <link rel="alternate" href="https://status.openai.com/"/>
     <subtitle>OpenAI status page updates</subtitle>
     <icon>https://storage.googleapis.com/incident-io-status-page-logos/01H537TKYPX5W42WRCKR1AGPFT/openai-1/v0bc3jd3.png</icon>
+    <entry>
+        <title type="html"><![CDATA[Elevated errors with ChatGPT Work and Projects]]></title>
+        <id>https://status.openai.com//incidents/01MB7AAGHASVXSPJ2ZP2PPWX8S</id>
+        <link href="https://status.openai.com//incidents/01MB7AAGHASVXSPJ2ZP2PPWX8S"/>
+        <updated>2026-12-31T20:09:00.362Z</updated>
+        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>On December 31, between approximately 11:51 AM and 12:09 PM PST, some users experienced errors when sending messages in ChatGPT Work on iOS, Android, and web. Users on paid plans also experienced elevated errors when sending messages in Projects.
+
+All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>ChatGPT Work (Operational)</li>
+          </ul>]]></summary>
+        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>On December 31, between approximately 11:51 AM and 12:09 PM PST, some users experienced errors when sending messages in ChatGPT Work on iOS, Android, and web. Users on paid plans also experienced elevated errors when sending messages in Projects.
+
+All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
+          <ul>
+          <li>ChatGPT Work (Operational)</li>
+          </ul>]]></content>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Elevated errors and latency across several APIs]]></title>
         <id>https://status.openai.com//incidents/01MA8FJX2WRMQ34T4AB3ATABZZ</id>
@@ -1481,20 +1499,6 @@ We’re sorry for the disruption, and we appreciate your patience.<br/><br/><b>A
         <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>The issue affecting saving and live editing in Pages has been resolved<br/><br/><b>Affected components</b>
           <ul>
           <li>Space (Operational)</li>
-          </ul>]]></content>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Issues with data analysis and file creation in ChatGPT]]></title>
-        <id>https://status.openai.com//incidents/01M3YNNVTSCXS8YM2V1YMHMVSE</id>
-        <link href="https://status.openai.com//incidents/01M3YNNVTSCXS8YM2V1YMHMVSE"/>
-        <updated>2026-10-02T16:51:13.638Z</updated>
-        <summary type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
-          <ul>
-          <li>FedRAMP (Operational)</li>
-          </ul>]]></summary>
-        <content type="html"><![CDATA[<b>Status: Resolved</b><br/><br/>All impacted services have now fully recovered.<br/><br/><b>Affected components</b>
-          <ul>
-          <li>FedRAMP (Operational)</li>
           </ul>]]></content>
     </entry>
 </feed>
