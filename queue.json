@@ -1,0 +1,153 @@
+{
+  "generated_at": "2027-01-02T14:07:31.064Z",
+  "alert": {
+    "floor_bits": 8,
+    "ids": [],
+    "next_state": {
+      "alerted": []
+    }
+  },
+  "floor_bits": 4.5,
+  "funnel": {
+    "seen": 14692,
+    "postableType": 1140,
+    "notOnCooldown": 1140,
+    "aboveFloor": 4
+  },
+  "candidates": [
+    {
+      "id": "0c5a7ba356a69e486dff95656536600404253b4d:model_added:river/river-1-base",
+      "type": "model_added",
+      "sentence": "The catalog id \"river/river-1-base\" entered OpenRouter's catalog.",
+      "source": "openrouter-models",
+      "stamp": {
+        "iso": "2027-01-01T16:55:28.000Z",
+        "kind": "origin"
+      },
+      "bits": 5.42,
+      "why": [
+        "model_added is rare in the archive: +5.42 bits"
+      ],
+      "entities": [
+        "model:model/openrouter:river/river-1-base"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The catalog id \"river/river-1-base\" entered OpenRouter's catalog.\n\nhttps://diffwire.dev/changes/0c5a7ba356a69e486dff95656536600404253b4d.html",
+        "url": "https://diffwire.dev/changes/0c5a7ba356a69e486dff95656536600404253b4d.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20catalog%20id%20%22river%2Friver-1-base%22%20entered%20OpenRouter's%20catalog.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2F0c5a7ba356a69e486dff95656536600404253b4d.html"
+      },
+      "why_here": "broadcast, once the discussion venues have had it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "40c56442b7b26f7ced405f155d117c2bad103f1f:model_added:upstage/solar-mini4",
+      "type": "model_added",
+      "sentence": "The catalog id \"upstage/solar-mini4\" entered OpenRouter's catalog.",
+      "source": "openrouter-models",
+      "stamp": {
+        "iso": "2027-01-02T09:49:11.000Z",
+        "kind": "origin"
+      },
+      "bits": 5.42,
+      "why": [
+        "model_added is rare in the archive: +5.42 bits"
+      ],
+      "entities": [
+        "model:model/openrouter:upstage/solar-mini4"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The catalog id \"upstage/solar-mini4\" entered OpenRouter's catalog.\n\nhttps://diffwire.dev/changes/40c56442b7b26f7ced405f155d117c2bad103f1f.html",
+        "url": "https://diffwire.dev/changes/40c56442b7b26f7ced405f155d117c2bad103f1f.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20catalog%20id%20%22upstage%2Fsolar-mini4%22%20entered%20OpenRouter's%20catalog.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2F40c56442b7b26f7ced405f155d117c2bad103f1f.html"
+      },
+      "why_here": "broadcast, once the discussion venues have had it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "3adaa78b83c5f744ab433151ed14e87e78a9ecdc:incident_opened:tag:status.claude.com,2005:Incident/32408379",
+      "type": "incident_opened",
+      "sentence": "The claude-status feed listed an incident titled \"Some purchases in the Claude iOS app failed or were delayed\" at \"https://status.claude.com/incidents/69zc2j27fhhf\".",
+      "source": "claude-status",
+      "stamp": {
+        "iso": "2027-01-01T06:54:12.000Z",
+        "kind": "origin"
+      },
+      "bits": 4.97,
+      "why": [
+        "incident_opened is rare in the archive: +6.27 bits",
+        "1.3 days old: -1.30 bits"
+      ],
+      "entities": [
+        "subject:incident_opened:tag:status.claude.com,2005:Incident/32408379"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The claude-status feed listed an incident titled \"Some purchases in the Claude iOS app failed or were delayed\" at \"https://status.claude.com/incidents/69zc2j27fhhf\".\n\nhttps://diffwire.dev/changes/3adaa78b83c5f744ab433151ed14e87e78a9ecdc.html",
+        "url": "https://diffwire.dev/changes/3adaa78b83c5f744ab433151ed14e87e78a9ecdc.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20claude-status%20feed%20listed%20an%20incident%20titled%20%22Some%20purchases%20in%20the%20Claude%20iOS%20app%20failed%20or%20were%20delayed%22%20at%20%22https%3A%2F%2Fstatus.claude.com%2Fincidents%2F69zc2j27fhhf%22.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2F3adaa78b83c5f744ab433151ed14e87e78a9ecdc.html"
+      },
+      "why_here": "broadcast, once the vendor's own audience has it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    },
+    {
+      "id": "9f3a876225d2845f734ee2f5afcd1b467acaa84d:incident_opened:https://status.openai.com//incidents/01MB7AAGHASVXSPJ2ZP2PPWX8S",
+      "type": "incident_opened",
+      "sentence": "The openai-status feed listed an incident titled \"Elevated errors with ChatGPT Work and Projects\" at \"https://status.openai.com//incidents/01MB7AAGHASVXSPJ2ZP2PPWX8S\".",
+      "source": "openai-status",
+      "stamp": {
+        "iso": "2027-01-01T06:53:42.000Z",
+        "kind": "origin"
+      },
+      "bits": 4.97,
+      "why": [
+        "incident_opened is rare in the archive: +6.27 bits",
+        "1.3 days old: -1.30 bits"
+      ],
+      "entities": [
+        "subject:incident_opened:https://status.openai.com//incidents/01MB7AAGHASVXSPJ2ZP2PPWX8S"
+      ],
+      "facts": [],
+      "post": {
+        "platform": "bluesky",
+        "venue": "bluesky",
+        "label": "Bluesky",
+        "title": null,
+        "titleBy": null,
+        "text": "The openai-status feed listed an incident titled \"Elevated errors with ChatGPT Work and Projects\" at \"https://status.openai.com//incidents/01MB7AAGHASVXSPJ2ZP2PPWX8S\".\n\nhttps://diffwire.dev/changes/9f3a876225d2845f734ee2f5afcd1b467acaa84d.html",
+        "url": "https://diffwire.dev/changes/9f3a876225d2845f734ee2f5afcd1b467acaa84d.html",
+        "submitUrl": "https://bsky.app/intent/compose?text=The%20openai-status%20feed%20listed%20an%20incident%20titled%20%22Elevated%20errors%20with%20ChatGPT%20Work%20and%20Projects%22%20at%20%22https%3A%2F%2Fstatus.openai.com%2F%2Fincidents%2F01MB7AAGHASVXSPJ2ZP2PPWX8S%22.%0A%0Ahttps%3A%2F%2Fdiffwire.dev%2Fchanges%2F9f3a876225d2845f734ee2f5afcd1b467acaa84d.html"
+      },
+      "why_here": "broadcast, once the vendor's own audience has it",
+      "flair": null,
+      "needs_flair": false,
+      "others": [],
+      "shortfalls": []
+    }
+  ]
+}
